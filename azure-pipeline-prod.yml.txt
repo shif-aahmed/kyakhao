@@ -1,0 +1,67 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: NodeTool@0
+    displayName: 'Install Node.js 22.x (LTS)'
+    inputs:
+      versionSpec: '22.x'
+
+  - task: Npm@1
+    displayName: 'npm install'
+    inputs:
+      command: 'install'
+      verbose: false
+
+  # Copy environment file for production build
+  - task: CopyFiles@2
+    displayName: 'Copy Production Environment File'
+    inputs:
+      SourceFolder: '.'
+      Contents: '.env.production'
+      TargetFolder: '$(System.DefaultWorkingDirectory)'
+
+  - task: Npm@1
+    displayName: 'Build React (Vite)'
+    inputs:
+      command: custom
+      customCommand: 'run build -- --mode production'
+      verbose: false
+
+  # Verify build contains HTTPS URLs
+  - task: PowerShell@2
+    displayName: 'Verify HTTPS URLs in Build'
+    inputs:
+      targetType: 'inline'
+      script: |
+        Write-Host "Checking for HTTPS URLs in built files..."
+        $httpsCount = (Select-String -Path "dist/assets/*.js" -Pattern "https://slack-api.vertexaitec.com" -AllMatches).Matches.Count
+        $httpCount = (Select-String -Path "dist/assets/*.js" -Pattern "http://slack-api.vertexaitec.com" -AllMatches).Matches.Count
+        
+        Write-Host "HTTPS URLs found: $httpsCount"
+        Write-Host "HTTP URLs found: $httpCount"
+        
+        if ($httpCount -gt 0) {
+          Write-Error "❌ Build contains HTTP URLs! This will cause mixed content errors."
+          exit 1
+        } else {
+          Write-Host "✅ Build verified - no HTTP URLs found"
+        }
+
+  # Copy built files (Vite outputs to `dist`)
+  - task: CopyFiles@2
+    displayName: 'Copy Files to Artifact Staging Directory'
+    inputs:
+      SourceFolder: 'dist'
+      Contents: '**'
+      TargetFolder: '$(Build.ArtifactStagingDirectory)'
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish Artifact: drop'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'drop'
+      publishLocation: 'Container'

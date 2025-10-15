@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faSearch, 
+  faVideo, 
   faUtensils, 
-  faMapMarkerAlt, 
   faStore, 
   faTag, 
-  faRobot,
+  faFire,
   faSearch as faSearchIcon
 } from '@fortawesome/free-solid-svg-icons';
 import './HeroBanner.css';
@@ -16,11 +16,11 @@ const HeroBanner = ({ activeTab, setActiveTab }) => {
 
   const categories = [
     { name: 'Search All', icon: faSearch },
-    { name: 'Dishes', icon: faUtensils },
-    { name: 'Things to Do', icon: faMapMarkerAlt },
+    { name: 'Vlogs', icon: faVideo },
+    { name: 'Taste Fusion', icon: faUtensils },
     { name: 'Restaurants', icon: faStore },
-    { name: 'Deals', icon: faTag },
-    { name: 'AI Picks', icon: faRobot }
+    { name: 'Discounts', icon: faTag },
+    { name: 'Trending', icon: faFire }
   ];
 
   const handleCategoryClick = (categoryName) => {

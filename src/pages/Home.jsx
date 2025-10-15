@@ -51,7 +51,7 @@ function Home() {
       return <RestaurantsSection />
     }
     
-    if (activeTab === 'Things to Do') {
+    if (activeTab === 'Taste Fusion') {
       return (
         <div>
           <TrySomethingNew onVideoClick={handleVideoClick} />
@@ -62,7 +62,7 @@ function Home() {
       )
     }
     
-    if (activeTab === 'AI Picks') {
+    if (activeTab === 'Trending') {
       return (
         <div>
           <FilterSection />
@@ -74,7 +74,7 @@ function Home() {
       )
     }
     
-    if (activeTab === 'Dishes') {
+    if (activeTab === 'Vlogs') {
       return (
         <div>
           <DishesCategoryFilter 
@@ -100,7 +100,7 @@ function Home() {
       )
     }
     
-    if (activeTab === 'Deals') {
+    if (activeTab === 'Discounts') {
       return (
         <div>
           <FilterSection />

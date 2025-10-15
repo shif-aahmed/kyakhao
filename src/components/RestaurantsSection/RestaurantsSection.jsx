@@ -30,7 +30,7 @@ const RestaurantsSection = () => {
       rating: 4.5,
       reviews: 850,
       price: "$15-25",
-      image: "https://images.unsplash.com/photo-1563379091339-03246963d4d0?w=300&h=200&fit=crop",
+      image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=300&h=200&fit=crop",
       badges: ["New"],
       tags: ["0.8 km", "halal", "live kitchen"]
     },
@@ -82,20 +82,9 @@ const RestaurantsSection = () => {
       badges: ["Premium", "New"],
       tags: ["1.8 km", "outdoor", "live kitchen"]
     },
+
     {
       id: 7,
-      name: "Taco Fiesta",
-      cuisine: "Mexican",
-      location: "Old Town",
-      rating: 4.3,
-      reviews: 600,
-      price: "$8-15",
-      image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=200&fit=crop",
-      badges: [],
-      tags: ["0.7 km", "family-friendly"]
-    },
-    {
-      id: 8,
       name: "Pizza Corner",
       cuisine: "Italian",
       location: "Market Square",
@@ -110,7 +99,7 @@ const RestaurantsSection = () => {
 
   const newRestaurants = [
     {
-      id: 9,
+      id: 8,
       name: "Green Oasis",
       cuisine: "Vegan",
       location: "Suburbia",
@@ -122,7 +111,7 @@ const RestaurantsSection = () => {
       tags: ["3.1 km", "family-friendly"]
     },
     {
-      id: 10,
+      id: 9,
       name: "Burger Haven",
       cuisine: "American",
       location: "City Center",
@@ -134,7 +123,7 @@ const RestaurantsSection = () => {
       tags: ["0.5 km", "family-friendly"]
     },
     {
-      id: 11,
+      id: 12,
       name: "Sushi Zen",
       cuisine: "Japanese",
       location: "Financial District",
@@ -146,7 +135,7 @@ const RestaurantsSection = () => {
       tags: ["1.8 km", "outdoor", "live kitchen"]
     },
     {
-      id: 12,
+      id: 13,
       name: "Taco Fiesta",
       cuisine: "Mexican",
       location: "Old Town",
@@ -158,7 +147,7 @@ const RestaurantsSection = () => {
       tags: ["0.7 km", "family-friendly"]
     },
     {
-      id: 13,
+      id: 14,
       name: "Noodle House",
       cuisine: "Asian",
       location: "Chinatown",
@@ -170,7 +159,7 @@ const RestaurantsSection = () => {
       tags: ["1.3 km", "comfort food"]
     },
     {
-      id: 14,
+      id: 15,
       name: "BBQ Station",
       cuisine: "American",
       location: "Industrial District",
@@ -182,7 +171,7 @@ const RestaurantsSection = () => {
       tags: ["2.2 km", "outdoor", "smoking"]
     },
     {
-      id: 15,
+      id: 16,
       name: "Curry Corner",
       cuisine: "Indian",
       location: "Little India",
@@ -194,7 +183,7 @@ const RestaurantsSection = () => {
       tags: ["1.5 km", "spicy", "halal"]
     },
     {
-      id: 16,
+      id: 17,
       name: "Cafe Delight",
       cuisine: "Cafe",
       location: "Arts Quarter",

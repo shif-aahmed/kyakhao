@@ -2,12 +2,17 @@
   padding: 2rem 2rem;
   background: #ffffff;
   min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .dishes-grid-header {
   text-align: left;
   margin-bottom: 1.5rem;
   padding: 0;
+  max-width: 1200px;
+  margin: 0 auto;
+
 }
 
 .dishes-grid-title {
@@ -116,7 +121,7 @@
   font-family: 'Inter', sans-serif;
   line-height: 1.3;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

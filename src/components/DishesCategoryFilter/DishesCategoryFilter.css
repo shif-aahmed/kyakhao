@@ -5,10 +5,11 @@
   padding: 1.5rem 2rem;
   background-color: #ffffff;
   border-bottom: 1px solid #e0e0e0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   margin-top: -50px;
   position: relative;
   z-index: 10;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .dishes-category-buttons {

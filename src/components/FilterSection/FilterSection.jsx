@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faFilter } from '@fortawesome/free-solid-svg-icons';
+import UniversalDropdown from '../UniversalDropdown/UniversalDropdown';
 import './FilterSection.css';
 
-const FilterSection = () => {
+const FilterSection = ({ onFiltersChange }) => {
   const [activeTab, setActiveTab] = useState('New in Town');
   const [selectedCuisine, setSelectedCuisine] = useState('');
   const [priceRange, setPriceRange] = useState([20, 80]);
@@ -13,9 +14,20 @@ const FilterSection = () => {
 
   const tabs = ['New in Town', 'Trending Dishes', 'Underrated Picks'];
   
-  const cuisines = [
-    'Italian', 'Mexican', 'Indian', 'Chinese', 'Japanese', 'Korean', 
-    'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern'
+  const cuisineOptions = [
+    { value: '', label: 'All Cuisines' },
+    { value: 'Italian', label: 'Italian' },
+    { value: 'Mexican', label: 'Mexican' },
+    { value: 'Indian', label: 'Indian' },
+    { value: 'Chinese', label: 'Chinese' },
+    { value: 'Japanese', label: 'Japanese' },
+    { value: 'Korean', label: 'Korean' },
+    { value: 'Thai', label: 'Thai' },
+    { value: 'French', label: 'French' },
+    { value: 'Spanish', label: 'Spanish' },
+    { value: 'Mediterranean', label: 'Mediterranean' },
+    { value: 'American', label: 'American' },
+    { value: 'Middle Eastern', label: 'Middle Eastern' }
   ];
 
   const handleTabClick = (tab) => {
@@ -38,6 +50,19 @@ const FilterSection = () => {
 
   const handleRatingChange = (value) => {
     setRating(parseInt(value));
+  };
+
+  const applyFilters = () => {
+    const filters = {
+      cuisine: selectedCuisine,
+      priceRange: priceRange,
+      spiceLevel: spiceLevel,
+      rating: rating
+    };
+    console.log('Applied filters:', filters);
+    if (onFiltersChange) {
+      onFiltersChange(filters);
+    }
   };
 
   const clearFilters = () => {
@@ -69,38 +94,21 @@ const FilterSection = () => {
             ))}
           </div>
 
-          {/* Filter Button */}
-          <div className="filter-button-container">
-            <button className="filter-button" onClick={toggleFilters}>
-              <FontAwesomeIcon icon={faFilter} className="filter-icon" />
-              Filter
-            </button>
-          </div>
+         
         </div>
 
         {/* Filter Section */}
         <div className="filter-panel">
           <div className="filter-content">
             {/* Cuisine Dropdown */}
-            <div className="filter-group">
-              <label className="filter-label">Cuisine</label>
-              <div className="cuisine-dropdown">
-                <button className="cuisine-button">
-                  <span>{selectedCuisine || 'Cuisine'}</span>
-                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-icon" />
-                </button>
-                <div className="cuisine-options">
-                  {cuisines.map((cuisine) => (
-                    <button
-                      key={cuisine}
-                      className={`cuisine-option ${selectedCuisine === cuisine ? 'selected' : ''}`}
-                      onClick={() => handleCuisineChange(cuisine)}
-                    >
-                      {cuisine}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div style={{ width: '94%' }}>
+              <UniversalDropdown
+                label="Cuisine"
+                value={selectedCuisine || 'All Cuisines'}
+                options={cuisineOptions}
+                onChange={handleCuisineChange}
+                placeholder="All Cuisines"
+              />
             </div>
 
             {/* Price Range Slider */}
@@ -156,8 +164,11 @@ const FilterSection = () => {
               </div>
             </div>
 
-            {/* Clear Filters Button */}
-            <div className="filter-group">
+            {/* Filter Actions */}
+            <div className="filter-actions">
+              <button className="apply-filters-btn" onClick={applyFilters}>
+                Apply Filters
+              </button>
               <button className="clear-filters-btn" onClick={clearFilters}>
                 Clear Filters
               </button>

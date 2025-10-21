@@ -19,8 +19,9 @@ const HeroBanner = ({ activeTab, setActiveTab }) => {
     { name: 'Vlogs', icon: faVideo },
     { name: 'Taste Fusion', icon: faUtensils },
     { name: 'Restaurants', icon: faStore },
+    { name: 'Trending', icon: faFire },
     { name: 'Discounts', icon: faTag },
-    { name: 'Trending', icon: faFire }
+
   ];
 
   const handleCategoryClick = (categoryName) => {

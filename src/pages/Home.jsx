@@ -14,7 +14,6 @@ import VideoPlayer from '../components/VideoPlayer/VideoPlayer'
 import TrySomethingNew from '../components/TrySomethingNew/TrySomethingNew'
 import CommunityCreations from '../components/CommunityCreations/CommunityCreations'
 import CookingSection from '../components/CookingSection/CookingSection'
-import PopularFusionTags from '../components/PopularFusionTags/PopularFusionTags'
 import TopCreators from '../components/TopCreators/TopCreators'
 import FilterSection from '../components/FilterSection/FilterSection'
 import NewInTown from '../components/NewInTown/NewInTown'
@@ -30,6 +29,8 @@ function Home() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false)
   const [currentVideo, setCurrentVideo] = useState(null)
+  const [uploadedVlogs, setUploadedVlogs] = useState([])
+  const [appliedFilters, setAppliedFilters] = useState(null)
 
   const handleVideoClick = (videoData) => {
     setCurrentVideo(videoData)
@@ -39,6 +40,14 @@ function Home() {
   const handleCloseVideo = () => {
     setIsVideoPlayerOpen(false)
     setCurrentVideo(null)
+  }
+
+  const handleVideoUploaded = (newVlog) => {
+    setUploadedVlogs(prev => [newVlog, ...prev])
+  }
+
+  const handleFiltersChange = (filters) => {
+    setAppliedFilters(filters);
   }
 
   // Scroll to top whenever activeTab changes
@@ -56,7 +65,6 @@ function Home() {
         <div>
           <TrySomethingNew onVideoClick={handleVideoClick} />
           <CommunityCreations />
-          <PopularFusionTags />
           <TopCreators />
         </div>
       )
@@ -65,11 +73,8 @@ function Home() {
     if (activeTab === 'Trending') {
       return (
         <div>
-          <FilterSection />
-          <Deals />
-          <Benefits />
-          <LoyaltyTiers />
-          <UserProfile />
+          <NewInTown />
+          <ExploreDishes />
         </div>
       )
     }
@@ -84,12 +89,14 @@ function Home() {
           <DishesGrid 
             selectedCategory={selectedCategory}
             onVideoClick={handleVideoClick}
+            uploadedVlogs={uploadedVlogs}
           />
           <TrendingNow onVideoClick={handleVideoClick} />
           <FeaturedCreator />
           <UploadModal 
             isOpen={isUploadModalOpen}
             onClose={() => setIsUploadModalOpen(false)}
+            onVideoUploaded={handleVideoUploaded}
           />
           <VideoPlayer 
             isOpen={isVideoPlayerOpen}
@@ -103,9 +110,10 @@ function Home() {
     if (activeTab === 'Discounts') {
       return (
         <div>
-          <FilterSection />
-          <NewInTown />
-          <ExploreDishes />
+          <Deals />
+          <Benefits />
+          <LoyaltyTiers />
+          <UserProfile />
         </div>
       )
     }
@@ -122,7 +130,7 @@ function Home() {
   }
 
   return (
-    <div>
+    <div style={{ overflowX: 'hidden' }}>
       <HeroBanner 
         activeTab={activeTab} 
         setActiveTab={setActiveTab}

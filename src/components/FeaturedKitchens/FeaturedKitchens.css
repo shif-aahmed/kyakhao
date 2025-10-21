@@ -185,8 +185,7 @@
   
   .carousel-card {
     flex-direction: column;
-    height: 500px;
-    min-height: 500px;
+    min-height: 615px;
     position: relative;
   }
   
@@ -247,7 +246,9 @@
     font-size: 1.8rem;
     margin-bottom: 25px;
   }
-  
+  .carousel-card{
+    min-height: 550px;
+  }
   .carousel-image {
     height: 200px;
     min-height: 200px;

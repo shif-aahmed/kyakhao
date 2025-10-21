@@ -113,83 +113,138 @@
   color: #1f2937;
 }
 
+/* Mobile Menu Button */
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #374151;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.mobile-menu-btn:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+/* Mobile Sidebar */
+.mobile-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 2000;
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.mobile-sidebar.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sidebar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - 280px);
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.sidebar-content {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 280px;
+  height: 100%;
+  background: white;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  z-index: 2001;
+}
+
+.mobile-sidebar.open .sidebar-content {
+  transform: translateX(0);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.sidebar-logo {
+  width: 120px;
+  height: auto;
+}
+
+.sidebar-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #374151;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.sidebar-close:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+.sidebar-links {
+  padding: 1rem 0;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 1rem 1.5rem;
+  color: #374151;
+  text-decoration: none;
+  font-size: 1.1rem;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-link:hover {
+  background: #f8fafc;
+  color: #1f2937;
+  border-left-color: #ff6b35;
+}
+
 /* Responsive Design */
-@media (max-width: 769px) {
-  .navbar-container {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem;
-    padding: 0.5rem 1rem;
-    height: auto;
-    min-height: 70px;
-  }
-  
-  .navbar-logo {
-    order: 1;
-  }
-  
+@media (max-width: 770px) {
   .navbar-links {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 0.5rem;
+    display: none;
   }
   
-  .nav-link {
-    font-size: 0.9rem;
+  .mobile-menu-btn {
+    display: block;
   }
   
-  .navbar-search {
-    order: 2;
-    flex: 1;
-    max-width: 300px;
-    margin: 0 1rem;
-  }
-  
-  .navbar-icons {
-    order: 4;
-    width: 100%;
-    justify-content: center;
-    gap: 2rem;
-    margin-top: 0.5rem;
-  }
-  
-  .logo-image {
-    width: 120px;
+  .mobile-sidebar {
+    display: block;
   }
 }
 
 @media (max-width: 480px) {
-  .navbar-container {
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.5rem;
-  }
-  
-  .navbar-logo {
-    order: 1;
-  }
-  
-  .navbar-search {
-    order: 2;
+  .sidebar-content {
     width: 100%;
-    max-width: none;
-    margin: 0;
-  }
-  
-  .navbar-links {
-    order: 3;
-    gap: 0.75rem;
-  }
-  
-  .nav-link {
-    font-size: 0.8rem;
-  }
-  
-  .navbar-icons {
-    order: 4;
-    gap: 1.5rem;
   }
   
   .logo-image {

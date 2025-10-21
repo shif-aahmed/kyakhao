@@ -3,20 +3,57 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faUpload, faVideo, faImage } from '@fortawesome/free-solid-svg-icons';
 import './UploadModal.css';
 
-const UploadModal = ({ isOpen, onClose }) => {
+const UploadModal = ({ isOpen, onClose, onVideoUploaded }) => {
   const [uploadStep, setUploadStep] = useState(1);
   const [videoFile, setVideoFile] = useState(null);
   const [thumbnailFile, setThumbnailFile] = useState(null);
   const [videoDetails, setVideoDetails] = useState({
     title: '',
     description: '',
-    category: 'Recipes'
+    category: 'Recipes',
+    duration: '00:00',
+    poster: ''
   });
 
   const handleVideoUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
       setVideoFile(file);
+      
+      // Create video element to get duration and poster
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      
+      video.onloadedmetadata = () => {
+        // Format duration as MM:SS
+        const duration = video.duration;
+        const minutes = Math.floor(duration / 60);
+        const seconds = Math.floor(duration % 60);
+        const formattedDuration = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        // Create canvas to capture first frame as poster
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        // Seek to first frame
+        video.currentTime = 0.1; // Small offset to ensure frame is loaded
+        
+        video.onseeked = () => {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const posterDataURL = canvas.toDataURL('image/jpeg', 0.8);
+          
+          // Store duration and poster in videoDetails
+          setVideoDetails(prev => ({
+            ...prev,
+            duration: formattedDuration,
+            poster: posterDataURL
+          }));
+        };
+      };
+      
+      video.src = URL.createObjectURL(file);
       setUploadStep(2);
     }
   };
@@ -36,9 +73,27 @@ const UploadModal = ({ isOpen, onClose }) => {
   };
 
   const handleSubmit = () => {
-    // Handle video upload logic here
+    // Create new vlog object
+    const newVlog = {
+      id: Date.now(), // Simple ID generation
+      title: videoDetails.title,
+      author: "You", // Default author
+      views: "0 views",
+      timeAgo: "Just now",
+      duration: videoDetails.duration, // Use actual video duration
+      thumbnail: thumbnailFile ? URL.createObjectURL(thumbnailFile) : (videoDetails.poster || "https://images.unsplash.com/photo-1551183053-bf91a1d81141?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"),
+      videoUrl: videoFile ? URL.createObjectURL(videoFile) : null, // Store video file URL
+      likes: 0,
+      category: videoDetails.category
+    };
+    
+    // Call the callback to add the vlog to the list
+    if (onVideoUploaded) {
+      onVideoUploaded(newVlog);
+    }
+    
     console.log('Uploading video:', { videoFile, thumbnailFile, videoDetails });
-    alert('Video uploaded successfully!');
+    alert('Vlog uploaded successfully!');
     onClose();
   };
 
@@ -49,7 +104,9 @@ const UploadModal = ({ isOpen, onClose }) => {
     setVideoDetails({
       title: '',
       description: '',
-      category: 'Recipes'
+      category: 'Recipes',
+      duration: '00:00',
+      poster: ''
     });
   };
 

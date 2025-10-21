@@ -363,8 +363,8 @@ const AIPicksForm = () => {
     // Sort by match score (highest first)
     scoredSuggestions.sort((a, b) => b.matchScore - a.matchScore);
     
-    // Always return at least 8 suggestions for the grid
-    return scoredSuggestions.slice(0, 8);
+    // Always return at least 9 suggestions for the grid
+    return scoredSuggestions.slice(0, 9);
   };
 
   const handleSubmit = () => {
@@ -508,7 +508,7 @@ const AIPicksForm = () => {
         </div>
 
         <button className="submit-button" onClick={handleSubmit}>
-          Apply Filters & Get Suggestions
+          Get Suggestions
         </button>
       </div>
     </div>
@@ -582,7 +582,7 @@ const AIPicksForm = () => {
 
           {/* Second Row - 5 cards without descriptions */}
           <div className="other-suggestions-row">
-            {aiSuggestions.slice(4).map((item, index) => (
+            {aiSuggestions.slice(4, 9).map((item, index) => (
               <div key={item.id} className="other-suggestion-card bottom-row">
                 <div className="other-suggestion-image">
                   <img src={item.image} alt={item.name} />

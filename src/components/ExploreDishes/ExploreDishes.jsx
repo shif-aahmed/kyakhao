@@ -90,7 +90,7 @@ const ExploreDishes = () => {
       <div className="explore-dishes-content">
         {/* Header */}
         <div className="explore-dishes-header">
-          <h2 className="explore-dishes-title">Explore Dishes</h2>
+          <h2 className="explore-dishes-title">Trending Dishes</h2>
         </div>
 
         {/* Dishes Grid */}

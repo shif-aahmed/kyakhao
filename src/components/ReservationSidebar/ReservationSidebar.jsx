@@ -34,43 +34,43 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
   if (!isOpen) return null
 
   return (
-    <div className="sidebar-overlay" onClick={onClose}>
-      <div className="reservation-sidebar" onClick={(e) => e.stopPropagation()}>
-        <div className="sidebar-header">
+    <div className="reservation-sidebar-overlay" onClick={onClose}>
+      <div className="reservation-sidebar-container" onClick={(e) => e.stopPropagation()}>
+        <div className="reservation-sidebar-header">
           <h2>Reserve a Table</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
+          <button className="reservation-sidebar-close-btn" onClick={onClose}>×</button>
         </div>
         
-        <div className="sidebar-content">
+        <div className="reservation-sidebar-content">
           {restaurant && (
-            <div className="restaurant-info">
+            <div className="reservation-sidebar-restaurant-info">
               <h3>{restaurant.name}</h3>
               <p>{restaurant.cuisine} • {restaurant.location}</p>
-              <div className="rating">
-                <span className="star">⭐</span>
+              <div className="reservation-sidebar-rating">
+                <span className="reservation-sidebar-star">⭐</span>
                 <span>{restaurant.rating}</span>
                 <span>({restaurant.reviews} reviews)</span>
               </div>
             </div>
           )}
 
-          <div className="form-section">
+          <div className="reservation-sidebar-form-section">
             <label>Select Date</label>
             <input 
               type="date" 
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="form-input"
+              className="reservation-sidebar-form-input"
             />
           </div>
 
-          <div className="form-section">
+          <div className="reservation-sidebar-form-section">
             <label>Select Time</label>
-            <div className="time-slots">
+            <div className="reservation-sidebar-time-slots">
               {timeSlots.map((time) => (
                 <button
                   key={time}
-                  className={`time-btn ${selectedTime === time ? 'selected' : ''}`}
+                  className={`reservation-sidebar-time-btn ${selectedTime === time ? 'selected' : ''}`}
                   onClick={() => setSelectedTime(time)}
                 >
                   {time}
@@ -79,41 +79,41 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
             </div>
           </div>
 
-          <div className="form-section">
+          <div className="reservation-sidebar-form-section">
             <label>Number of Guests</label>
-            <div className="guests-selector">
+            <div className="reservation-sidebar-guests-selector">
               <button 
                 onClick={() => setGuests(Math.max(1, guests - 1))}
-                className="guest-btn"
+                className="reservation-sidebar-guest-btn"
               >
                 -
               </button>
-              <span className="guest-count">{guests}</span>
+              <span className="reservation-sidebar-guest-count">{guests}</span>
               <button 
                 onClick={() => setGuests(guests + 1)}
-                className="guest-btn"
+                className="reservation-sidebar-guest-btn"
               >
                 +
               </button>
             </div>
           </div>
 
-          <div className="form-section">
+          <div className="reservation-sidebar-form-section">
             <label>Special Requests (Optional)</label>
             <textarea
               value={specialRequests}
               onChange={(e) => setSpecialRequests(e.target.value)}
               placeholder="Any special dietary requirements or requests..."
-              className="form-textarea"
+              className="reservation-sidebar-form-textarea"
               rows="3"
             />
           </div>
 
-          <div className="sidebar-footer">
-            <button className="reserve-btn" onClick={handleReserve}>
+          <div className="reservation-sidebar-footer">
+            <button className="reservation-sidebar-reserve-btn" onClick={handleReserve}>
               Confirm Reservation
             </button>
-            <button className="cancel-btn" onClick={onClose}>
+            <button className="reservation-sidebar-cancel-btn" onClick={onClose}>
               Cancel
             </button>
           </div>

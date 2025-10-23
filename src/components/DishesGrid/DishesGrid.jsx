@@ -3,11 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faShare, faPlay } from '@fortawesome/free-solid-svg-icons';
 import './DishesGrid.css';
 
-<<<<<<< HEAD
-const DishesGrid = ({ selectedCategory = 'All', onVideoClick, uploadedVlogs = [] }) => {
-=======
 const DishesGrid = ({ selectedCategory = 'All', onVideoClick }) => {
->>>>>>> temp-backup
   const vlogs = [
     {
       id: 1,
@@ -17,10 +13,6 @@ const DishesGrid = ({ selectedCategory = 'All', onVideoClick }) => {
       timeAgo: "1 week ago",
       duration: "15:30",
       thumbnail: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-<<<<<<< HEAD
-      videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
-=======
->>>>>>> temp-backup
       likes: 1200,
       category: "Travel"
     },
@@ -32,10 +24,6 @@ const DishesGrid = ({ selectedCategory = 'All', onVideoClick }) => {
       timeAgo: "3 days ago",
       duration: "08:45",
       thumbnail: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-<<<<<<< HEAD
-      videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
-=======
->>>>>>> temp-backup
       likes: 890,
       category: "Recipes"
     },
@@ -47,10 +35,6 @@ const DishesGrid = ({ selectedCategory = 'All', onVideoClick }) => {
       timeAgo: "5 days ago",
       duration: "20:00",
       thumbnail: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-<<<<<<< HEAD
-      videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
-=======
->>>>>>> temp-backup
       likes: 1100,
       category: "Culture"
     },
@@ -62,10 +46,6 @@ const DishesGrid = ({ selectedCategory = 'All', onVideoClick }) => {
       timeAgo: "2 days ago",
       duration: "10:15",
       thumbnail: "https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-<<<<<<< HEAD
-      videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
-=======
->>>>>>> temp-backup
       likes: 1500,
       category: "Trending"
     },
@@ -77,10 +57,6 @@ const DishesGrid = ({ selectedCategory = 'All', onVideoClick }) => {
       timeAgo: "4 days ago",
       duration: "12:00",
       thumbnail: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-<<<<<<< HEAD
-      videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
-=======
->>>>>>> temp-backup
       likes: 950,
       category: "Reviews"
     },
@@ -92,29 +68,15 @@ const DishesGrid = ({ selectedCategory = 'All', onVideoClick }) => {
       timeAgo: "6 days ago",
       duration: "07:30",
       thumbnail: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-<<<<<<< HEAD
-      videoUrl: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
-=======
->>>>>>> temp-backup
       likes: 650,
       category: "Recipes"
     }
   ];
 
-<<<<<<< HEAD
-  // Combine uploaded vlogs with existing vlogs
-  const allVlogs = [...uploadedVlogs, ...vlogs];
-  
-  // Filter vlogs based on selected category
-  const filteredVlogs = selectedCategory === 'All' 
-    ? allVlogs 
-    : allVlogs.filter(vlog => vlog.category === selectedCategory);
-=======
   // Filter vlogs based on selected category
   const filteredVlogs = selectedCategory === 'All' 
     ? vlogs 
     : vlogs.filter(vlog => vlog.category === selectedCategory);
->>>>>>> temp-backup
 
   return (
     <div className="dishes-grid-container">

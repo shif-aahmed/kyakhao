@@ -1,18 +1,3 @@
-<<<<<<< HEAD
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faStar } from '@fortawesome/free-solid-svg-icons';
-import AddToCartModal from '../AddToCartModal/AddToCartModal';
-import './FoodCard.css';
-
-const FoodCard = ({ item }) => {
-  const navigate = useNavigate();
-  const [isAddToCartModalOpen, setIsAddToCartModalOpen] = useState(false);
-
-  const handleCardClick = () => {
-    navigate(`/kitchen/${item.id}`);
-=======
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -25,7 +10,6 @@ const FoodCard = ({ item, onAddToCart }) => {
   const handleCardClick = () => {
     console.log('Card clicked, navigating to:', `/dish/${item.id}`);
     navigate(`/dish/${item.id}`);
->>>>>>> temp-backup
   };
 
   const renderStars = (rating) => {
@@ -104,25 +88,12 @@ const FoodCard = ({ item, onAddToCart }) => {
           className="add-to-cart-btn"
           onClick={(e) => {
             e.stopPropagation();
-<<<<<<< HEAD
-            setIsAddToCartModalOpen(true);
-=======
             onAddToCart(item);
->>>>>>> temp-backup
           }}
         >
           Add to Cart
         </button>
       </div>
-<<<<<<< HEAD
-      
-      <AddToCartModal
-        isOpen={isAddToCartModalOpen}
-        onClose={() => setIsAddToCartModalOpen(false)}
-        item={item}
-      />
-=======
->>>>>>> temp-backup
     </div>
   );
 };

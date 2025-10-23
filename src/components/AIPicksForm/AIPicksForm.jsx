@@ -14,10 +14,6 @@ import {
   faShoppingCart,
   faArrowLeft
 } from '@fortawesome/free-solid-svg-icons';
-<<<<<<< HEAD
-import AddToCartModal from '../AddToCartModal/AddToCartModal';
-=======
->>>>>>> temp-backup
 import './AIPicksForm.css';
 
 const AIPicksForm = () => {
@@ -30,11 +26,6 @@ const AIPicksForm = () => {
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [bestMatch, setBestMatch] = useState(null);
   const [favorites, setFavorites] = useState([]);
-<<<<<<< HEAD
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [isAddToCartModalOpen, setIsAddToCartModalOpen] = useState(false);
-=======
->>>>>>> temp-backup
 
   const moodOptions = [
     { id: 'Happy', icon: faSun, color: '#FF8C00' },
@@ -88,11 +79,7 @@ const AIPicksForm = () => {
       restaurant: "Casa Mexicana",
       rating: 4.7,
       price: "$18.99",
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1730878423239-0fd430bbac37?w=300&h=200&fit=crop",
-=======
       image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=200&fit=crop",
->>>>>>> temp-backup
       matchScore: 89,
       description: "Traditional Mexican enchiladas with tender chicken",
       cuisine: "Mexican",
@@ -122,11 +109,7 @@ const AIPicksForm = () => {
       restaurant: "Bella Italia",
       rating: 4.4,
       price: "$14.99",
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1692296979431-42ccdf6b423d?w=300&h=200&fit=crop",
-=======
       image: "https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=300&h=200&fit=crop",
->>>>>>> temp-backup
       matchScore: 85,
       description: "Rich and creamy tomato pasta",
       cuisine: "Italian",
@@ -172,11 +155,7 @@ const AIPicksForm = () => {
       restaurant: "Roma Trattoria",
       rating: 4.6,
       price: "$15.99",
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1588013273468-315fd88ea34c?w=300&h=200&fit=crop",
-=======
       image: "https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=300&h=200&fit=crop",
->>>>>>> temp-backup
       matchScore: 88,
       description: "Creamy pasta with pancetta and parmesan cheese",
       tags: ["Creamy", "Italian", "Comfort Food"],
@@ -207,11 +186,7 @@ const AIPicksForm = () => {
       restaurant: "Spice Palace",
       rating: 4.8,
       price: "$17.99",
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=300&h=200&fit=crop",
-=======
       image: "https://images.unsplash.com/photo-1563379091339-03246963d4d0?w=300&h=200&fit=crop",
->>>>>>> temp-backup
       matchScore: 91,
       description: "Tender chicken in creamy tomato curry",
       cuisine: "Indian",
@@ -256,11 +231,7 @@ const AIPicksForm = () => {
       restaurant: "Casa Mexicana",
       rating: 4.4,
       price: "$14.99",
-<<<<<<< HEAD
-      image: "https://plus.unsplash.com/premium_photo-1672976349009-918d041258aa?w=300&h=200&fit=crop",
-=======
       image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=200&fit=crop",
->>>>>>> temp-backup
       matchScore: 84,
       description: "Grilled fish with cabbage slaw in corn tortillas",
       cuisine: "Mexican",
@@ -298,24 +269,6 @@ const AIPicksForm = () => {
       flavors: ["Spicy", "Sweet", "Savory"],
       timeOfDay: ["Dinner"],
       mood: ["Happy", "Energetic"]
-<<<<<<< HEAD
-    },
-    {
-      id: 16,
-      name: "Margherita Pizza",
-      restaurant: "Bella Italia",
-      rating: 4.6,
-      price: "$18.99",
-      image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=300&h=200&fit=crop",
-      matchScore: 87,
-      description: "Classic pizza with fresh mozzarella, tomato, and basil",
-      cuisine: "Italian",
-      dietary: ["Vegetarian"],
-      flavors: ["Savory", "Fresh"],
-      timeOfDay: ["Lunch", "Dinner"],
-      mood: ["Happy", "Relaxed"]
-=======
->>>>>>> temp-backup
     }
   ];
 
@@ -392,13 +345,8 @@ const AIPicksForm = () => {
     // Sort by match score (highest first)
     scoredSuggestions.sort((a, b) => b.matchScore - a.matchScore);
     
-<<<<<<< HEAD
-    // Always return at least 9 suggestions for the grid
-    return scoredSuggestions.slice(0, 9);
-=======
     // Always return at least 8 suggestions for the grid
     return scoredSuggestions.slice(0, 8);
->>>>>>> temp-backup
   };
 
   const handleSubmit = () => {
@@ -420,12 +368,7 @@ const AIPicksForm = () => {
   };
 
   const handleOrderNow = (item) => {
-<<<<<<< HEAD
-    setSelectedItem(item);
-    setIsAddToCartModalOpen(true);
-=======
     alert(`Ordering ${item.name} from ${item.restaurant}!`);
->>>>>>> temp-backup
   };
 
   const handleAddToFavorites = (item) => {
@@ -437,14 +380,6 @@ const AIPicksForm = () => {
     alert(`${item.name} saved for review later!`);
   };
 
-<<<<<<< HEAD
-  const handleCloseAddToCartModal = () => {
-    setIsAddToCartModalOpen(false);
-    setSelectedItem(null);
-  };
-
-=======
->>>>>>> temp-backup
   const resetForm = () => {
     setCurrentStep(1);
     setAiSuggestions([]);
@@ -549,11 +484,7 @@ const AIPicksForm = () => {
         </div>
 
         <button className="submit-button" onClick={handleSubmit}>
-<<<<<<< HEAD
           Get Suggestions
-=======
-          Apply Filters & Get Suggestions
->>>>>>> temp-backup
         </button>
       </div>
     </div>
@@ -593,12 +524,7 @@ const AIPicksForm = () => {
                   className="best-match-cook-button"
                   onClick={() => handleOrderNow(bestMatch)}
                 >
-<<<<<<< HEAD
-                  <FontAwesomeIcon icon={faShoppingCart} className="cart-icon" />
-                  Add to Cart
-=======
                   Cook This Now
->>>>>>> temp-backup
                 </button>
               </div>
             </div>
@@ -621,12 +547,7 @@ const AIPicksForm = () => {
                     className="other-suggestion-button view-details"
                     onClick={() => handleOrderNow(item)}
                   >
-<<<<<<< HEAD
-                    <FontAwesomeIcon icon={faShoppingCart} className="cart-icon" />
-                    Add to Cart
-=======
                     View Details
->>>>>>> temp-backup
                   </button>
                 </div>
               </div>
@@ -635,11 +556,7 @@ const AIPicksForm = () => {
 
           {/* Second Row - 5 cards without descriptions */}
           <div className="other-suggestions-row">
-<<<<<<< HEAD
-            {aiSuggestions.slice(4, 9).map((item, index) => (
-=======
             {aiSuggestions.slice(4).map((item, index) => (
->>>>>>> temp-backup
               <div key={item.id} className="other-suggestion-card bottom-row">
                 <div className="other-suggestion-image">
                   <img src={item.image} alt={item.name} />
@@ -650,12 +567,7 @@ const AIPicksForm = () => {
                     className="other-suggestion-button try-this"
                     onClick={() => handleOrderNow(item)}
                   >
-<<<<<<< HEAD
-                    <FontAwesomeIcon icon={faShoppingCart} className="cart-icon" />
-                    Add to Cart
-=======
                     Try This
->>>>>>> temp-backup
                   </button>
                 </div>
               </div>
@@ -663,15 +575,6 @@ const AIPicksForm = () => {
           </div>
         </div>
       </div>
-<<<<<<< HEAD
-      
-      <AddToCartModal
-        isOpen={isAddToCartModalOpen}
-        onClose={handleCloseAddToCartModal}
-        item={selectedItem}
-      />
-=======
->>>>>>> temp-backup
     </div>
   );
 

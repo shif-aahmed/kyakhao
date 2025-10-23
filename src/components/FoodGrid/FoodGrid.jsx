@@ -1,19 +1,13 @@
 import React, { useState } from 'react';
 import FoodCard from './FoodCard';
 import Pagination from './Pagination';
-<<<<<<< HEAD
-=======
 import AddToCartModal from '../AddToCartModal/AddToCartModal';
->>>>>>> temp-backup
 import './FoodGrid.css';
 
 const FoodGrid = ({ filters = null }) => {
   const [currentPage, setCurrentPage] = useState(1);
-<<<<<<< HEAD
-=======
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
->>>>>>> temp-backup
   const itemsPerPage = 9; // Changed to 9 to ensure complete rows of 3 cards
 
   // Sample food data matching the image
@@ -30,11 +24,7 @@ const FoodGrid = ({ filters = null }) => {
     },
     {
       id: 2,
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1650947809364-a4e4f88d2e56?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=663",
-=======
       image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
->>>>>>> temp-backup
       title: "Margherita Pizza",
       description: "Classic Italian pizza with fresh mozzarella, tomato sauce, and basil",
       restaurant: "Pizzeria Roma",
@@ -44,11 +34,7 @@ const FoodGrid = ({ filters = null }) => {
     },
     {
       id: 3,
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1194",
-=======
       image: "https://images.unsplash.com/photo-1565299585323-38174c4a4b0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
->>>>>>> temp-backup
       title: "Tacos Al Pastor",
       description: "Authentic Mexican tacos with marinated pork and fresh toppings",
       restaurant: "El Fuego",
@@ -108,11 +94,7 @@ const FoodGrid = ({ filters = null }) => {
     },
     {
       id: 9,
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=999",
-=======
       image: "https://images.unsplash.com/photo-1563379091339-03246963d4d0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
->>>>>>> temp-backup
       title: "Beef Burger",
       description: "Juicy beef patty with fresh lettuce, tomato, and special sauce",
       restaurant: "Burger Palace",
@@ -182,11 +164,7 @@ const FoodGrid = ({ filters = null }) => {
     },
     {
       id: 16,
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1681072530653-db8fe2538631?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=764",
-=======
       image: "https://images.unsplash.com/photo-1572441713132-51c75654db73?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
->>>>>>> temp-backup
       title: "Falafel Wrap",
       description: "Crispy chickpea balls with hummus and fresh vegetables",
       restaurant: "Mediterranean Delight",
@@ -206,11 +184,7 @@ const FoodGrid = ({ filters = null }) => {
     },
     {
       id: 18,
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1588013273468-315fd88ea34c?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1169",
-=======
       image: "https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
->>>>>>> temp-backup
       title: "Pasta Carbonara",
       description: "Creamy pasta with pancetta, eggs, and parmesan cheese",
       restaurant: "Bella Italia",
@@ -220,11 +194,7 @@ const FoodGrid = ({ filters = null }) => {
     },
     {
       id: 19,
-<<<<<<< HEAD
-      image: "https://images.unsplash.com/photo-1684866907269-2248f7334a09?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=687",
-=======
       image: "https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
->>>>>>> temp-backup
       title: "Miso Soup",
       description: "Traditional Japanese soup with tofu and seaweed",
       restaurant: "Zen Garden",
@@ -264,11 +234,7 @@ const FoodGrid = ({ filters = null }) => {
     },
     {
       id: 23,
-<<<<<<< HEAD
-      image: "https://plus.unsplash.com/premium_photo-1664472637341-3ec829d1f4df?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1025",
-=======
       image: "https://images.unsplash.com/photo-1563379091339-03246963d4d0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
->>>>>>> temp-backup
       title: "Vegetable Stir Fry",
       description: "Fresh mixed vegetables with soy sauce and ginger",
       restaurant: "Wok Express",
@@ -384,8 +350,6 @@ const FoodGrid = ({ filters = null }) => {
     setCurrentPage(page);
   };
 
-<<<<<<< HEAD
-=======
   const handleAddToCart = (item) => {
     setSelectedItem(item);
     setIsModalOpen(true);
@@ -396,7 +360,6 @@ const FoodGrid = ({ filters = null }) => {
     setSelectedItem(null);
   };
 
->>>>>>> temp-backup
   // Reset to page 1 when filters change
   React.useEffect(() => {
     setCurrentPage(1);
@@ -413,15 +376,11 @@ const FoodGrid = ({ filters = null }) => {
         <>
           <div className="food-grid">
             {currentItems.map((item) => (
-<<<<<<< HEAD
-              <FoodCard key={item.id} item={item} />
-=======
               <FoodCard 
                 key={item.id} 
                 item={item} 
                 onAddToCart={handleAddToCart}
               />
->>>>>>> temp-backup
             ))}
           </div>
           <Pagination
@@ -431,8 +390,6 @@ const FoodGrid = ({ filters = null }) => {
           />
         </>
       )}
-<<<<<<< HEAD
-=======
       
       {/* Add to Cart Modal */}
       <AddToCartModal 
@@ -440,7 +397,6 @@ const FoodGrid = ({ filters = null }) => {
         onClose={closeModal}
         dish={selectedItem}
       />
->>>>>>> temp-backup
     </div>
   );
 };

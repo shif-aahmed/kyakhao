@@ -47,11 +47,7 @@ const Footer = () => {
                 <li><a href="#" className="nav-link">Overview</a></li>
                 <li><a href="#" className="nav-link">Features</a></li>
                 <li><a href="#" className="nav-link">Pricing</a></li>
-<<<<<<< HEAD
-                <li><a href="#" className="nav-link">Releases</a></li>
-=======
                 <li><a href="/faqs" className="nav-link">FAQs</a></li>
->>>>>>> temp-backup
               </ul>
             </div>
 

@@ -185,12 +185,8 @@
   
   .carousel-card {
     flex-direction: column;
-<<<<<<< HEAD
-    min-height: 615px;
-=======
     height: 500px;
     min-height: 500px;
->>>>>>> temp-backup
     position: relative;
   }
   
@@ -251,13 +247,7 @@
     font-size: 1.8rem;
     margin-bottom: 25px;
   }
-<<<<<<< HEAD
-  .carousel-card{
-    min-height: 550px;
-  }
-=======
   
->>>>>>> temp-backup
   .carousel-image {
     height: 200px;
     min-height: 200px;

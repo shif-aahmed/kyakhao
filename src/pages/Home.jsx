@@ -14,10 +14,8 @@ import VideoPlayer from '../components/VideoPlayer/VideoPlayer'
 import TrySomethingNew from '../components/TrySomethingNew/TrySomethingNew'
 import CommunityCreations from '../components/CommunityCreations/CommunityCreations'
 import CookingSection from '../components/CookingSection/CookingSection'
-<<<<<<< HEAD
-=======
+
 import PopularFusionTags from '../components/PopularFusionTags/PopularFusionTags'
->>>>>>> temp-backup
 import TopCreators from '../components/TopCreators/TopCreators'
 import FilterSection from '../components/FilterSection/FilterSection'
 import NewInTown from '../components/NewInTown/NewInTown'
@@ -33,11 +31,6 @@ function Home() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false)
   const [currentVideo, setCurrentVideo] = useState(null)
-<<<<<<< HEAD
-  const [uploadedVlogs, setUploadedVlogs] = useState([])
-  const [appliedFilters, setAppliedFilters] = useState(null)
-=======
->>>>>>> temp-backup
 
   const handleVideoClick = (videoData) => {
     setCurrentVideo(videoData)
@@ -49,17 +42,6 @@ function Home() {
     setCurrentVideo(null)
   }
 
-<<<<<<< HEAD
-  const handleVideoUploaded = (newVlog) => {
-    setUploadedVlogs(prev => [newVlog, ...prev])
-  }
-
-  const handleFiltersChange = (filters) => {
-    setAppliedFilters(filters);
-  }
-
-=======
->>>>>>> temp-backup
   // Scroll to top whenever activeTab changes
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
@@ -70,31 +52,17 @@ function Home() {
       return <RestaurantsSection />
     }
     
-<<<<<<< HEAD
-    if (activeTab === 'Taste Fusion') {
-=======
     if (activeTab === 'Things to Do') {
->>>>>>> temp-backup
       return (
         <div>
           <TrySomethingNew onVideoClick={handleVideoClick} />
           <CommunityCreations />
-<<<<<<< HEAD
-=======
           <PopularFusionTags />
->>>>>>> temp-backup
           <TopCreators />
         </div>
       )
     }
     
-<<<<<<< HEAD
-    if (activeTab === 'Trending') {
-      return (
-        <div>
-          <NewInTown />
-          <ExploreDishes />
-=======
     if (activeTab === 'AI Picks') {
       return (
         <div>
@@ -103,16 +71,11 @@ function Home() {
           <Benefits />
           <LoyaltyTiers />
           <UserProfile />
->>>>>>> temp-backup
         </div>
       )
     }
     
-<<<<<<< HEAD
-    if (activeTab === 'Vlogs') {
-=======
     if (activeTab === 'Dishes') {
->>>>>>> temp-backup
       return (
         <div>
           <DishesCategoryFilter 
@@ -122,20 +85,12 @@ function Home() {
           <DishesGrid 
             selectedCategory={selectedCategory}
             onVideoClick={handleVideoClick}
-<<<<<<< HEAD
-            uploadedVlogs={uploadedVlogs}
-=======
->>>>>>> temp-backup
           />
           <TrendingNow onVideoClick={handleVideoClick} />
           <FeaturedCreator />
           <UploadModal 
             isOpen={isUploadModalOpen}
             onClose={() => setIsUploadModalOpen(false)}
-<<<<<<< HEAD
-            onVideoUploaded={handleVideoUploaded}
-=======
->>>>>>> temp-backup
           />
           <VideoPlayer 
             isOpen={isVideoPlayerOpen}
@@ -146,22 +101,12 @@ function Home() {
       )
     }
     
-<<<<<<< HEAD
-    if (activeTab === 'Discounts') {
-      return (
-        <div>
-          <Deals />
-          <Benefits />
-          <LoyaltyTiers />
-          <UserProfile />
-=======
     if (activeTab === 'Deals') {
       return (
         <div>
           <FilterSection />
           <NewInTown />
           <ExploreDishes />
->>>>>>> temp-backup
         </div>
       )
     }
@@ -172,23 +117,15 @@ function Home() {
         <AISuggestions />
         <TopRatedRestaurants setActiveTab={setActiveTab} />
         <NewOnKyaKhao />
-<<<<<<< HEAD
-
-=======
         <CommunityCreations />
         <PopularFusionTags />
         <TopCreators />
->>>>>>> temp-backup
       </div>
     )
   }
 
   return (
-<<<<<<< HEAD
-    <div style={{ overflowX: 'hidden' }}>
-=======
     <div>
->>>>>>> temp-backup
       <HeroBanner 
         activeTab={activeTab} 
         setActiveTab={setActiveTab}

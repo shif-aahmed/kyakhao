@@ -1,17 +1,9 @@
 import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-<<<<<<< HEAD
-import { faFilter } from '@fortawesome/free-solid-svg-icons';
-import UniversalDropdown from '../UniversalDropdown/UniversalDropdown';
-import './FilterSection.css';
-
-const FilterSection = ({ onFiltersChange }) => {
-=======
 import { faFilter, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import './FilterSection.css';
 
 const FilterSection = () => {
->>>>>>> temp-backup
   const [activeTab, setActiveTab] = useState('New in Town');
   const [selectedCuisine, setSelectedCuisine] = useState('');
   const [priceRange, setPriceRange] = useState([20, 80]);
@@ -21,26 +13,9 @@ const FilterSection = () => {
 
   const tabs = ['New in Town', 'Trending Dishes', 'Underrated Picks'];
   
-<<<<<<< HEAD
-  const cuisineOptions = [
-    { value: '', label: 'All Cuisines' },
-    { value: 'Italian', label: 'Italian' },
-    { value: 'Mexican', label: 'Mexican' },
-    { value: 'Indian', label: 'Indian' },
-    { value: 'Chinese', label: 'Chinese' },
-    { value: 'Japanese', label: 'Japanese' },
-    { value: 'Korean', label: 'Korean' },
-    { value: 'Thai', label: 'Thai' },
-    { value: 'French', label: 'French' },
-    { value: 'Spanish', label: 'Spanish' },
-    { value: 'Mediterranean', label: 'Mediterranean' },
-    { value: 'American', label: 'American' },
-    { value: 'Middle Eastern', label: 'Middle Eastern' }
-=======
   const cuisines = [
     'Italian', 'Mexican', 'Indian', 'Chinese', 'Japanese', 'Korean', 
     'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern'
->>>>>>> temp-backup
   ];
 
   const handleTabClick = (tab) => {
@@ -65,22 +40,6 @@ const FilterSection = () => {
     setRating(parseInt(value));
   };
 
-<<<<<<< HEAD
-  const applyFilters = () => {
-    const filters = {
-      cuisine: selectedCuisine,
-      priceRange: priceRange,
-      spiceLevel: spiceLevel,
-      rating: rating
-    };
-    console.log('Applied filters:', filters);
-    if (onFiltersChange) {
-      onFiltersChange(filters);
-    }
-  };
-
-=======
->>>>>>> temp-backup
   const clearFilters = () => {
     setSelectedCuisine('');
     setPriceRange([20, 80]);
@@ -110,9 +69,6 @@ const FilterSection = () => {
             ))}
           </div>
 
-<<<<<<< HEAD
-         
-=======
           {/* Filter Button */}
           <div className="filter-button-container">
             <button className="filter-button" onClick={toggleFilters}>
@@ -120,23 +76,12 @@ const FilterSection = () => {
               Filter
             </button>
           </div>
->>>>>>> temp-backup
         </div>
 
         {/* Filter Section */}
         <div className="filter-panel">
           <div className="filter-content">
             {/* Cuisine Dropdown */}
-<<<<<<< HEAD
-            <div style={{ width: '94%' }}>
-              <UniversalDropdown
-                label="Cuisine"
-                value={selectedCuisine || 'All Cuisines'}
-                options={cuisineOptions}
-                onChange={handleCuisineChange}
-                placeholder="All Cuisines"
-              />
-=======
             <div className="filter-group">
               <label className="filter-label">Cuisine</label>
               <div className="cuisine-dropdown">
@@ -156,7 +101,6 @@ const FilterSection = () => {
                   ))}
                 </div>
               </div>
->>>>>>> temp-backup
             </div>
 
             {/* Price Range Slider */}
@@ -212,16 +156,8 @@ const FilterSection = () => {
               </div>
             </div>
 
-<<<<<<< HEAD
-            {/* Filter Actions */}
-            <div className="filter-actions">
-              <button className="apply-filters-btn" onClick={applyFilters}>
-                Apply Filters
-              </button>
-=======
             {/* Clear Filters Button */}
             <div className="filter-group">
->>>>>>> temp-backup
               <button className="clear-filters-btn" onClick={clearFilters}>
                 Clear Filters
               </button>

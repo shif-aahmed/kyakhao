@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-.reservation-sidebar-overlay {
-=======
 .sidebar-overlay {
->>>>>>> temp-backup
   position: fixed;
   top: 0;
   left: 0;
@@ -15,28 +11,17 @@
   align-items: stretch;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-container {
-=======
 .reservation-sidebar {
->>>>>>> temp-backup
   background: white;
   width: 400px;
   height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
   box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
-<<<<<<< HEAD
-  animation: reservation-sidebar-slideIn 0.3s ease-out;
-}
-
-@keyframes reservation-sidebar-slideIn {
-=======
   animation: slideIn 0.3s ease-out;
 }
 
 @keyframes slideIn {
->>>>>>> temp-backup
   from {
     transform: translateX(100%);
   }
@@ -45,11 +30,7 @@
   }
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-header {
-=======
 .sidebar-header {
->>>>>>> temp-backup
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -58,21 +39,13 @@
   background: #f8f9fa;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-header h2 {
-=======
 .sidebar-header h2 {
->>>>>>> temp-backup
   margin: 0;
   font-size: 1.5rem;
   color: #333;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-close-btn {
-=======
 .close-btn {
->>>>>>> temp-backup
   background: none;
   border: none;
   font-size: 1.5rem;
@@ -87,17 +60,6 @@
   justify-content: center;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-close-btn:hover {
-  background: #f0f0f0;
-}
-
-.reservation-sidebar-content {
-  padding: 20px;
-}
-
-.reservation-sidebar-restaurant-info {
-=======
 .close-btn:hover {
   background: #f0f0f0;
 }
@@ -107,37 +69,24 @@
 }
 
 .restaurant-info {
->>>>>>> temp-backup
   margin-bottom: 25px;
   padding-bottom: 20px;
   border-bottom: 1px solid #eee;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-restaurant-info h3 {
-=======
 .restaurant-info h3 {
->>>>>>> temp-backup
   margin: 0 0 8px 0;
   font-size: 1.3rem;
   color: #333;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-restaurant-info p {
-=======
 .restaurant-info p {
->>>>>>> temp-backup
   margin: 0 0 10px 0;
   color: #666;
   font-size: 0.9rem;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-rating {
-=======
 .rating {
->>>>>>> temp-backup
   display: flex;
   align-items: center;
   gap: 5px;
@@ -145,17 +94,6 @@
   color: #666;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-star {
-  color: #ffc107;
-}
-
-.reservation-sidebar-form-section {
-  margin-bottom: 25px;
-}
-
-.reservation-sidebar-form-section label {
-=======
 .star {
   color: #ffc107;
 }
@@ -165,7 +103,6 @@
 }
 
 .form-section label {
->>>>>>> temp-backup
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
@@ -173,11 +110,7 @@
   font-size: 0.9rem;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-form-input {
-=======
 .form-input {
->>>>>>> temp-backup
   width: 100%;
   padding: 12px;
   border: 1px solid #ddd;
@@ -186,30 +119,18 @@
   transition: border-color 0.3s ease;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-form-input:focus {
-=======
 .form-input:focus {
->>>>>>> temp-backup
   outline: none;
   border-color: #ff6b35;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-time-slots {
-=======
 .time-slots {
->>>>>>> temp-backup
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-time-btn {
-=======
 .time-btn {
->>>>>>> temp-backup
   padding: 10px;
   border: 1px solid #ddd;
   background: white;
@@ -219,41 +140,25 @@
   font-size: 0.9rem;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-time-btn:hover {
-=======
 .time-btn:hover {
->>>>>>> temp-backup
   border-color: #ff6b35;
   color: #ff6b35;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-time-btn.selected {
-=======
 .time-btn.selected {
->>>>>>> temp-backup
   background: #ff6b35;
   color: white;
   border-color: #ff6b35;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-guests-selector {
-=======
 .guests-selector {
->>>>>>> temp-backup
   display: flex;
   align-items: center;
   gap: 15px;
   justify-content: center;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-guest-btn {
-=======
 .guest-btn {
->>>>>>> temp-backup
   width: 40px;
   height: 40px;
   border: 1px solid #ddd;
@@ -268,20 +173,12 @@
   transition: all 0.3s ease;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-guest-btn:hover {
-=======
 .guest-btn:hover {
->>>>>>> temp-backup
   border-color: #ff6b35;
   color: #ff6b35;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-guest-count {
-=======
 .guest-count {
->>>>>>> temp-backup
   font-size: 1.2rem;
   font-weight: 600;
   color: #333;
@@ -289,11 +186,7 @@
   text-align: center;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-form-textarea {
-=======
 .form-textarea {
->>>>>>> temp-backup
   width: 100%;
   padding: 12px;
   border: 1px solid #ddd;
@@ -304,31 +197,19 @@
   transition: border-color 0.3s ease;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-form-textarea:focus {
-=======
 .form-textarea:focus {
->>>>>>> temp-backup
   outline: none;
   border-color: #ff6b35;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-footer {
-=======
 .sidebar-footer {
->>>>>>> temp-backup
   margin-top: 30px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-reserve-btn {
-=======
 .reserve-btn {
->>>>>>> temp-backup
   background: #ff6b35;
   color: white;
   border: none;
@@ -340,20 +221,12 @@
   transition: all 0.3s ease;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-reserve-btn:hover {
-=======
 .reserve-btn:hover {
->>>>>>> temp-backup
   background: #e55a2b;
   transform: translateY(-1px);
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-cancel-btn {
-=======
 .cancel-btn {
->>>>>>> temp-backup
   background: none;
   color: #666;
   border: 1px solid #ddd;
@@ -364,77 +237,38 @@
   transition: all 0.3s ease;
 }
 
-<<<<<<< HEAD
-.reservation-sidebar-cancel-btn:hover {
-=======
 .cancel-btn:hover {
->>>>>>> temp-backup
   background: #f5f5f5;
   border-color: #999;
 }
 
 @media (max-width: 768px) {
-<<<<<<< HEAD
-  .reservation-sidebar-container {
-=======
   .reservation-sidebar {
->>>>>>> temp-backup
     width: 90%;
     max-width: 400px;
   }
   
-<<<<<<< HEAD
-  .reservation-sidebar-content {
-    padding: 15px;
-  }
-  
-  .reservation-sidebar-time-slots {
-=======
   .sidebar-content {
     padding: 15px;
   }
   
   .time-slots {
->>>>>>> temp-backup
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
   
-<<<<<<< HEAD
-  .reservation-sidebar-time-btn {
-=======
   .time-btn {
->>>>>>> temp-backup
     padding: 8px;
     font-size: 0.85rem;
   }
 }
 
 @media (max-width: 480px) {
-<<<<<<< HEAD
-  .reservation-sidebar-container {
-=======
   .reservation-sidebar {
->>>>>>> temp-backup
     width: 100%;
     height: 100vh;
   }
   
-<<<<<<< HEAD
-  .reservation-sidebar-header {
-    padding: 15px;
-  }
-  
-  .reservation-sidebar-header h2 {
-    font-size: 1.3rem;
-  }
-  
-  .reservation-sidebar-content {
-    padding: 15px;
-  }
-  
-  .reservation-sidebar-time-slots {
-=======
   .sidebar-header {
     padding: 15px;
   }
@@ -448,50 +282,28 @@
   }
   
   .time-slots {
->>>>>>> temp-backup
     grid-template-columns: 1fr;
     gap: 6px;
   }
   
-<<<<<<< HEAD
-  .reservation-sidebar-time-btn {
-=======
   .time-btn {
->>>>>>> temp-backup
     padding: 10px;
     font-size: 0.9rem;
   }
   
-<<<<<<< HEAD
-  .reservation-sidebar-guests-selector {
-    gap: 10px;
-  }
-  
-  .reservation-sidebar-guest-btn {
-=======
   .guests-selector {
     gap: 10px;
   }
   
   .guest-btn {
->>>>>>> temp-backup
     width: 35px;
     height: 35px;
     font-size: 1rem;
   }
   
-<<<<<<< HEAD
-  .reservation-sidebar-reserve-btn,
-  .reservation-sidebar-cancel-btn {
-    padding: 12px;
-    font-size: 0.9rem;
-  }
-}
-=======
   .reserve-btn,
   .cancel-btn {
     padding: 12px;
     font-size: 0.9rem;
   }
 }
->>>>>>> temp-backup

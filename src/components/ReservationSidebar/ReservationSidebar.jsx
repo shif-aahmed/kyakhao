@@ -34,6 +34,7 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
   if (!isOpen) return null
 
   return (
+<<<<<<< HEAD
     <div className="reservation-sidebar-overlay" onClick={onClose}>
       <div className="reservation-sidebar-container" onClick={(e) => e.stopPropagation()}>
         <div className="reservation-sidebar-header">
@@ -48,18 +49,39 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
               <p>{restaurant.cuisine} • {restaurant.location}</p>
               <div className="reservation-sidebar-rating">
                 <span className="reservation-sidebar-star">⭐</span>
+=======
+    <div className="sidebar-overlay" onClick={onClose}>
+      <div className="reservation-sidebar" onClick={(e) => e.stopPropagation()}>
+        <div className="sidebar-header">
+          <h2>Reserve a Table</h2>
+          <button className="close-btn" onClick={onClose}>×</button>
+        </div>
+        
+        <div className="sidebar-content">
+          {restaurant && (
+            <div className="restaurant-info">
+              <h3>{restaurant.name}</h3>
+              <p>{restaurant.cuisine} • {restaurant.location}</p>
+              <div className="rating">
+                <span className="star">⭐</span>
+>>>>>>> temp-backup
                 <span>{restaurant.rating}</span>
                 <span>({restaurant.reviews} reviews)</span>
               </div>
             </div>
           )}
 
+<<<<<<< HEAD
           <div className="reservation-sidebar-form-section">
+=======
+          <div className="form-section">
+>>>>>>> temp-backup
             <label>Select Date</label>
             <input 
               type="date" 
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
+<<<<<<< HEAD
               className="reservation-sidebar-form-input"
             />
           </div>
@@ -71,6 +93,19 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
                 <button
                   key={time}
                   className={`reservation-sidebar-time-btn ${selectedTime === time ? 'selected' : ''}`}
+=======
+              className="form-input"
+            />
+          </div>
+
+          <div className="form-section">
+            <label>Select Time</label>
+            <div className="time-slots">
+              {timeSlots.map((time) => (
+                <button
+                  key={time}
+                  className={`time-btn ${selectedTime === time ? 'selected' : ''}`}
+>>>>>>> temp-backup
                   onClick={() => setSelectedTime(time)}
                 >
                   {time}
@@ -79,6 +114,7 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
             </div>
           </div>
 
+<<<<<<< HEAD
           <div className="reservation-sidebar-form-section">
             <label>Number of Guests</label>
             <div className="reservation-sidebar-guests-selector">
@@ -92,28 +128,59 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
               <button 
                 onClick={() => setGuests(guests + 1)}
                 className="reservation-sidebar-guest-btn"
+=======
+          <div className="form-section">
+            <label>Number of Guests</label>
+            <div className="guests-selector">
+              <button 
+                onClick={() => setGuests(Math.max(1, guests - 1))}
+                className="guest-btn"
+              >
+                -
+              </button>
+              <span className="guest-count">{guests}</span>
+              <button 
+                onClick={() => setGuests(guests + 1)}
+                className="guest-btn"
+>>>>>>> temp-backup
               >
                 +
               </button>
             </div>
           </div>
 
+<<<<<<< HEAD
           <div className="reservation-sidebar-form-section">
+=======
+          <div className="form-section">
+>>>>>>> temp-backup
             <label>Special Requests (Optional)</label>
             <textarea
               value={specialRequests}
               onChange={(e) => setSpecialRequests(e.target.value)}
               placeholder="Any special dietary requirements or requests..."
+<<<<<<< HEAD
               className="reservation-sidebar-form-textarea"
+=======
+              className="form-textarea"
+>>>>>>> temp-backup
               rows="3"
             />
           </div>
 
+<<<<<<< HEAD
           <div className="reservation-sidebar-footer">
             <button className="reservation-sidebar-reserve-btn" onClick={handleReserve}>
               Confirm Reservation
             </button>
             <button className="reservation-sidebar-cancel-btn" onClick={onClose}>
+=======
+          <div className="sidebar-footer">
+            <button className="reserve-btn" onClick={handleReserve}>
+              Confirm Reservation
+            </button>
+            <button className="cancel-btn" onClick={onClose}>
+>>>>>>> temp-backup
               Cancel
             </button>
           </div>

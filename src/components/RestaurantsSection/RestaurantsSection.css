@@ -43,7 +43,11 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   min-width: 280px;
+<<<<<<< HEAD
   max-width: 330px;
+=======
+  max-width: 280px;
+>>>>>>> temp-backup
   transition: transform 0.3s ease;
 }
 

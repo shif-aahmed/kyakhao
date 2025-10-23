@@ -174,8 +174,13 @@ const RestaurantDetail = () => {
       rating: 4.5,
       reviews: 850,
       price: "$15-25",
+<<<<<<< HEAD
       image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=800&h=400&fit=crop",
       heroImage: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=1200&h=600&fit=crop",
+=======
+      image: "https://images.unsplash.com/photo-1563379091339-03246963d4d0?w=800&h=400&fit=crop",
+      heroImage: "https://images.unsplash.com/photo-1563379091339-03246963d4d0?w=1200&h=600&fit=crop",
+>>>>>>> temp-backup
       badges: ["New"],
       tags: ["0.8 km", "halal", "live kitchen"],
       address: "456 Spice Avenue, Uptown, City",

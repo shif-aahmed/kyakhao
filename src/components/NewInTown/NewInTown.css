@@ -306,25 +306,38 @@
   }
 }
 
+<<<<<<< HEAD
 /* Menu Modal Styles - Completely Rewritten */
+=======
+/* Menu Modal Styles */
+>>>>>>> temp-backup
 .menu-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
+<<<<<<< HEAD
   background: rgba(0, 0, 0, 0.7);
+=======
+  background: rgba(0, 0, 0, 0.5);
+>>>>>>> temp-backup
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+<<<<<<< HEAD
   padding: 1rem;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+=======
+  padding: 2rem;
+>>>>>>> temp-backup
 }
 
 .menu-modal {
   background: white;
+<<<<<<< HEAD
   border-radius: 20px;
   max-width: 900px;
   width: 100%;
@@ -339,6 +352,21 @@
   from {
     opacity: 0;
     transform: translateY(-50px) scale(0.8);
+=======
+  border-radius: 16px;
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+>>>>>>> temp-backup
   }
   to {
     opacity: 1;
@@ -350,6 +378,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+<<<<<<< HEAD
   padding: 2rem 2rem 1rem 2rem;
   background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
   border-bottom: 1px solid #e2e8f0;
@@ -362,11 +391,24 @@
   color: #1a202c;
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+=======
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+>>>>>>> temp-backup
 }
 
 .close-btn {
   background: none;
   border: none;
+<<<<<<< HEAD
   font-size: 1.4rem;
   color: #64748b;
   cursor: pointer;
@@ -409,23 +451,58 @@
   align-self: center;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   border: 3px solid #fff;
+=======
+  font-size: 1.5rem;
+  color: #718096;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: #f7fafc;
+  color: #4a5568;
+}
+
+.modal-content {
+  padding: 2rem;
+}
+
+.restaurant-info-section {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.restaurant-image-large {
+  width: 100%;
+  height: 200px;
+  border-radius: 12px;
+  overflow: hidden;
+>>>>>>> temp-backup
 }
 
 .restaurant-image-large img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+<<<<<<< HEAD
   transition: transform 0.3s ease;
 }
 
 .restaurant-image-large:hover img {
   transform: scale(1.05);
+=======
+>>>>>>> temp-backup
 }
 
 .restaurant-details {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+<<<<<<< HEAD
   text-align: center;
 }
 
@@ -444,10 +521,28 @@
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 500;
+=======
+}
+
+.restaurant-name-large {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.restaurant-cuisine-large {
+  font-size: 1.1rem;
+  color: #718096;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+>>>>>>> temp-backup
 }
 
 .restaurant-description {
   font-size: 1rem;
+<<<<<<< HEAD
   color: #475569;
   line-height: 1.6;
   margin: 0;
@@ -461,11 +556,24 @@
   flex-direction: column;
   gap: 1rem;
   margin-top: 1rem;
+=======
+  color: #4a5568;
+  line-height: 1.6;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.restaurant-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+>>>>>>> temp-backup
 }
 
 .info-item {
   display: flex;
   align-items: center;
+<<<<<<< HEAD
   gap: 0.75rem;
   font-size: 0.95rem;
   color: #475569;
@@ -481,6 +589,17 @@
   font-size: 1rem;
   color: #ff6b35;
   filter: drop-shadow(0 2px 4px rgba(255, 107, 53, 0.2));
+=======
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #4a5568;
+  font-family: 'Inter', sans-serif;
+}
+
+.info-icon {
+  font-size: 0.8rem;
+  color: #718096;
+>>>>>>> temp-backup
 }
 
 .menu-section {
@@ -490,6 +609,7 @@
 .menu-title {
   display: flex;
   align-items: center;
+<<<<<<< HEAD
   gap: 0.75rem;
   font-size: 1.4rem;
   font-weight: 700;
@@ -502,6 +622,19 @@
   font-size: 1.2rem;
   color: #ff6b35;
   filter: drop-shadow(0 2px 4px rgba(255, 107, 53, 0.3));
+=======
+  gap: 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 1.5rem 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.menu-icon {
+  font-size: 1.1rem;
+  color: #ff6b35;
+>>>>>>> temp-backup
 }
 
 .menu-items {
@@ -514,6 +647,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+<<<<<<< HEAD
   padding: 1.25rem;
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
   border-radius: 12px;
@@ -525,6 +659,12 @@
 .menu-item:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+=======
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #ff6b35;
+>>>>>>> temp-backup
 }
 
 .menu-item-info {
@@ -534,13 +674,20 @@
 .menu-item-name {
   font-size: 1.1rem;
   font-weight: 600;
+<<<<<<< HEAD
   color: #1a202c;
   margin: 0 0 0.5rem 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+=======
+  color: #2d3748;
+  margin: 0 0 0.5rem 0;
+  font-family: 'Inter', sans-serif;
+>>>>>>> temp-backup
 }
 
 .menu-item-description {
   font-size: 0.9rem;
+<<<<<<< HEAD
   color: #64748b;
   margin: 0;
   line-height: 1.5;
@@ -553,16 +700,34 @@
   color: #ff6b35;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   text-shadow: 0 1px 2px rgba(255, 107, 53, 0.1);
+=======
+  color: #718096;
+  margin: 0;
+  line-height: 1.5;
+  font-family: 'Inter', sans-serif;
+}
+
+.menu-item-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ff6b35;
+  font-family: 'Inter', sans-serif;
+>>>>>>> temp-backup
 }
 
 .modal-actions {
   display: flex;
   gap: 1rem;
+<<<<<<< HEAD
   padding: 1.5rem 0 0 0;
+=======
+  padding-top: 1.5rem;
+>>>>>>> temp-backup
   border-top: 1px solid #e2e8f0;
 }
 
 .order-now-btn {
+<<<<<<< HEAD
   background: linear-gradient(135deg, #ff6b35 0%, #e55a2b 100%);
   color: white;
   border: none;
@@ -581,12 +746,31 @@
   background: linear-gradient(135deg, #e55a2b 0%, #d1491f 100%);
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(255, 107, 53, 0.4);
+=======
+  background: #ff6b35;
+  color: white;
+  border: none;
+  padding: 0.8rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  flex: 1;
+}
+
+.order-now-btn:hover {
+  background: #e55a2b;
+  transform: translateY(-1px);
+>>>>>>> temp-backup
 }
 
 .reserve-table-btn-modal {
   background: white;
   color: #ff6b35;
   border: 2px solid #ff6b35;
+<<<<<<< HEAD
   padding: 1rem 2rem;
   border-radius: 12px;
   font-size: 1rem;
@@ -594,12 +778,22 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+=======
+  padding: 0.8rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+>>>>>>> temp-backup
   flex: 1;
 }
 
 .reserve-table-btn-modal:hover {
   background: #ff6b35;
   color: white;
+<<<<<<< HEAD
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
 }
@@ -649,6 +843,15 @@
 @media (max-width: 768px) {
   .menu-modal-overlay {
     padding: 0.75rem;
+=======
+  transform: translateY(-1px);
+}
+
+/* Modal Responsive Design */
+@media (max-width: 768px) {
+  .menu-modal-overlay {
+    padding: 1rem;
+>>>>>>> temp-backup
   }
   
   .menu-modal {
@@ -656,6 +859,7 @@
   }
   
   .modal-header {
+<<<<<<< HEAD
     padding: 1.5rem 1.5rem 1rem 1.5rem;
   }
   
@@ -674,23 +878,51 @@
   
   .restaurant-name-large {
     font-size: 1.6rem;
+=======
+    padding: 1rem 1.5rem;
+  }
+  
+  .modal-content {
+    padding: 1.5rem;
+  }
+  
+  .restaurant-info-section {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .restaurant-image-large {
+    height: 180px;
+>>>>>>> temp-backup
   }
   
   .restaurant-info-grid {
     grid-template-columns: 1fr;
+<<<<<<< HEAD
   }
   
   .menu-items {
     flex-direction: column;
+=======
+    gap: 0.8rem;
+>>>>>>> temp-backup
   }
   
   .modal-actions {
     flex-direction: column;
+<<<<<<< HEAD
+=======
+    gap: 0.8rem;
+>>>>>>> temp-backup
   }
   
   .order-now-btn,
   .reserve-table-btn-modal {
+<<<<<<< HEAD
     flex: 1;
+=======
+    width: 100%;
+>>>>>>> temp-backup
   }
 }
 

@@ -3,22 +3,31 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faUpload, faVideo, faImage } from '@fortawesome/free-solid-svg-icons';
 import './UploadModal.css';
 
+<<<<<<< HEAD
 const UploadModal = ({ isOpen, onClose, onVideoUploaded }) => {
+=======
+const UploadModal = ({ isOpen, onClose }) => {
+>>>>>>> temp-backup
   const [uploadStep, setUploadStep] = useState(1);
   const [videoFile, setVideoFile] = useState(null);
   const [thumbnailFile, setThumbnailFile] = useState(null);
   const [videoDetails, setVideoDetails] = useState({
     title: '',
     description: '',
+<<<<<<< HEAD
     category: 'Recipes',
     duration: '00:00',
     poster: ''
+=======
+    category: 'Recipes'
+>>>>>>> temp-backup
   });
 
   const handleVideoUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
       setVideoFile(file);
+<<<<<<< HEAD
       
       // Create video element to get duration and poster
       const video = document.createElement('video');
@@ -54,6 +63,8 @@ const UploadModal = ({ isOpen, onClose, onVideoUploaded }) => {
       };
       
       video.src = URL.createObjectURL(file);
+=======
+>>>>>>> temp-backup
       setUploadStep(2);
     }
   };
@@ -73,6 +84,7 @@ const UploadModal = ({ isOpen, onClose, onVideoUploaded }) => {
   };
 
   const handleSubmit = () => {
+<<<<<<< HEAD
     // Create new vlog object
     const newVlog = {
       id: Date.now(), // Simple ID generation
@@ -94,6 +106,11 @@ const UploadModal = ({ isOpen, onClose, onVideoUploaded }) => {
     
     console.log('Uploading video:', { videoFile, thumbnailFile, videoDetails });
     alert('Vlog uploaded successfully!');
+=======
+    // Handle video upload logic here
+    console.log('Uploading video:', { videoFile, thumbnailFile, videoDetails });
+    alert('Video uploaded successfully!');
+>>>>>>> temp-backup
     onClose();
   };
 
@@ -104,9 +121,13 @@ const UploadModal = ({ isOpen, onClose, onVideoUploaded }) => {
     setVideoDetails({
       title: '',
       description: '',
+<<<<<<< HEAD
       category: 'Recipes',
       duration: '00:00',
       poster: ''
+=======
+      category: 'Recipes'
+>>>>>>> temp-backup
     });
   };
 

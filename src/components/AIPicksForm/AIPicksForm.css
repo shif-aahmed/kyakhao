@@ -445,11 +445,14 @@
   background: #e55a2b;
 }
 
+<<<<<<< HEAD
 .cart-icon {
   font-size: 0.9rem;
   margin-right: 0.5rem;
 }
 
+=======
+>>>>>>> temp-backup
 .favorite-button {
   background: #f8f9fa;
   color: #666;
@@ -488,9 +491,14 @@
 
 .best-match-image img {
   width: 100%;
+<<<<<<< HEAD
   height: 350px;
   object-fit: cover;
   object-position: center center;
+=======
+  height: 250px;
+  object-fit: cover;
+>>>>>>> temp-backup
   border-radius: 8px;
 }
 
@@ -620,6 +628,7 @@
   flex-direction: column;
 }
 
+<<<<<<< HEAD
 .other-suggestion-card.bottom-row .other-suggestion-image {
   height: 200px;
 }
@@ -628,13 +637,20 @@
   width: 100%;
   height: 240px;
   overflow: hidden;
+=======
+.other-suggestion-image {
+  width: 100%;
+>>>>>>> temp-backup
 }
 
 .other-suggestion-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+<<<<<<< HEAD
   object-position: center center;
+=======
+>>>>>>> temp-backup
 }
 
 .other-suggestion-content {

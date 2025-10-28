@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import TasteSurveyModal from '../components/TasteSurveyModal/TasteSurveyModal'
 import HeroBanner from '../components/HeroBanner/HeroBanner'
 import './Home.css'
-import DishOfTheWeek from '../components/DishOfTheWeek/DishOfTheWeek'
+import ExploreOurFood from '../components/ExploreOurFood/ExploreOurFood'
 import AISuggestions from '../components/AISuggestions/AISuggestions'
 import TopRatedRestaurants from '../components/TopRatedRestaurants/TopRatedRestaurants'
 import RestaurantsSection from '../components/RestaurantsSection/RestaurantsSection'
 import DishesGrid from '../components/DishesGrid/DishesGrid'
 import DishesCategoryFilter from '../components/DishesCategoryFilter/DishesCategoryFilter'
+import ReviewsVlogs from '../components/ReviewsVlogs/ReviewsVlogs'
 import TrendingNow from '../components/TrendingNow/TrendingNow'
 import FeaturedCreator from '../components/FeaturedCreator/FeaturedCreator'
 import UploadModal from '../components/UploadModal/UploadModal'
 import VideoPlayer from '../components/VideoPlayer/VideoPlayer'
 import TrySomethingNew from '../components/TrySomethingNew/TrySomethingNew'
-import CookingSection from '../components/CookingSection/CookingSection'
+import CommunityCreations from '../components/CommunityCreations/CommunityCreations'
 import NewInTown from '../components/NewInTown/NewInTown'
 import ExploreDishes from '../components/ExploreDishes/ExploreDishes'
 import Deals from '../components/Deals/Deals'
@@ -27,6 +30,8 @@ function Home() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false)
   const [currentVideo, setCurrentVideo] = useState(null)
+  const [showTasteSurvey, setShowTasteSurvey] = useState(false)
+  const location = useLocation()
 
   const handleVideoClick = (videoData) => {
     setCurrentVideo(videoData)
@@ -43,20 +48,30 @@ function Home() {
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   }, [activeTab]);
 
+  // Show taste survey modal if requested via navigation state
+  useEffect(() => {
+    if (location.state && location.state.showTasteSurvey) {
+      setShowTasteSurvey(true)
+      // clear state so it doesn't persist on refresh
+      window.history.replaceState({}, document.title)
+    }
+  }, [location.state])
+
   const renderContent = () => {
     if (activeTab === 'Restaurants') {
       return <RestaurantsSection />
     }
     
-    if (activeTab === 'Things to Do') {
+    if (activeTab === 'Taste Fusion') {
       return (
         <div>
           <TrySomethingNew onVideoClick={handleVideoClick} />
+          <CommunityCreations />
         </div>
       )
     }
     
-    if (activeTab === 'AI Picks') {
+    if (activeTab === 'Deals') {
       return (
         <div>
           <Deals />
@@ -67,7 +82,7 @@ function Home() {
       )
     }
     
-    if (activeTab === 'Dishes') {
+    if (activeTab === 'Vlogs') {
       return (
         <div>
           <DishesCategoryFilter 
@@ -78,6 +93,7 @@ function Home() {
             selectedCategory={selectedCategory}
             onVideoClick={handleVideoClick}
           />
+          <ReviewsVlogs />
           <TrendingNow onVideoClick={handleVideoClick} />
           <FeaturedCreator />
           <UploadModal 
@@ -93,7 +109,7 @@ function Home() {
       )
     }
     
-    if (activeTab === 'Deals') {
+    if (activeTab === 'Trending') {
       return (
         <div>
           <NewInTown />
@@ -104,9 +120,9 @@ function Home() {
     
     return (
       <div>
-        <DishOfTheWeek />
+        <ExploreOurFood />
         <AISuggestions />
-        <TopRatedRestaurants setActiveTab={setActiveTab} />
+        <TopRatedRestaurants />
         <NewKyaKhao />
       </div>
     )
@@ -121,6 +137,11 @@ function Home() {
       <div className="container">
         {renderContent()}
       </div>
+      <TasteSurveyModal
+        isOpen={showTasteSurvey}
+        onClose={() => setShowTasteSurvey(false)}
+        onStartSurvey={() => setShowTasteSurvey(false)}
+      />
     </div>
   )
 }

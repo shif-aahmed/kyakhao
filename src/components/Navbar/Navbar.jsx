@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PersonalizeModal from '../PersonalizeModal/PersonalizeModal';
 import logoImage from '../../assets/logo.png';
 import './Navbar.css';
@@ -9,6 +9,7 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [showPersonalizeModal, setShowPersonalizeModal] = useState(false);
+  const navigate = useNavigate();
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -24,8 +25,25 @@ const Navbar = () => {
     } catch {
       // ignore storage errors
     }
+    try {
+      const authed = sessionStorage.getItem('isSignedIn') === '1';
+      if (authed) {
+        const hasSub = sessionStorage.getItem('hasSubscription') === '1' || localStorage.getItem('hasSubscription') === '1';
+        if (hasSub) {
+          navigate('/ai-picks', { replace: true });
+        } else {
+          navigate('/pricing', { replace: true });
+        }
+        return;
+      }
+    } catch {}
     setShowPersonalizeModal(true);
     closeMobileMenu();
+  };
+
+  const handleSignInClick = (e) => {
+    e.preventDefault();
+    navigate('/signin', { state: { from: location.pathname } });
   };
 
   const handleCloseModal = () => {
@@ -63,9 +81,8 @@ const Navbar = () => {
 <path d="M15 22.75H9C3.57 22.75 1.25 20.43 1.25 15V9C1.25 3.57 3.57 1.25 9 1.25H15C20.43 1.25 22.75 3.57 22.75 9V15C22.75 20.43 20.43 22.75 15 22.75ZM9 2.75C4.39 2.75 2.75 4.39 2.75 9V15C2.75 19.61 4.39 21.25 9 21.25H15C19.61 21.25 21.25 19.61 21.25 15V9C21.25 4.39 19.61 2.75 15 2.75H9Z" fill="#D42814"/>
 </svg>
 
-            <div className="notification-badge"></div>
           </div>
-          <Link to="/signin" className="sign-in-btn">Sign In</Link>
+          <a href="/signin" className="sign-in-btn" onClick={handleSignInClick}>Sign In</a>
         </div>
 
         {/* Navigation Links */}

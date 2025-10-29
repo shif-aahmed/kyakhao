@@ -1,7 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import './CommunityCreations.css';
 
 const CommunityCreations = () => {
+  const navigate = useNavigate();
   const recipes = [
     {
       id: 1,
@@ -98,14 +100,33 @@ const CommunityCreations = () => {
               <div className="recipe-cuisine">
                 <span className="cuisine-tag">{recipe.cuisine}</span>
               </div>
-              
+              np
               <h3 className="recipe-title">{recipe.title}</h3>
               
               <div className="recipe-rating">
                 <StarRating rating={recipe.rating} />
               </div>
               
-              <button className="view-recipe-btn">View Recipe</button>
+              <button 
+                className="view-recipe-btn"
+                onClick={() =>
+                  navigate('/recipe', {
+                    state: {
+                      recipe: {
+                        title: recipe.title,
+                        image: recipe.image,
+                        rating: recipe.rating,
+                        chef: recipe.creator,
+                        cuisine: recipe.cuisine,
+                        summary: `A delicious fusion recipe combining ${recipe.cuisine} flavors, created by ${recipe.creator}. This unique dish brings together the best of both culinary worlds.`,
+                      },
+                      related: recipes.filter(r => r.id !== recipe.id),
+                    },
+                  })
+                }
+              >
+                View Recipe
+              </button>
             </div>
           </div>
         ))}

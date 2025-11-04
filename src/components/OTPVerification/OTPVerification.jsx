@@ -4,7 +4,7 @@ import './OTPVerification.css';
 import logoImage from '../../assets/logo.png';
 import { verifyOTP, sendOTP } from '../../services/authService';
 
-const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", redirectTo = '/' }) => {
+const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", redirectTo = '/', otpType = 'signup' }) => {
   const navigate = useNavigate();
   const [otp, setOtp] = useState(['', '', '', '', '']);
   const [isResending, setIsResending] = useState(false);
@@ -129,30 +129,26 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
       // Verify OTP with backend
       const result = await verifyOTP(userEmail.trim(), otpString, otpType);
 
-    // Check if OTP is correct
-    if (otpString === correctOTP) {
-      console.log('OTP verified successfully:', otpString);
-      alert('OTP Verified Successfully!');
-      try { sessionStorage.setItem('isSignedIn', '1'); } catch {}
-      onClose();
-      navigate(redirectTo || '/', { replace: true });
-    } else {
-      const newAttempts = attempts + 1;
-      setAttempts(newAttempts);
-      
-      if (newAttempts >= 3) {
-        // Block user for 30 seconds after 3 failed attempts
-        setIsBlocked(true);
-        setBlockTime(30);
-        setErrorMessage('Too many failed attempts. Please wait 30 seconds before trying again.');
-      } else {
-        setErrorMessage(`Invalid OTP. ${3 - newAttempts} attempts remaining.`);
+      if (!result.success) {
+        const newAttempts = attempts + 1;
+        setAttempts(newAttempts);
+
+        if (newAttempts >= 3) {
+          setIsBlocked(true);
+          setBlockTime(30);
+          setErrorMessage('Too many failed attempts. Please wait 30 seconds before trying again.');
+        } else {
+          setErrorMessage(result.message || `Invalid OTP. ${3 - newAttempts} attempts remaining.`);
+        }
+
+        // Clear and focus first input
+        setOtp(['', '', '', '', '']);
+        inputRefs.current[0]?.focus();
+        setIsVerifying(false);
+        return;
       }
 
-      // OTP verified successfully
-      console.log('OTP verified successfully');
-      
-      // Store sign-in status if provided
+      // Success path
       if (result.data?.user) {
         try {
           sessionStorage.setItem('isSignedIn', '1');
@@ -163,9 +159,11 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
       }
 
       onClose();
-      
-      // Navigate based on OTP type
-      if (otpType === 'signup') {
+
+      // Navigate based on OTP type or explicit redirect
+      if (redirectTo) {
+        navigate(redirectTo, { replace: true });
+      } else if (otpType === 'signup') {
         navigate('/pricing', { replace: true });
       } else if (otpType === 'forgot-password') {
         navigate('/reset-password', { replace: true, state: { email: userEmail } });

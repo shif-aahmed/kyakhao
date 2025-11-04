@@ -15,6 +15,9 @@ function JoinNow() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [passwordError, setPasswordError] = useState('')
+  const [nameError, setNameError] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [agreeToTerms, setAgreeToTerms] = useState(false)
   const [showOTPVerification, setShowOTPVerification] = useState(false)
   const location = useLocation()
@@ -85,11 +88,7 @@ function JoinNow() {
     }
   }
 
-  const handleSignUpClick = () => {
-    // Prefer form submission to run validations
-    // This function is retained in case other callers use it
-    setShowOTPVerification(true)
-  }
+  // Note: form submit handles sign up and OTP; no separate click handler
 
   const handleOTPClose = () => {
     setShowOTPVerification(false)

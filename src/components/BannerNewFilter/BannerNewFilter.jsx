@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import './BannerNewFilter.css';
 
-const BannerNewFilter = ({ onFiltersChange }) => {
+const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
   const [selectedCuisine, setSelectedCuisine] = useState('All Cuisines');
   const [selectedMealType, setSelectedMealType] = useState('All Meal Types');
   // Filters per layout: Cuisine, Meal Type, Dietary, Price + Spice Level
@@ -27,7 +27,7 @@ const BannerNewFilter = ({ onFiltersChange }) => {
     'All Meal Types', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts', 'Beverages'
   ];
 
-  // Removed extra dropdown option lists (Dietary, Portion, Flavor) per design
+  // Only the needed dropdown option lists per design
 
   const toggleDropdown = (type) => {
     setOpenDropdown(openDropdown === type ? null : type);
@@ -43,34 +43,12 @@ const BannerNewFilter = ({ onFiltersChange }) => {
     setOpenDropdown(null);
   };
 
-  // Removed handlers for trimmed filters
-
   const handlePriceRangeChange = (value) => setPriceRange([parseInt(value), 100]);
   const handleSpiceLevelChange = (value) => setSpiceLevel(parseInt(value));
   const handleDietaryChange = (dietary) => {
     setSelectedDietary(dietary);
     setOpenDropdown(null);
   };
-
-  const handlePortionChange = (portion) => {
-    setSelectedPortion(portion);
-    setOpenDropdown(null);
-  };
-
-  const handleFlavorChange = (flavor) => {
-    setSelectedFlavor(flavor);
-    setOpenDropdown(null);
-  };
-
-  const handlePriceRangeChange = (value, type) => {
-    if (type === 'min') {
-      setPriceRange([parseInt(value), priceRange[1]]);
-    } else {
-      setPriceRange([priceRange[0], parseInt(value)]);
-    }
-  };
-  const handleCaloriesRangeChange = (value) => setCaloriesRange([parseInt(value), 1000]);
-  const handleSpiceLevelChange = (value) => setSpiceLevel(parseInt(value));
 
   const clearFilters = () => {
     setSelectedCuisine('All Cuisines');
@@ -86,10 +64,7 @@ const BannerNewFilter = ({ onFiltersChange }) => {
       cuisine: selectedCuisine,
       mealType: selectedMealType,
       dietary: selectedDietary,
-      portionSize: selectedPortion,
-      flavorProfile: selectedFlavor,
-      price: priceRange,
-      calories: caloriesRange,
+      priceRange,
       spiceLevel,
     };
     
@@ -197,109 +172,15 @@ const BannerNewFilter = ({ onFiltersChange }) => {
               </div>
             </div>
 
-            {/* Portion */}
-            <div className="banner-new-filter-group">
-              <label className="banner-new-filter-label">Portion Size</label>
-              <div className="banner-new-filter-dropdown-container">
-                <button
-                  className="banner-new-filter-dropdown-button"
-                  onClick={() => toggleDropdown('portion')}
-                >
-                  <span>{selectedPortion}</span>
-                  <FontAwesomeIcon
-                    icon={faChevronDown}
-                    className={`banner-new-filter-dropdown-icon ${openDropdown === 'portion' ? 'rotated' : ''}`}
-                  />
-                </button>
-                {openDropdown === 'portion' && (
-                  <div className="banner-new-filter-dropdown-menu open">
-                    {portionOptions.map((portion) => (
-                      <button
-                        key={portion}
-                        className={`banner-new-filter-dropdown-option ${selectedPortion === portion ? 'selected' : ''}`}
-                        onClick={() => handlePortionChange(portion)}
-                      >
-                        {portion}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Third Row */}
-          <div className="banner-new-filter-row">
-            <div className="banner-new-filter-group">
-              <label className="banner-new-filter-label">Flavor Profile</label>
-              <div className="banner-new-filter-dropdown-container">
-                <button
-                  className="banner-new-filter-dropdown-button"
-                  onClick={() => toggleDropdown('flavor')}
-                >
-                  <span>{selectedFlavor}</span>
-                  <FontAwesomeIcon
-                    icon={faChevronDown}
-                    className={`banner-new-filter-dropdown-icon ${openDropdown === 'flavor' ? 'rotated' : ''}`}
-                  />
-                </button>
-                {openDropdown === 'flavor' && (
-                  <div className="banner-new-filter-dropdown-menu open">
-                    {flavorProfiles.map((flavor) => (
-                      <button
-                        key={flavor}
-                        className={`banner-new-filter-dropdown-option ${selectedFlavor === flavor ? 'selected' : ''}`}
-                        onClick={() => handleFlavorChange(flavor)}
-                      >
-                        {flavor}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Price Range Sliders */}
-          <div className="banner-new-filter-row">
+            {/* Price */}
             <div className="banner-new-filter-group banner-new-filter-price-range-group">
               <label className="banner-new-filter-label">Price Range: ${priceRange[0]} - ${priceRange[1]}</label>
-              <div className="banner-new-filter-dual-slider">
-                <div className="banner-new-filter-slider-group">
-                  <label className="banner-new-filter-slider-label">Min: ${priceRange[0]}</label>
-                  <input
-                    type="range"
-                    min="5"
-                    max="100"
-                    value={priceRange[0]}
-                    onChange={(e) => handlePriceRangeChange(e.target.value, 'min')}
-                    className="banner-new-filter-range-slider"
-                  />
-                </div>
-                <div className="banner-new-filter-slider-group">
-                  <label className="banner-new-filter-slider-label">Max: ${priceRange[1]}</label>
-                  <input
-                    type="range"
-                    min="5"
-                    max="100"
-                    value={priceRange[1]}
-                    onChange={(e) => handlePriceRangeChange(e.target.value, 'max')}
-                    className="banner-new-filter-range-slider"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="banner-new-filter-row">
-            <div className="banner-new-filter-group banner-new-filter-calories-group">
-              <label className="banner-new-filter-label">Calories Range: {caloriesRange[0]} - {caloriesRange[1]} kcal</label>
               <input
                 type="range"
-                min="50"
-                max="1000"
-                value={caloriesRange[0]}
-                onChange={(e) => handleCaloriesRangeChange(e.target.value)}
+                min="5"
+                max="100"
+                value={priceRange[0]}
+                onChange={(e) => handlePriceRangeChange(e.target.value)}
                 className="banner-new-filter-range-slider"
               />
             </div>

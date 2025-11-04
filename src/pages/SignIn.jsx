@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import logoImage from '../assets/logo.png'
 import background from '../assets/signup.png'
+import { signIn } from '../services/authService'
 
 import './SignIn.css'
 
@@ -10,16 +11,54 @@ function SignIn() {
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from || '/'
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log('Sign in:', { email, password, rememberMe })
-    try { sessionStorage.setItem('isSignedIn', '1') } catch {}
-    navigate(from, { replace: true })
+    setError('')
+
+    if (!email.trim() || !password) {
+      setError('Please enter both email and password')
+      return
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      const result = await signIn({
+        email: email.trim(),
+        password,
+        rememberMe,
+      })
+
+      if (!result.success) {
+        setError(result.message || 'Sign in failed. Please try again.')
+        setIsSubmitting(false)
+        return
+      }
+
+      // Store sign-in status
+      try {
+        sessionStorage.setItem('isSignedIn', '1')
+        if (result.data?.user) {
+          sessionStorage.setItem('userData', JSON.stringify(result.data.user))
+        }
+      } catch (err) {
+        console.error('Error storing session data:', err)
+      }
+
+      // Navigate to the intended page or home
+      navigate(from, { replace: true })
+    } catch (error) {
+      console.error('Sign in error:', error)
+      setError('An unexpected error occurred. Please try again.')
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -87,10 +126,22 @@ function SignIn() {
                   <span className="checkmark"></span>
                   Remember me
                 </label>
-                <a href="#" className="forgot-password">Forgot Password?</a>
+                <Link to="/forgot-password" className="forgot-password">Forgot Password?</Link>
               </div>
 
-              <button type="submit" className="signin-btn">Sign in</button>
+              {error && (
+                <div className="form-error" role="alert" style={{ marginBottom: '1rem', color: '#dc2626' }}>
+                  {error}
+                </div>
+              )}
+
+              <button 
+                type="submit" 
+                className="signin-btn"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Signing In...' : 'Sign in'}
+              </button>
             </form>
 
             <div className="divider">

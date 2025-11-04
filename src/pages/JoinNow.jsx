@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import logoImage from '../assets/logo.png'
 import OTPVerification from '../components/OTPVerification/OTPVerification'
 import background from '../assets/signup.png'
+import { signUp, sendOTP } from '../services/authService'
 
 import './JoinNow.css'
 
@@ -11,22 +12,82 @@ function JoinNow() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [passwordError, setPasswordError] = useState('')
   const [agreeToTerms, setAgreeToTerms] = useState(false)
   const [showOTPVerification, setShowOTPVerification] = useState(false)
   const location = useLocation()
   const from = location.state?.from || '/'
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // Handle sign up logic here
-    console.log('Sign up:', { fullName, email, password, agreeToTerms })
+    setSubmitError('')
     
-    // Show OTP verification modal
-    setShowOTPVerification(true)
+    // Validate full name contains only letters and spaces
+    const nameIsValid = /^[A-Za-z\s]+$/.test(fullName) && fullName.trim().length > 0
+    if (!nameIsValid) {
+      setNameError('Full Name must contain only letters and spaces')
+      return
+    }
+    setNameError('')
+    
+    // Basic validation: ensure passwords match
+    if (password !== confirmPassword) {
+      setPasswordError('Passwords do not match')
+      return
+    }
+    setPasswordError('')
+
+    // Check password strength (minimum 6 characters)
+    if (password.length < 6) {
+      setPasswordError('Password must be at least 6 characters long')
+      return
+    }
+
+    if (!agreeToTerms) {
+      setSubmitError('Please agree to the Terms of Service and Privacy Policy')
+      return
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      // Step 1: Sign up the user
+      const signUpResult = await signUp({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+      })
+
+      if (!signUpResult.success) {
+        setSubmitError(signUpResult.message || 'Sign up failed. Please try again.')
+        setIsSubmitting(false)
+        return
+      }
+
+      // Step 2: Send OTP for email verification
+      const otpResult = await sendOTP(email.trim(), 'signup')
+
+      if (!otpResult.success) {
+        setSubmitError(otpResult.message || 'Failed to send OTP. Please try again.')
+        setIsSubmitting(false)
+        return
+      }
+
+      // Success - show OTP verification modal
+      setShowOTPVerification(true)
+    } catch (error) {
+      console.error('Sign up error:', error)
+      setSubmitError('An unexpected error occurred. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleSignUpClick = () => {
-    // Show OTP verification page immediately without form validation
+    // Prefer form submission to run validations
+    // This function is retained in case other callers use it
     setShowOTPVerification(true)
   }
 
@@ -36,6 +97,10 @@ function JoinNow() {
 
   return (
     <div className="join-now-page">
+      {/* Fixed top-right logo visible on all breakpoints */}
+      <div className="join-now-logo">
+        <img src={logoImage} alt="KyaKhao" className="join-now-logo-image" />
+      </div>
       <div className="join-now-container">
         {/* Left Section - Join Now Form */}
         <div className="join-now-form-section">
@@ -54,10 +119,23 @@ function JoinNow() {
                   id="fullName"
                   className="form-input"
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  onChange={(e) => {
+                    const sanitized = e.target.value.replace(/[^A-Za-z\s]/g, '')
+                    setFullName(sanitized)
+                    if (sanitized && !/^[A-Za-z\s]+$/.test(sanitized)) {
+                      setNameError('Full Name must contain only letters and spaces')
+                    } else {
+                      setNameError('')
+                    }
+                  }}
+                  inputMode="text"
+                  pattern="[A-Za-z\s]+"
                   autoComplete="off"
                   required
                 />
+                {nameError && (
+                  <div className="form-error" role="alert">{nameError}</div>
+                )}
               </div>
 
               <div className="form-group">
@@ -102,6 +180,37 @@ function JoinNow() {
               </div>
 
               <div className="form-group">
+                <label htmlFor="confirmPassword" className="form-label">Confirm Password</label>
+                <div className="password-input-container">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    id="confirmPassword"
+                    className="form-input password-input"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      {showConfirmPassword ? (
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" fill="currentColor"/>
+                      ) : (
+                        <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z" fill="currentColor"/>
+                      )}
+                    </svg>
+                  </button>
+                </div>
+                {passwordError && (
+                  <div className="form-error" role="alert">{passwordError}</div>
+                )}
+              </div>
+
+              <div className="form-group">
                 <label className="checkbox-container">
                   <input
                     type="checkbox"
@@ -114,7 +223,18 @@ function JoinNow() {
                 </label>
               </div>
 
-              <button type="button" className="join-now-btn" onClick={handleSignUpClick}>Sign Up</button>
+              {submitError && (
+                <div className="form-error" role="alert" style={{ marginBottom: '1rem' }}>
+                  {submitError}
+                </div>
+              )}
+              <button 
+                type="submit" 
+                className="join-now-btn"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Signing Up...' : 'Sign Up'}
+              </button>
             </form>
 
             <div className="divider">
@@ -145,9 +265,6 @@ function JoinNow() {
         {/* Right Section - Food Image */}
         <div className="join-now-image-section">
           <img src={background} alt="" />
-          <div className="brand-logo">
-            <img src={logoImage} alt="KyaKhao" className="brand-logo-image" />
-          </div>
         </div>
       </div>
 

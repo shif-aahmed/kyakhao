@@ -143,7 +143,8 @@
   color: #dc2626;
   border: 2px solid #dc2626;
   padding: 12px 30px;
-  border-radius: 25px;
+  /* More square corners to match Figma */
+  border-radius: 6px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;

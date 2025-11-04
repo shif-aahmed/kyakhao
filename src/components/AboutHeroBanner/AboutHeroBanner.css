@@ -1,0 +1,100 @@
+.explore-hero-banner {
+  position: relative;
+  width: 100%;
+  height: 50vh;
+  margin-top: 70px;
+}
+
+.explore-hero-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+}
+
+.explore-hero-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.explore-hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.explore-hero-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 2rem;
+}
+
+.explore-hero-text {
+  text-align: center;
+  max-width: 800px;
+  width: 100%;
+}
+
+.explore-hero-heading {
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: #D42814;
+  margin-bottom: 2rem;
+  font-family: 'arial', sans-serif;
+  line-height: 1.2;
+}
+
+.explore-hero-subtitle {
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: #333;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.4;
+}
+
+@media (max-width: 992px) {
+  .explore-hero-banner { height: 45vh; }
+  .explore-hero-heading { font-size: 3rem; }
+  .explore-hero-subtitle { font-size: 1.1rem; }
+}
+
+@media (max-width: 768px) {
+  .explore-hero-banner { height: 40vh; margin-top: 60px; }
+  .explore-hero-heading { font-size: 2.5rem; }
+  .explore-hero-subtitle { font-size: 1rem; }
+  .explore-hero-content { padding: 0 1rem; }
+  .explore-hero-text { max-width: 100%; }
+}
+
+@media (max-width: 576px) {
+  .explore-hero-banner { height: 35vh; margin-top: 55px; }
+  .explore-hero-heading { font-size: 2rem; margin-bottom: 0.75rem; }
+  .explore-hero-subtitle { font-size: 0.9rem; }
+  .explore-hero-content { padding: 0 0.75rem; }
+}
+
+@media (max-width: 480px) {
+  .explore-hero-banner { height: 30vh; margin-top: 50px; }
+  .explore-hero-heading { font-size: 1.75rem; margin-bottom: 0.5rem; }
+  .explore-hero-subtitle { font-size: 0.85rem; }
+  .explore-hero-content { padding: 0 0.5rem; }
+}
+
+@media (max-width: 360px) {
+  .explore-hero-banner { height: 25vh; margin-top: 45px; }
+  .explore-hero-heading { font-size: 1.5rem; }
+  .explore-hero-subtitle { font-size: 0.8rem; }
+}
+
+
+

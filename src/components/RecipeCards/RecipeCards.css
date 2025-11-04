@@ -1,6 +1,6 @@
 /* RecipeCards Component - Isolated Styling */
 .recipe-cards {
-  padding: 2rem;
+  padding: 2rem 1rem; /* match horizontal cards side padding */
   background: #ffffff;
   display: flex;
   justify-content: center;
@@ -16,8 +16,9 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
+  padding: 0 0; /* container itself no extra padding */
   flex-wrap: nowrap;
-  justify-content: center;
+  justify-content: flex-start; /* left align to match Figma */
   align-items: flex-start;
 }
 

@@ -157,8 +157,8 @@
 }
 
 .size-btn.selected {
-  background: #f97316;
-  border-color: #f97316;
+  background: #dc2626;
+  border-color: #dc2626;
   color: white;
 }
 
@@ -228,8 +228,8 @@
 }
 
 .related-card:hover {
-  border-color: #f97316;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.1);
+  border-color: #dc2626;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
 }
 
 .related-item-name {
@@ -246,7 +246,7 @@
 
 .related-item-price {
   font-size: 0.8rem;
-  color: #f97316;
+  color: #dc2626;
   font-weight: 600;
   margin: 0;
   text-align: center;
@@ -254,10 +254,11 @@
 
 /* Purchase Section */
 .purchase-section {
-  display: flex;
+  /* Align Quantity | (spacer) | Actions | Total similar to Figma */
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  column-gap: 16px;
   margin-top: auto;
   padding-top: 20px;
   border-top: 1px solid #e5e7eb;
@@ -271,6 +272,7 @@
   border-radius: 8px;
   overflow: hidden;
   background: white;
+  min-width: 130px; /* fixed width for consistent column */
 }
 
 .quantity-btn {
@@ -278,7 +280,7 @@
   height: 40px;
   border: none;
   background: white;
-  color: #f97316 !important;
+  color: #dc2626 !important;
   font-size: 18px;
   font-weight: 600;
   cursor: pointer;
@@ -296,7 +298,7 @@
 
 .quantity-btn:hover {
   background: #f9fafb;
-  color: #f97316 !important;
+  color: #dc2626 !important;
 }
 
 .quantity-display {
@@ -317,10 +319,11 @@
   display: flex;
   align-items: center;
   gap: 15px;
+  justify-self: end; /* keep buttons near total */
 }
 
 .buy-now-btn {
-  background: #f97316;
+  background: #dc2626;
   color: white;
   border: none;
   padding: 12px 24px;
@@ -331,13 +334,15 @@
 }
 
 .buy-now-btn:hover {
-  background: #ea580c;
+  background: #b91c1c;
 }
 
 .total-price {
   font-size: 1.5rem;
   font-weight: 700;
   color: #000;
+  min-width: 80px;
+  text-align: right; /* right align like subtotal column */
 }
 
 /* Responsive Design */
@@ -475,6 +480,7 @@
   }
   
   .purchase-section {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 15px;

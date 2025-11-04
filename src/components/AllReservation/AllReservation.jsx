@@ -130,9 +130,6 @@ const AllReservation = ({ filters = {}, sortBy = 'Top Rated' }) => {
   return (
     <section className="all-reservation-section">
       <div className="container">
-        {/* ✅ Added Heading */}
-        <h2 className="all-reservation-heading">Top Rated Restaurants Near You</h2>
-
         <div className="all-reservation-grid">
           {sorted.map((restaurant) => (
             <div key={restaurant.id} className="all-reservation-card">

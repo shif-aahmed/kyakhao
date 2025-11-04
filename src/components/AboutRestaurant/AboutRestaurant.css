@@ -1,0 +1,156 @@
+.about-restaurant-section {
+  width: 100%;
+  padding: 4rem 2rem;
+  background: #ffffff;
+}
+
+.about-restaurant-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.about-restaurant-left {
+  width: 100%;
+}
+
+.about-restaurant-image-main {
+  position: relative;
+  width: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+.about-restaurant-image-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.about-restaurant-right {
+  position: relative;
+}
+
+.about-restaurant-kicker {
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+}
+
+.about-restaurant-title {
+  margin: 0 0 1rem 0;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  line-height: 1.2;
+  color: #111827;
+}
+
+.about-restaurant-title span {
+  color: #dc2626;
+}
+
+.about-restaurant-description {
+  color: #6b7280;
+  line-height: 1.7;
+  margin: 0 0 1.25rem 0;
+}
+
+.about-restaurant-hours {
+  margin: 1.25rem 0 1.5rem 0;
+}
+
+.about-restaurant-hours-title {
+  margin: 0 0 0.35rem 0;
+  font-size: 1rem;
+  color: #111827;
+  font-weight: 700;
+}
+
+.about-restaurant-hours-note {
+  margin: 0 0 0.75rem 0;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.about-restaurant-hours-rows {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.about-restaurant-hours-row {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.about-restaurant-hours-day {
+  font-weight: 700;
+  color: #111827;
+}
+
+.about-restaurant-hours-time {
+  font-weight: 600;
+  color: #111827;
+}
+
+.about-restaurant-actions {
+  margin-top: 1rem;
+}
+
+.about-restaurant-cta {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.7rem 1rem;
+  background: #ffefe9;
+  color: #dc2626;
+  font-weight: 700;
+  border-radius: 8px;
+  box-shadow: 0 1px 0 0 rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.about-restaurant-cta:hover { background: #ffe2d7; }
+.about-restaurant-cta:active { transform: translateY(1px); }
+
+.about-restaurant-image-side {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 220px;
+  height: 220px;
+  border-bottom-right-radius: 28px;
+  border-top-left-radius: 28px;
+  overflow: hidden;
+}
+
+.about-restaurant-image-side img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 992px) {
+  .about-restaurant-container { grid-template-columns: 1fr; gap: 1rem; }
+  .about-restaurant-right { padding-right: 0; }
+  .about-restaurant-image-side { position: relative; margin-top: 1.25rem; width: 180px; height: 180px; }
+}
+
+@media (max-width: 576px) {
+  .about-restaurant-section { padding: 3rem 1rem; }
+  .about-restaurant-title { font-size: clamp(1.4rem, 6vw, 1.9rem); }
+  .about-restaurant-image-side { width: 160px; height: 160px; }
+}
+
+@media (max-width: 400px) {
+  .about-restaurant-image-side { width: 140px; height: 140px; }
+}
+
+

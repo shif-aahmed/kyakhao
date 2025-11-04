@@ -16,7 +16,9 @@ import Checkout from './pages/Checkout'
 import NewCheckout from './pages/NewCheckout'
 import SignIn from './pages/SignIn'
 import JoinNow from './pages/JoinNow'
+import ForgotPassword from './pages/ForgotPassword'
 import Pricing from './pages/Pricing'
+import AboutUs from './pages/AboutUs'
 import PaymentSetup from './pages/PaymentSetup'
 import RecipeDetails from './pages/RecipeDetails'
 import './App.css'
@@ -26,10 +28,11 @@ function AppContent() {
   const isSignInPage = location.pathname === '/signin';
   const isJoinNowPage = location.pathname === '/join-now';
   const isPaymentSetupPage = location.pathname === '/payment-setup';
+  const isForgotPasswordPage = location.pathname === '/forgot-password';
   
   return (
     <div className="App">
-      {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && <Navbar />}
+      {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
@@ -45,11 +48,13 @@ function AppContent() {
         <Route path="/new-checkout" element={<NewCheckout />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/join-now" element={<JoinNow />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/payment-setup" element={<PaymentSetup />} />
+        <Route path="/about" element={<AboutUs />} />
         <Route path="*" element={<div style={{padding: '2rem', textAlign: 'center'}}><h1>Page Not Found</h1><p>The page you're looking for doesn't exist.</p></div>} />
       </Routes>
-      {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && <Footer />}
+      {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Footer />}
     </div>
   );
 }

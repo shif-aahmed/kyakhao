@@ -6,12 +6,10 @@ import './BannerNewFilter.css';
 const BannerNewFilter = ({ onFiltersChange }) => {
   const [selectedCuisine, setSelectedCuisine] = useState('All Cuisines');
   const [selectedMealType, setSelectedMealType] = useState('All Meal Types');
-  const [selectedDietary, setSelectedDietary] = useState('All Dietary');
-  const [selectedPortion, setSelectedPortion] = useState('All Portions');
-  const [selectedFlavor, setSelectedFlavor] = useState('All Flavors');
+  // Filters per layout: Cuisine, Meal Type, Dietary, Price + Spice Level
   const [priceRange, setPriceRange] = useState([5, 100]);
-  const [caloriesRange, setCaloriesRange] = useState([50, 1000]);
   const [spiceLevel, setSpiceLevel] = useState(0);
+  const [selectedDietary, setSelectedDietary] = useState('All Dietary');
 
   // ✅ New: Track which dropdown is open
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -21,21 +19,15 @@ const BannerNewFilter = ({ onFiltersChange }) => {
     'Korean', 'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern'
   ];
 
-  const mealTypes = [
-    'All Meal Types', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts', 'Beverages'
-  ];
-
   const dietaryOptions = [
     'All Dietary', 'Vegetarian', 'Vegan', 'Gluten-Free', 'Dairy-Free', 'Keto', 'Paleo'
   ];
 
-  const portionOptions = [
-    'All Portions', 'Small', 'Medium', 'Large', 'Family Size'
+  const mealTypes = [
+    'All Meal Types', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts', 'Beverages'
   ];
 
-  const flavorProfiles = [
-    'All Flavors', 'Sweet', 'Savory', 'Spicy', 'Umami', 'Sour', 'Bitter', 'Tangy', 'Mild'
-  ];
+  // Removed extra dropdown option lists (Dietary, Portion, Flavor) per design
 
   const toggleDropdown = (type) => {
     setOpenDropdown(openDropdown === type ? null : type);
@@ -51,6 +43,10 @@ const BannerNewFilter = ({ onFiltersChange }) => {
     setOpenDropdown(null);
   };
 
+  // Removed handlers for trimmed filters
+
+  const handlePriceRangeChange = (value) => setPriceRange([parseInt(value), 100]);
+  const handleSpiceLevelChange = (value) => setSpiceLevel(parseInt(value));
   const handleDietaryChange = (dietary) => {
     setSelectedDietary(dietary);
     setOpenDropdown(null);
@@ -80,10 +76,7 @@ const BannerNewFilter = ({ onFiltersChange }) => {
     setSelectedCuisine('All Cuisines');
     setSelectedMealType('All Meal Types');
     setSelectedDietary('All Dietary');
-    setSelectedPortion('All Portions');
-    setSelectedFlavor('All Flavors');
     setPriceRange([5, 100]);
-    setCaloriesRange([50, 1000]);
     setSpiceLevel(0);
     onFiltersChange(null);
   };
@@ -172,7 +165,7 @@ const BannerNewFilter = ({ onFiltersChange }) => {
             </div>
           </div>
 
-          {/* Second Row */}
+          {/* Dietary + Price row */}
           <div className="banner-new-filter-row">
             {/* Dietary */}
             <div className="banner-new-filter-group">
@@ -324,10 +317,6 @@ const BannerNewFilter = ({ onFiltersChange }) => {
                 className="banner-new-filter-range-slider"
               />
             </div>
-          </div>
-
-          {/* Buttons */}
-          <div className="banner-new-filter-row">
             <div className="banner-new-filter-actions">
               <button className="banner-new-filter-apply-btn" onClick={applyFilters}>Apply Filters</button>
               <button className="banner-new-filter-clear-btn" onClick={clearFilters}>Clear Filters</button>
@@ -341,4 +330,9 @@ const BannerNewFilter = ({ onFiltersChange }) => {
 };
 
 export default BannerNewFilter;
+
+
+
+
+
 

@@ -2,20 +2,19 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './OTPVerification.css';
 import logoImage from '../../assets/logo.png';
+import { verifyOTP, sendOTP } from '../../services/authService';
 
 const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", redirectTo = '/' }) => {
   const navigate = useNavigate();
   const [otp, setOtp] = useState(['', '', '', '', '']);
   const [isResending, setIsResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0); // seconds remaining
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
   const [blockTime, setBlockTime] = useState(0);
   const inputRefs = useRef([]);
-  
-  // Correct OTP for testing (in real app, this would come from backend)
-  const correctOTP = "12345";
 
   useEffect(() => {
     if (isOpen) {
@@ -25,6 +24,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
       setAttempts(0);
       setIsBlocked(false);
       setBlockTime(0);
+      setResendCooldown(0);
       
       // Focus first input when modal opens
       if (inputRefs.current[0]) {
@@ -50,6 +50,15 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
     }
     return () => clearInterval(interval);
   }, [isBlocked, blockTime]);
+
+  // Countdown timer for resend cooldown
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setInterval(() => {
+      setResendCooldown(prev => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [resendCooldown]);
 
   const handleInputChange = (index, value) => {
     // Only allow single digit
@@ -108,11 +117,17 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
       return;
     }
 
+    if (!userEmail || !userEmail.trim()) {
+      setErrorMessage('Email address is required');
+      return;
+    }
+
     setIsVerifying(true);
     setErrorMessage('');
 
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      // Verify OTP with backend
+      const result = await verifyOTP(userEmail.trim(), otpString, otpType);
 
     // Check if OTP is correct
     if (otpString === correctOTP) {
@@ -133,13 +148,35 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
       } else {
         setErrorMessage(`Invalid OTP. ${3 - newAttempts} attempts remaining.`);
       }
+
+      // OTP verified successfully
+      console.log('OTP verified successfully');
       
-      // Clear OTP inputs
-      setOtp(['', '', '', '', '']);
-      inputRefs.current[0]?.focus();
+      // Store sign-in status if provided
+      if (result.data?.user) {
+        try {
+          sessionStorage.setItem('isSignedIn', '1');
+          sessionStorage.setItem('userData', JSON.stringify(result.data.user));
+        } catch (err) {
+          console.error('Error storing session data:', err);
+        }
+      }
+
+      onClose();
+      
+      // Navigate based on OTP type
+      if (otpType === 'signup') {
+        navigate('/pricing', { replace: true });
+      } else if (otpType === 'forgot-password') {
+        navigate('/reset-password', { replace: true, state: { email: userEmail } });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (error) {
+      console.error('OTP verification error:', error);
+      setErrorMessage('An unexpected error occurred. Please try again.');
+      setIsVerifying(false);
     }
-    
-    setIsVerifying(false);
   };
 
   const handleResend = async () => {
@@ -147,16 +184,43 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
       setErrorMessage(`Please wait ${blockTime} seconds before requesting a new OTP.`);
       return;
     }
-    
+    if (resendCooldown > 0) {
+      setErrorMessage(`Please wait ${resendCooldown} seconds before resending.`);
+      return;
+    }
+
+    if (!userEmail || !userEmail.trim()) {
+      setErrorMessage('Email address is required');
+      return;
+    }
+
     setIsResending(true);
     setErrorMessage('');
-    
-    // Simulate API call
-    setTimeout(() => {
+
+    try {
+      const result = await sendOTP(userEmail.trim(), otpType);
+
+      if (!result.success) {
+        setErrorMessage(result.message || 'Failed to send OTP. Please try again.');
+        setIsResending(false);
+        return;
+      }
+
+      // Reset attempts on successful resend
+      setAttempts(0);
+      setResendCooldown(30); // Start 30s cooldown
+      setErrorMessage(''); // Clear any previous errors
+      
+      // Optionally show success message
+      // You can replace this with a toast notification
+      console.log('OTP resent successfully');
+    } catch (error) {
+      console.error('Resend OTP error:', error);
+      setErrorMessage('An unexpected error occurred. Please try again.');
       setIsResending(false);
-      setAttempts(0); // Reset attempts on resend
-      alert('New OTP sent successfully!');
-    }, 1000);
+    } finally {
+      setIsResending(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -225,9 +289,9 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
               type="button"
               className="otp-verification-resend-btn"
               onClick={handleResend}
-              disabled={isResending}
+              disabled={isResending || resendCooldown > 0}
             >
-              {isResending ? 'Sending...' : 'RESEND'}
+              {isResending ? 'Sending...' : (resendCooldown > 0 ? `RESEND (${resendCooldown})` : 'RESEND')}
             </button>
           </div>
 

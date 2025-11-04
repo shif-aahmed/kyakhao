@@ -5,13 +5,26 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  /* Darken + soft white layer behind popup for better separation */
+  background: rgba(0, 0, 0, 0.3);
   z-index: 1000000;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 20px;
   box-sizing: border-box;
+}
+
+/* Subtle white backdrop layer to match Figma visual hierarchy */
+.taste-survey-overlay::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none; /* keep clicks going to overlay */
+  z-index: -1; /* sits behind the container */
 }
 
 .taste-survey-container {

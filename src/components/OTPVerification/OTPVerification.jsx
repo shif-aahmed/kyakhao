@@ -6,7 +6,7 @@ import { verifyOTP, sendOTP } from '../../services/authService';
 
 const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", redirectTo = '/', otpType = 'signup' }) => {
   const navigate = useNavigate();
-  const [otp, setOtp] = useState(['', '', '', '', '']);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isResending, setIsResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0); // seconds remaining
   const [isVerifying, setIsVerifying] = useState(false);
@@ -19,7 +19,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
   useEffect(() => {
     if (isOpen) {
       // Reset states when modal opens
-      setOtp(['', '', '', '', '']);
+      setOtp(['', '', '', '', '', '']);
       setErrorMessage('');
       setAttempts(0);
       setIsBlocked(false);
@@ -74,7 +74,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
     setOtp(newOtp);
 
     // Auto-focus next input
-    if (value && index < 4) {
+    if (value && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -88,7 +88,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
 
   const handlePaste = (e) => {
     e.preventDefault();
-    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 5);
+    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
     const newOtp = [...otp];
     
     for (let i = 0; i < pastedData.length; i++) {
@@ -99,7 +99,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
     
     // Focus the next empty input or last input
     const nextEmptyIndex = newOtp.findIndex((digit, index) => !digit && index >= pastedData.length);
-    const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : Math.min(pastedData.length, 4);
+    const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : Math.min(pastedData.length, 5);
     inputRefs.current[focusIndex]?.focus();
   };
 
@@ -112,7 +112,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
     }
     
     const otpString = otp.join('');
-    if (otpString.length !== 5) {
+    if (otpString.length !== 6) {
       setErrorMessage('Please enter complete OTP');
       return;
     }
@@ -142,7 +142,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
         }
 
         // Clear and focus first input
-        setOtp(['', '', '', '', '']);
+        setOtp(['', '', '', '', '', '']);
         inputRefs.current[0]?.focus();
         setIsVerifying(false);
         return;

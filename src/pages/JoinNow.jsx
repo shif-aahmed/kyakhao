@@ -209,16 +209,17 @@ function JoinNow() {
                 )}
               </div>
 
-              <div className="form-group">
+              <div className="form-group checkbox-group">
                 <label className="checkbox-container">
                   <input
                     type="checkbox"
+                    id="agreeToTerms"
                     checked={agreeToTerms}
                     onChange={(e) => setAgreeToTerms(e.target.checked)}
                     required
+                    style={{ display: 'block', visibility: 'visible', opacity: 1 }}
                   />
-                  <span className="checkmark"></span>
-                  I agree to the Terms of Service and Privacy Policy
+                  <span className="checkbox-label-text">I agree to the Terms of Service and Privacy Policy</span>
                 </label>
               </div>
 

@@ -157,22 +157,49 @@
   font-weight: 500;
 }
 
+.checkbox-group {
+  margin-bottom: 1rem !important;
+  margin-top: 0.5rem;
+  display: block !important;
+  visibility: visible !important;
+}
+
 .checkbox-container {
-  display: flex;
-  align-items: flex-start;
+  display: flex !important;
+  align-items: flex-start !important;
   cursor: pointer;
   font-size: 0.9rem;
   color: #374151;
-  line-height: 1.4;
+  line-height: 1.5;
+  gap: 0.5rem;
+  width: 100%;
+  visibility: visible !important;
 }
 
 .checkbox-container input[type="checkbox"] {
-  margin-right: 0.5rem;
-  width: 16px;
-  height: 16px;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
   accent-color: #D42814;
-  margin-top: 0.1rem;
+  cursor: pointer;
   flex-shrink: 0;
+  margin-top: 0.1rem;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  position: relative;
+  appearance: checkbox;
+  -webkit-appearance: checkbox;
+  -moz-appearance: checkbox;
+}
+
+.checkbox-label-text {
+  flex: 1;
+  display: inline-block;
+  visibility: visible;
+  color: #374151;
 }
 
 .join-now-btn {
@@ -697,9 +724,33 @@
     flex-shrink: 0 !important;
   }
 
+  .checkbox-group {
+    margin-bottom: 1rem !important;
+    margin-top: 0.5rem !important;
+  }
+
   .checkbox-container {
+    display: flex !important;
+    align-items: flex-start !important;
     font-size: 0.9rem !important;
-    line-height: 1.4 !important;
+    line-height: 1.5 !important;
+    gap: 0.5rem !important;
+  }
+
+  .checkbox-container input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    margin: 0 !important;
+    margin-top: 0.1rem !important;
+    flex-shrink: 0 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    appearance: checkbox !important;
+    -webkit-appearance: checkbox !important;
+    -moz-appearance: checkbox !important;
   }
 
   .join-now-btn {

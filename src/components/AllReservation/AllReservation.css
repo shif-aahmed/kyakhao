@@ -7,8 +7,8 @@
 }
 
 .all-reservation-section .container {
-  max-width: 1200px;
-  margin: 0 auto;
+  max-width: 1700px !important;
+  margin: 0 auto !important;
   padding: 0 1rem;
 }
 

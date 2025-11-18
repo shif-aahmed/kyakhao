@@ -18,6 +18,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import Reviews from '../Reviews/Reviews';
+import AISuggestions from '../AISuggestions/AISuggestions';
 import './RestaurantDetail.css';
 
 const RestaurantDetail = () => {
@@ -166,6 +167,42 @@ const RestaurantDetail = () => {
       features: ["Vegetarian friendly", "Accepts Credit Cards", "Lunch, Dinner"],
       about: "Award-winning Italian restaurant with authentic flavors and modern presentation.",
       ranking: "#2 of 83 Restaurants in Pienza"
+    },
+    25: {
+      id: 25,
+      name: "Zouk Bistro",
+      cuisine: "Fast Food, Continental",
+      location: "Lahore",
+      rating: 4.9,
+      reviews: 2952,
+      price: "$$$$",
+      image: "https://images.unsplash.com/photo-1559718212165-3a8278d5f624?w=800&h=400&fit=crop",
+      heroImage: "https://images.unsplash.com/photo-1559718212165-3a8278d5f624?w=1200&h=600&fit=crop",
+      badges: [],
+      tags: ["0.5 km", "family-friendly"],
+      address: "Mall 1, Gulberg, Lahore, Pakistan",
+      phone: "+971 4 814 5604",
+      website: "www.zoukbistro.com",
+      email: "info@zoukbistro.com",
+      hours: {
+        "Sunday": "6:30 PM - 11:00 PM",
+        "Monday": "6:30 PM - 11:00 PM",
+        "Tuesday": "Closed",
+        "Wednesday": "6:30 PM - 11:00 PM",
+        "Thursday": "6:30 PM - 11:00 PM",
+        "Friday": "6:30 PM - 11:00 PM",
+        "Saturday": "6:30 PM - 11:00 PM"
+      },
+      features: ["Vegetarian friendly, Vegan options, Gluten free options", "Accepts cards", "Dinner, Late Night, Drinks"],
+      about: "This lively modern bistro brings bold desi-fusion flavors and gourmet comfort food, with cozy seating and trendy vibes. Enjoy signature burgers, loaded fries, and handcrafted sauces paired with upbeat music and friendly service.",
+      ranking: "#8 of 11,106 Restaurants in Lahore",
+      gallery: {
+        interior: { count: 154, image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop" },
+        food: { count: 1357, image: "https://images.unsplash.com/photo-1559718212165-3a8278d5f624?w=400&h=300&fit=crop" },
+        menu: { count: 2, image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&h=300&fit=crop" }
+      },
+      parking: "Parking Available, Valet Parking, Validated Parking",
+      subLocation: "Jebel Ali"
     },
     2: {
       id: 2,
@@ -639,7 +676,7 @@ const RestaurantDetail = () => {
     return <div>Loading...</div>;
   }
 
-  const tabs = ['Overview', 'Hours', 'Location'];
+  const tabs = ['Overview', 'Hours', 'Location', 'Reviews'];
 
   return (
     <div className="restaurant-detail-page">
@@ -654,21 +691,38 @@ const RestaurantDetail = () => {
             <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </button>
-        <div className="restaurant-detail-hero-image">
-          <img src={restaurant.heroImage} alt={restaurant.name} />
-          <div className="restaurant-detail-hero-overlay"></div>
+        <div className="restaurant-detail-hero-wrapper">
+          <div className="restaurant-detail-hero-image">
+            <img src={restaurant.heroImage} alt={restaurant.name} />
+            <div className="restaurant-detail-hero-overlay"></div>
+          </div>
+          
+          {/* Image Gallery Thumbnails */}
+          {restaurant.gallery && (
+            <div className="restaurant-detail-gallery-thumbnails">
+              {Object.entries(restaurant.gallery).map(([key, value]) => (
+                <div key={key} className="restaurant-detail-gallery-thumbnail">
+                  <img src={value.image} alt={key} />
+                  <div className="restaurant-detail-gallery-label">
+                    <span className="gallery-label-text">{key.charAt(0).toUpperCase() + key.slice(1)}</span>
+                    <span className="gallery-label-count">{value.count.toLocaleString()}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         
-            <div className="restaurant-detail-hero-content">
-              <div className="restaurant-detail-action-buttons">
-                <button className="restaurant-detail-action-btn camera-btn" onClick={handleCamera}>
-                  <FontAwesomeIcon icon={faCamera} />
-                </button>
-                <button className="restaurant-detail-action-btn user-btn" onClick={handleUser}>
-                  <FontAwesomeIcon icon={faUser} />
-                </button>
-              </div>
-            </div>
+        <div className="restaurant-detail-hero-content">
+          <div className="restaurant-detail-action-buttons">
+            <button className="restaurant-detail-action-btn camera-btn" onClick={handleCamera}>
+              <FontAwesomeIcon icon={faCamera} />
+            </button>
+            <button className="restaurant-detail-action-btn user-btn" onClick={handleUser}>
+              <FontAwesomeIcon icon={faUser} />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Main Content */}
@@ -676,25 +730,46 @@ const RestaurantDetail = () => {
         <div className="restaurant-detail-content-container">
           {/* Restaurant Header Info */}
           <div className="restaurant-detail-header-info">
-            <div className="restaurant-detail-title-section">
-              <h1 className="restaurant-detail-name">{restaurant.name}</h1>
-              <div className="restaurant-detail-claimed-badge">
-                <FontAwesomeIcon icon={faCheck} />
-                <span>Claimed</span>
+            <div className="restaurant-detail-header-top">
+              <div className="restaurant-detail-title-section">
+                <h1 className="restaurant-detail-name">{restaurant.name}</h1>
+                <div className="restaurant-detail-claimed-badge">
+                  <FontAwesomeIcon icon={faCheck} />
+                  <span>Claimed</span>
+                </div>
+              </div>
+              
+              {/* Action Buttons */}
+              <div className="restaurant-detail-action-buttons-header">
+                <button className="restaurant-detail-action-btn-header share" onClick={handleShare}>
+                  <FontAwesomeIcon icon={faShare} />
+                  <span>Share</span>
+                </button>
+                <button className="restaurant-detail-action-btn-header review" onClick={handleReview}>
+                  <FontAwesomeIcon icon={faPen} />
+                  <span>Review</span>
+                </button>
+                <button
+                  className={`restaurant-detail-action-btn-header save ${isSaved ? 'saved' : ''}`}
+                  onClick={handleSave}
+                >
+                  <FontAwesomeIcon icon={isSaved ? faHeart : faHeartRegular} />
+                  <span>Save</span>
+                </button>
               </div>
             </div>
 
             <div className="restaurant-detail-rating">
+              <span className="restaurant-detail-rating-number">{restaurant.rating}</span>
               <div className="restaurant-detail-rating-stars">
                 {[...Array(5)].map((_, i) => (
                   <FontAwesomeIcon 
                     key={i} 
                     icon={faStar} 
-                    className={`restaurant-detail-star ${i < Math.floor(restaurant.rating) ? 'filled' : ''}`}
+                    className="restaurant-detail-star filled"
                   />
                 ))}
               </div>
-              <span className="restaurant-detail-rating-number">{restaurant.rating}</span>
               <span className="restaurant-detail-rating-reviews">({restaurant.reviews.toLocaleString()} reviews)</span>
             </div>
 
@@ -728,20 +803,29 @@ const RestaurantDetail = () => {
                   <h2 className="restaurant-detail-section-title">At a glance</h2>
                   <div className="restaurant-detail-glance-info">
                     <div className="restaurant-detail-info-item">
-                      <span className="info-label">Open until 2:00 PM, 7:30 PM - 9:00 PM</span>
+                      <span className="info-label">Closed now</span>
+                      <a href="#hours" className="see-all-hours-link" onClick={(e) => { e.preventDefault(); setActiveTab('Hours'); }}>See all hours</a>
                     </div>
                     <div className="restaurant-detail-info-item">
                       <FontAwesomeIcon icon={faMapMarkerAlt} />
                       <span>{restaurant.address}</span>
                     </div>
-                          <div className="restaurant-detail-info-item" onClick={handleWebsite} style={{cursor: 'pointer'}}>
-                            <FontAwesomeIcon icon={faGlobe} />
-                            <span>Website</span>
-                          </div>
-                          <div className="restaurant-detail-info-item" onClick={handlePhone} style={{cursor: 'pointer'}}>
-                            <FontAwesomeIcon icon={faPhone} />
-                            <span>{restaurant.phone}</span>
-                          </div>
+                    <div className="restaurant-detail-info-item" onClick={handleWebsite} style={{cursor: 'pointer'}}>
+                      <FontAwesomeIcon icon={faGlobe} />
+                      <span>Website</span>
+                    </div>
+                    <div className="restaurant-detail-info-item" onClick={handlePhone} style={{cursor: 'pointer'}}>
+                      <FontAwesomeIcon icon={faPhone} />
+                      <span>{restaurant.phone}</span>
+                    </div>
+                    {restaurant.email && (
+                      <div className="restaurant-detail-info-item">
+                        <span>Email</span>
+                      </div>
+                    )}
+                    <div className="restaurant-detail-info-item">
+                      <a href="#" className="improve-listing-link">Improve this listing</a>
+                    </div>
                   </div>
                 </div>
 
@@ -782,18 +866,33 @@ const RestaurantDetail = () => {
                 {/* Location */}
                 <div className="restaurant-detail-content-section">
                   <h2 className="restaurant-detail-section-title">Location</h2>
-                        <div className="restaurant-detail-location-content">
-                          <div className="restaurant-detail-map-container">
-                            <div className="restaurant-detail-map-placeholder">
-                              <div className="restaurant-detail-map-marker">📍</div>
-                            </div>
-                          </div>
-                          <div className="restaurant-detail-address-info" onClick={handleLocation}>
-                            <FontAwesomeIcon icon={faMapMarkerAlt} />
-                            <span>{restaurant.address}</span>
-                            <FontAwesomeIcon icon={faArrowRight} className="restaurant-detail-arrow-icon" />
-                          </div>
-                        </div>
+                  <div className="restaurant-detail-location-content">
+                    <div className="restaurant-detail-map-container">
+                      <div className="restaurant-detail-map-placeholder">
+                        <div className="restaurant-detail-map-marker">📍</div>
+                      </div>
+                    </div>
+                    <div className="restaurant-detail-address-info" onClick={handleLocation}>
+                      <FontAwesomeIcon icon={faMapMarkerAlt} />
+                      <span>{restaurant.address}</span>
+                      <FontAwesomeIcon icon={faArrowRight} className="restaurant-detail-arrow-icon" />
+                    </div>
+                    {restaurant.subLocation && (
+                      <div className="restaurant-detail-address-info">
+                        <FontAwesomeIcon icon={faMapMarkerAlt} />
+                        <span>{restaurant.subLocation}</span>
+                      </div>
+                    )}
+                    {restaurant.parking && (
+                      <div className="restaurant-detail-parking-info">
+                        <span>🅿️</span>
+                        <span>{restaurant.parking}</span>
+                      </div>
+                    )}
+                    <div className="restaurant-detail-arrow-right">
+                      <FontAwesomeIcon icon={faArrowRight} />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Questionnaire */}
@@ -857,28 +956,30 @@ const RestaurantDetail = () => {
               </div>
             )}
 
-          </div>
+            {activeTab === 'Reviews' && (
+              <div className="restaurant-detail-tab-content">
+                <div className="restaurant-detail-content-section">
+                  <Reviews />
+                </div>
+              </div>
+            )}
+
+            </div>
 
             {/* Right Column */}
             <div className="restaurant-detail-right-column">
-            {/* Action Buttons */}
-                  <div className="restaurant-detail-action-buttons-right">
-                    <button className="restaurant-detail-action-btn-right share" onClick={handleShare}>
-                      <FontAwesomeIcon icon={faShare} />
-                      <span>Share</span>
-                    </button>
-                    <button className="restaurant-detail-action-btn-right review" onClick={handleReview}>
-                      <FontAwesomeIcon icon={faPen} />
-                      <span>Review</span>
-                    </button>
-                    <button
-                      className={`restaurant-detail-action-btn-right save ${isSaved ? 'saved' : ''}`}
-                      onClick={handleSave}
-                    >
-                      <FontAwesomeIcon icon={isSaved ? faHeart : faHeartRegular} />
-                      <span>Save</span>
-                    </button>
-                  </div>
+            {/* Order On Section */}
+            <div className="restaurant-detail-order-section">
+              <h3 className="restaurant-detail-section-title">Order On</h3>
+              <div className="restaurant-detail-order-buttons">
+                <button className="restaurant-detail-order-btn website" onClick={handleWebsite}>
+                  Website
+                </button>
+                <button className="restaurant-detail-order-btn foodpanda">
+                  Foodpanda
+                </button>
+              </div>
+            </div>
 
             {/* Save Restaurant */}
             <div className="restaurant-detail-save-section">
@@ -896,8 +997,12 @@ const RestaurantDetail = () => {
             <div className="restaurant-detail-hours-section">
               <div className="restaurant-detail-section-header">
                 <h3 className="restaurant-detail-section-title">Hours</h3>
+                <a href="#" className="suggest-edit-link">
+                  <FontAwesomeIcon icon={faPen} />
+                  <span>Suggest an edit</span>
+                </a>
               </div>
-              <div className="restaurant-detail-current-status">Open until 2:00 PM</div>
+              <div className="restaurant-detail-current-status">Closed now • Opens at 6:30 PM</div>
               <div className="restaurant-detail-hours-list">
                 {Object.entries(restaurant.hours).map(([day, hours]) => (
                   <div key={day} className="restaurant-detail-hours-item">
@@ -910,11 +1015,20 @@ const RestaurantDetail = () => {
           </div>
         </div>
       </div>
-    </div>
 
-    {/* Reviews Section */}
-    <Reviews />
-  </div>
+      {/* AI Suggestions Section */}
+      <div className="restaurant-detail-ai-section">
+        <AISuggestions />
+      </div>
+
+      {/* Reviews Section - Only show when Reviews tab is not active */}
+      {activeTab !== 'Reviews' ? (
+        <div className="restaurant-detail-reviews-section">
+          <Reviews />
+        </div>
+      ) : null}
+    </div>
+    </div>
   );
 };
 

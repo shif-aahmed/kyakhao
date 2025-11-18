@@ -51,12 +51,13 @@ const TasteSurveyCompletion = ({ isOpen, onClose, onViewSuggestions, onEditPrefe
     return spice;
   };
 
-  const getFoodPreferenceText = (preference) => {
-    if (preference === 'Taste & Flavor') return 'Taste & Flavor';
-    if (preference === 'Healthy / Low Calories') return 'Healthy & Low Calories';
-    if (preference === 'Budget Friendly') return 'Budget Friendly';
-    if (preference === 'Premium Experience') return 'Premium Experience';
-    return preference;
+  const getRestaurantText = (restaurant) => {
+    return restaurant || 'Not selected';
+  };
+
+  const getAllergiesText = (allergies) => {
+    if (!allergies || allergies.length === 0) return 'None';
+    return allergies.join(', ');
   };
 
   return (
@@ -93,7 +94,19 @@ const TasteSurveyCompletion = ({ isOpen, onClose, onViewSuggestions, onEditPrefe
             <div className="taste-survey-completion-preference-content">
               <label>Cuisine Preference</label>
               <p className="taste-survey-completion-preference-value">
-                {getCuisineText(surveyData?.cuisine || 'Italian')}
+                {getCuisineText(surveyData?.cuisine || 'Not selected')}
+              </p>
+            </div>
+            <div className="taste-survey-completion-dropdown">
+              <FontAwesomeIcon icon={faChevronDown} className="taste-survey-completion-edit-icon" />
+            </div>
+          </div>
+
+          <div className="taste-survey-completion-preference">
+            <div className="taste-survey-completion-preference-content">
+              <label>Restaurant Preference</label>
+              <p className="taste-survey-completion-preference-value">
+                {getRestaurantText(surveyData?.restaurant)}
               </p>
             </div>
             <div className="taste-survey-completion-dropdown">
@@ -105,7 +118,7 @@ const TasteSurveyCompletion = ({ isOpen, onClose, onViewSuggestions, onEditPrefe
             <div className="taste-survey-completion-preference-content">
               <label>Spice Level</label>
               <p className="taste-survey-completion-preference-value">
-                {getSpiceText(surveyData?.spiceLevel || 'Medium')}
+                {getSpiceText(surveyData?.spiceLevel || 'Not selected')}
               </p>
             </div>
             <div className="taste-survey-completion-dropdown">
@@ -115,9 +128,9 @@ const TasteSurveyCompletion = ({ isOpen, onClose, onViewSuggestions, onEditPrefe
 
           <div className="taste-survey-completion-preference">
             <div className="taste-survey-completion-preference-content">
-              <label>Food Priority</label>
+              <label>Allergies</label>
               <p className="taste-survey-completion-preference-value">
-                {getFoodPreferenceText(surveyData?.foodPreference || 'Taste & Flavor')}
+                {getAllergiesText(surveyData?.allergies)}
               </p>
             </div>
             <div className="taste-survey-completion-dropdown">

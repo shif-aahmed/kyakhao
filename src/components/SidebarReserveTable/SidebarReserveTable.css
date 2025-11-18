@@ -395,6 +395,7 @@
   cursor: pointer !important;
   transition: all 0.2s ease !important;
   font-family: 'Inter', sans-serif !important;
+  margin-bottom: 40px !important;
 }
 
 .sidebar-reserve-table-cancel-btn:hover {
@@ -506,88 +507,308 @@
 }
 .reservation-confirmation-overlay {
   position: fixed;
-  top: var(--navbar-height, 64px);
+  top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 999;
+  z-index: 10000;
+  padding: 20px;
 }
 
-.reservation-confirmation-card {
+.reservation-confirmation-container {
   background: #fff;
-  border-radius: 16px;
-  padding: 40px 50px;
-  width: 420px;
-  text-align: center;
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
   box-shadow: 0 10px 40px rgba(0,0,0,0.15);
 }
 
+/* Header */
+.reservation-confirmation-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.reservation-confirmation-back-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #000;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.reservation-confirmation-header-content {
+  flex: 1;
+}
+
 .reservation-confirmation-title {
-  color: #d62828;
-  font-size: 2.5rem;
+  color: #000;
+  font-size: 24px;
   font-weight: 700;
-  margin-bottom: 25px;
-  text-align: left;
-}
-.reservation-confirmation-details{
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.reservation-confirmation-details p {
-  font-size: 16px;
-  color: #333;
-  margin: 6px 0;
-  text-align: right;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
+  margin: 0 0 8px 0;
+  font-family: 'Inter', sans-serif;
 }
 
-.reservation-confirmation-details strong {
-  width: 120px;
-  /* display: inline-block; */
+.reservation-confirmation-subtitle {
   color: #666;
-  text-align: left;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
+  font-size: 14px;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
 }
 
-.reservation-confirmation-buttons {
-  margin-top: 25px;
+/* Reservation Details Card */
+.reservation-confirmation-details-card {
+  background: #fff;
+  border: 1px solid #D42814;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.reservation-confirmation-restaurant-name {
+  color: #D42814;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservation-confirmation-address {
+  color: #333;
+  font-size: 14px;
+  margin: 0 0 16px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservation-confirmation-details-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.primary-btn {
-  background-color: #d62828;
+.reservation-confirmation-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.reservation-confirmation-detail-label {
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservation-confirmation-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.reservation-confirmation-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.reservation-confirmation-detail-value {
+  color: #000;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Current Plan Card */
+.reservation-confirmation-plan-card {
+  background: #FFF0F0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.reservation-confirmation-plan-title {
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservation-confirmation-plan-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reservation-confirmation-plan-benefits li {
+  color: #333;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservation-confirmation-checkmark {
+  color: #D42814;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.reservation-confirmation-upgrade-prompt {
+  color: #666;
+  font-size: 12px;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Upgrade Text */
+.reservation-confirmation-upgrade-text {
+  color: #000;
+  font-size: 14px;
+  text-align: center;
+  margin: 0 0 24px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Action Buttons */
+.reservation-confirmation-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reservation-confirmation-confirm-btn {
+  background: #D42814;
   color: white;
   border: none;
-  padding: 10px 16px;
+  padding: 16px;
   border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  width: 100%;
 }
 
-.secondary-btn {
-  background-color: white;
-  border: 1px solid #ccc;
-  padding: 10px 16px;
-  border-radius: 8px;
-  cursor: pointer;
+.reservation-confirmation-confirm-btn:hover {
+  background: #b91c1c;
+}
+
+.reservation-confirmation-change-link {
+  color: #D42814;
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
   font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
 }
 
-.primary-btn:hover {
-  background-color: #b81f1f;
+.reservation-confirmation-change-link:hover {
+  text-decoration: underline;
 }
 
-.secondary-btn:hover {
-  background-color: #f5f5f5;
+/* Please Wait Modal */
+.reservation-waiting-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  padding: 20px;
+}
+
+.reservation-waiting-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px 32px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  position: relative;
+}
+
+.reservation-waiting-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #000;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.reservation-waiting-close-btn:hover {
+  color: #666;
+}
+
+.reservation-waiting-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 24px;
+  width: 94px;
+  height: 94px;
+}
+
+.reservation-waiting-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.reservation-waiting-title {
+  color: #000;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservation-waiting-message {
+  color: #666;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservation-waiting-highlight {
+  color: #DE3B40;
+  font-weight: 600;
 }

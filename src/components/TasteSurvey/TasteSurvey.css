@@ -122,18 +122,15 @@
 }
 
 .taste-survey-option.selected {
-  background-color: #FFEA00;
-  border-color: #FFEA00;
-  color: #000000;
+  background-color: white;
+  border-color: #dc2626;
+  color: #1f2937;
 }
 
-.taste-survey-options.vertical-layout .taste-survey-option.selected {
+/* Yellow selection for restaurant question (step 2) */
+.taste-survey-container[data-step="2"] .taste-survey-option.selected {
   background-color: #FFEA00;
   border-color: #FFEA00;
-  color: #000000;
-}
-
-.taste-survey-options.vertical-layout .taste-survey-option.selected .taste-survey-option-icon {
   color: #000000;
 }
 

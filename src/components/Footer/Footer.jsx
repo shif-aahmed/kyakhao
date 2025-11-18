@@ -50,7 +50,7 @@ const Footer = () => {
               <ul className="column-links">
                 <li><a href="#" className="nav-link">Overview</a></li>
                 <li><a href="#" className="nav-link">Features</a></li>
-                <li><a href="/new-checkout" className="nav-link">Checkout</a></li>
+                <li><a href="/contact" className="nav-link">Contact Us</a></li>
                 <li><a href="/faqs" className="nav-link">FAQs</a></li>
               </ul>
             </div>

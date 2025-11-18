@@ -161,12 +161,18 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
       onClose();
 
       // Navigate based on OTP type or explicit redirect
-      if (redirectTo) {
-        navigate(redirectTo, { replace: true });
-      } else if (otpType === 'signup') {
+      if (otpType === 'signup') {
+        // After signup, always go to pricing
+        try {
+          if (redirectTo === '/ai-picks') {
+            sessionStorage.setItem('tasteOriginPath', '/ai-picks');
+          }
+        } catch {}
         navigate('/pricing', { replace: true });
       } else if (otpType === 'forgot-password') {
         navigate('/reset-password', { replace: true, state: { email: userEmail } });
+      } else if (redirectTo) {
+        navigate(redirectTo, { replace: true });
       } else {
         navigate('/', { replace: true });
       }

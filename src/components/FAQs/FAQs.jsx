@@ -54,15 +54,30 @@ const FAQs = () => {
   return (
     <div className="faqs-page">
       {/* Hero Section */}
-      <div className="faqs-hero-section">
-        <div className="hero-background">
-          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&h=600&fit=crop" alt="Kitchen background" />
+      <div className="faqs-hero-banner">
+        {/* Background Image */}
+        <div className="faqs-hero-background">
+          <img 
+            src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2000&q=80" 
+            alt="Food background"
+          />
+          {/* Light overlay */}
+          <div className="faqs-hero-overlay"></div>
         </div>
-        <div className="hero-content">
-          <h1 className="hero-title">FAQs</h1>
-          <p className="hero-subtitle">
-            Find answers to common questions. If you need more help, we're just a message away!
-          </p>
+
+        {/* Content */}
+        <div className="faqs-hero-content">
+          <div className="faqs-hero-text">
+            {/* Main Heading */}
+            <h1 className="faqs-hero-heading">
+              FAQs
+            </h1>
+            
+            {/* Subtitle */}
+            <p className="faqs-hero-subtitle">
+              Find answers to common questions. If you need more help, we're just a message away!
+            </p>
+          </div>
         </div>
       </div>
 

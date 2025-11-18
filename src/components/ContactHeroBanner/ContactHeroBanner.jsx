@@ -22,15 +22,10 @@ const ContactHeroBanner = () => {
             Contact Us
           </h1>
           
-          {/* Description Paragraphs */}
-          <div className="contact-hero-description">
-            <p className="contact-description-text">
-              Get in touch with us for any questions or support
-            </p>
-            <p className="contact-description-text">
-              We're here to help you with your food journey!
-            </p>
-          </div>
+          {/* Subtitle */}
+          <p className="contact-hero-subtitle">
+            Get in touch with us for any questions or support. We're here to help you with your food journey!
+          </p>
         </div>
       </div>
     </div>

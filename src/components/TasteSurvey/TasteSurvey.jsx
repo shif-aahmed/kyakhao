@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import './TasteSurvey.css';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart, faLeaf, faDollarSign, faStar } from '@fortawesome/free-solid-svg-icons';
 import TasteSurveyCompletion from '../TasteSurveyCompletion/TasteSurveyCompletion';
 
 const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedCuisine, setSelectedCuisine] = useState('');
+  const [selectedRestaurant, setSelectedRestaurant] = useState('');
   const [selectedSpiceLevel, setSelectedSpiceLevel] = useState('');
-  const [selectedFoodPreference, setSelectedFoodPreference] = useState('');
+  const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [showCompletion, setShowCompletion] = useState(false);
 
   const cuisineOptions = [
@@ -20,6 +19,13 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
     'I like everything'
   ];
 
+  const restaurantOptions = [
+    'Spice Hub',
+    'The Grill House',
+    'Burger Town',
+    'Pasta Point'
+  ];
+
   const spiceLevels = [
     'Mild',
     'Medium',
@@ -27,15 +33,15 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
     'Extra Spicy'
   ];
 
-  const foodPreferenceOptions = [
-    { label: 'Taste & Flavor', icon: faHeart },
-    { label: 'Healthy / Low Calories', icon: faLeaf },
-    { label: 'Budget Friendly', icon: faDollarSign },
-    { label: 'Premium Experience', icon: faStar }
+  const allergyOptions = [
+    'Wheat',
+    'Peanut',
+    'Milk',
+    'Eggs'
   ];
 
   const handleNext = () => {
-    if (currentStep < 3) {
+    if (currentStep < 4) {
       setCurrentStep(currentStep + 1);
     } else {
       // Survey completed - show completion modal
@@ -52,8 +58,9 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
   const handleSkip = () => {
     onComplete({
       cuisine: selectedCuisine,
+      restaurant: selectedRestaurant,
       spiceLevel: selectedSpiceLevel,
-      foodPreference: selectedFoodPreference
+      allergies: selectedAllergies
     });
   };
 
@@ -61,8 +68,9 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
     setShowCompletion(false);
     onComplete({
       cuisine: selectedCuisine,
+      restaurant: selectedRestaurant,
       spiceLevel: selectedSpiceLevel,
-      foodPreference: selectedFoodPreference
+      allergies: selectedAllergies
     });
   };
 
@@ -80,31 +88,51 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
     if (currentStep === 1) {
       setSelectedCuisine(option);
     } else if (currentStep === 2) {
-      setSelectedSpiceLevel(option);
+      setSelectedRestaurant(option);
     } else if (currentStep === 3) {
-      setSelectedFoodPreference(option);
+      setSelectedSpiceLevel(option);
+    } else if (currentStep === 4) {
+      // Toggle allergy selection (allow multiple)
+      setSelectedAllergies(prev => {
+        if (prev.includes(option)) {
+          return prev.filter(item => item !== option);
+        } else {
+          return [...prev, option];
+        }
+      });
     }
   };
 
   const getCurrentOptions = () => {
     if (currentStep === 1) return cuisineOptions;
-    if (currentStep === 2) return spiceLevels;
-    if (currentStep === 3) return foodPreferenceOptions;
+    if (currentStep === 2) return restaurantOptions;
+    if (currentStep === 3) return spiceLevels;
+    if (currentStep === 4) return allergyOptions;
     return [];
   };
 
   const getCurrentQuestion = () => {
     if (currentStep === 1) return "Which type of cuisine do you enjoy the most?";
-    if (currentStep === 2) return "What spice level do you usually prefer?";
-    if (currentStep === 3) return "What matters the most when choosing food?";
+    if (currentStep === 2) return "Which restaurants do you usually prefer?";
+    if (currentStep === 3) return "What spice level do you usually prefer?";
+    if (currentStep === 4) return "Are you allergic to any of the following?";
     return "";
   };
 
   const getCurrentSelection = () => {
     if (currentStep === 1) return selectedCuisine;
-    if (currentStep === 2) return selectedSpiceLevel;
-    if (currentStep === 3) return selectedFoodPreference;
+    if (currentStep === 2) return selectedRestaurant;
+    if (currentStep === 3) return selectedSpiceLevel;
+    if (currentStep === 4) return selectedAllergies;
     return '';
+  };
+
+  const isOptionSelected = (option) => {
+    if (currentStep === 1) return selectedCuisine === option;
+    if (currentStep === 2) return selectedRestaurant === option;
+    if (currentStep === 3) return selectedSpiceLevel === option;
+    if (currentStep === 4) return selectedAllergies.includes(option);
+    return false;
   };
 
   if (!isOpen) return null;
@@ -118,8 +146,9 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
         onEditPreferences={handleEditPreferences}
         surveyData={{
           cuisine: selectedCuisine,
+          restaurant: selectedRestaurant,
           spiceLevel: selectedSpiceLevel,
-          foodPreference: selectedFoodPreference
+          allergies: selectedAllergies
         }}
       />
     );
@@ -127,7 +156,7 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
 
   return (
     <div className="taste-survey-overlay" onClick={onClose}>
-      <div className="taste-survey-container" onClick={(e) => e.stopPropagation()}>
+      <div className="taste-survey-container" data-step={currentStep} onClick={(e) => e.stopPropagation()}>
         {/* Close Button */}
         <button className="taste-survey-close-btn" onClick={onClose}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -137,7 +166,7 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
 
         {/* Progress Indicator */}
         <div className="taste-survey-progress">
-          {currentStep}/3
+          {currentStep}/4
         </div>
 
         {/* Question */}
@@ -146,23 +175,16 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
         </h2>
 
         {/* Options Grid */}
-        <div className={`taste-survey-options ${currentStep === 2 || currentStep === 3 ? 'vertical-layout' : ''}`}>
+        <div className={`taste-survey-options ${currentStep === 2 || currentStep === 3 || currentStep === 4 ? 'vertical-layout' : ''}`}>
           {getCurrentOptions().map((option, index) => (
             <button
               key={index}
               className={`taste-survey-option ${
-                getCurrentSelection() === (typeof option === 'string' ? option : option.label) ? 'selected' : ''
+                isOptionSelected(option) ? 'selected' : ''
               }`}
-              onClick={() => handleOptionSelect(typeof option === 'string' ? option : option.label)}
+              onClick={() => handleOptionSelect(option)}
             >
-              {currentStep === 3 && typeof option === 'object' ? (
-                <>
-                  <FontAwesomeIcon icon={option.icon} className="taste-survey-option-icon" />
-                  {option.label}
-                </>
-              ) : (
-                option
-              )}
+              {option}
             </button>
           ))}
         </div>
@@ -172,9 +194,8 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
           <button 
             className="taste-survey-next-btn"
             onClick={handleNext}
-            disabled={!getCurrentSelection()}
           >
-            {currentStep === 3 ? 'Finish Survey' : 'Next'}
+            {currentStep === 4 ? 'Finish Survey' : 'Next'}
           </button>
           {currentStep > 1 && (
             <button className="taste-survey-back-btn" onClick={handleBack}>

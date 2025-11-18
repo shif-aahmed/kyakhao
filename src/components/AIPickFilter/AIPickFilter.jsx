@@ -2,20 +2,13 @@ import React, { useState } from 'react';
 import './AIPickFilter.css';
 
 const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
-  const [selectedMood, setSelectedMood] = useState('Happy');
-  const [moodSlider, setMoodSlider] = useState(25);
-  const [dietaryNeeds, setDietaryNeeds] = useState({
-    vegetarian: true,
-    vegan: false,
-    glutenFree: false,
-    keto: false
-  });
+  const [spicyLevel, setSpicyLevel] = useState('Mild');
+  const [mealTime, setMealTime] = useState('Break Fast');
   const [selectedCuisine, setSelectedCuisine] = useState('Italian');
-  const [flavorProfiles, setFlavorProfiles] = useState({
-    spicy: false,
-    sweet: false,
-    savory: true,
-    tangy: false
+  const [portionSize, setPortionSize] = useState({
+    Small: false,
+    Medium: false,
+    Large: true
   });
   const [loading, setLoading] = useState(false);
 
@@ -53,32 +46,22 @@ const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
     }
   ];
 
-  const handleMoodChange = (mood) => setSelectedMood(mood);
-  const handleDietaryChange = (diet) => {
-    setDietaryNeeds(prev => ({ ...prev, [diet]: !prev[diet] }));
-  };
+  const handleSpicyLevelChange = (level) => setSpicyLevel(level);
+  const handleMealTimeChange = (time) => setMealTime(time);
   const handleCuisineChange = (cuisine) => setSelectedCuisine(cuisine);
-  const handleFlavorChange = (flavor) => {
-    setFlavorProfiles(prev => ({ ...prev, [flavor]: !prev[flavor] }));
+  const handlePortionSizeChange = (size) => {
+    setPortionSize(prev => ({ ...prev, [size]: !prev[size] }));
   };
-  const handleSliderChange = (value) => setMoodSlider(value);
 
   const applyFilters = async () => {
     setLoading(true);
     const apiKey = '35b1e2a92ccf414f9cea47f95f4b4879'; // your Spoonacular key
 
     // Build query dynamically
-    let query = selectedCuisine;
-    if (flavorProfiles.spicy) query += ',spicy';
-    if (flavorProfiles.sweet) query += ',sweet';
-    if (flavorProfiles.savory) query += ',savory';
-    if (flavorProfiles.tangy) query += ',tangy';
+    let query = selectedCuisines.join(',');
+    if (selectedSpicyLevel === 'Spicy' || selectedSpicyLevel === 'Extra Spicy') query += ',spicy';
 
     let diet = '';
-    if (dietaryNeeds.vegan) diet = 'vegan';
-    else if (dietaryNeeds.vegetarian) diet = 'vegetarian';
-    else if (dietaryNeeds.keto) diet = 'ketogenic';
-    else if (dietaryNeeds.glutenFree) diet = 'gluten free';
 
     try {
       const res = await fetch(
@@ -143,78 +126,78 @@ const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
 
         <div className="ai-pick-filter-content">
           <div className="ai-pick-filter-row">
-            {/* Mood */}
+            {/* Spicy Level */}
             <div className="ai-pick-filter-section">
-              <h3 className="ai-pick-filter-section-title">Your Current Mood</h3>
-              <div className="ai-pick-filter-mood-options">
-                {['Happy', 'Energetic', 'Relaxed', 'Adventurous'].map(mood => (
-                  <div
-                    key={mood}
-                    className={`ai-pick-filter-mood-option ${selectedMood === mood ? 'selected' : ''}`}
-                    onClick={() => handleMoodChange(mood)}
-                  >
-                    <span className="ai-pick-filter-mood-label">{mood}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Dietary Needs */}
-            <div className="ai-pick-filter-section">
-              <h3 className="ai-pick-filter-section-title">Dietary Needs</h3>
-              <div className="ai-pick-filter-checkboxes">
-                {Object.keys(dietaryNeeds).map(diet => (
-                  <label key={diet} className="ai-pick-filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={dietaryNeeds[diet]}
-                      onChange={() => handleDietaryChange(diet)}
-                    />
-                    <span className="ai-pick-filter-checkmark"></span>
-                    {diet.charAt(0).toUpperCase() + diet.slice(1)}
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Cuisine */}
-            <div className="ai-pick-filter-section">
-              <h3 className="ai-pick-filter-section-title">Cuisine Type</h3>
-              <div className="ai-pick-filter-cuisine-buttons">
-                {['Italian', 'Asian', 'Mexican', 'Indian', 'American', 'Mediterranean'].map(cuisine => (
+              <h3 className="ai-pick-filter-section-title">Spicy Level</h3>
+              <div className="ai-pick-filter-button-group">
+                {['Mild', 'Medium', 'Spicy', 'Extra Spicy'].map(level => (
                   <button
-                    key={cuisine}
-                    className={`ai-pick-filter-cuisine-btn ${selectedCuisine === cuisine ? 'selected' : ''}`}
-                    onClick={() => handleCuisineChange(cuisine)}
+                    key={level}
+                    className={`ai-pick-filter-option-btn ${spicyLevel === level ? 'selected' : ''}`}
+                    onClick={() => handleSpicyLevelChange(level)}
                   >
-                    {cuisine}
+                    {level}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Meal Time */}
+            <div className="ai-pick-filter-section">
+              <h3 className="ai-pick-filter-section-title">Meal Time</h3>
+              <div className="ai-pick-filter-button-group">
+                {['Break Fast', 'Lunch', 'Dinner', 'Late Night'].map(time => (
+                  <button
+                    key={time}
+                    className={`ai-pick-filter-option-btn ${mealTime === time ? 'selected' : ''}`}
+                    onClick={() => handleMealTimeChange(time)}
+                  >
+                    {time}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Flavor Profiles */}
+          {/* Cuisine */}
           <div className="ai-pick-filter-section">
-            <h3 className="ai-pick-filter-section-title">Flavor Profiles</h3>
-            <div className="ai-pick-filter-flavor-checkboxes">
-              {Object.keys(flavorProfiles).map(flavor => (
-                <label key={flavor} className="ai-pick-filter-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={flavorProfiles[flavor]}
-                    onChange={() => handleFlavorChange(flavor)}
-                  />
-                  <span className="ai-pick-filter-checkmark"></span>
-                  {flavor.charAt(0).toUpperCase() + flavor.slice(1)}
-                </label>
+            <h3 className="ai-pick-filter-section-title">Cuisine</h3>
+            <div className="ai-pick-filter-cuisine-buttons">
+              {['Italian', 'Asian', 'Mexican', 'Indian', 'American', 'Thai', 'French', 'Japanese'].map((cuisine, index) => (
+                <button
+                  key={`${cuisine}-${index}`}
+                  className={`ai-pick-filter-cuisine-btn ${selectedCuisine === cuisine ? 'selected' : ''}`}
+                  onClick={() => handleCuisineChange(cuisine)}
+                >
+                  {cuisine}
+                </button>
               ))}
+            </div>
+          </div>
+
+          {/* Portion Size */}
+          <div className="ai-pick-filter-row">
+            <div className="ai-pick-filter-section">
+              <h3 className="ai-pick-filter-section-title">Portion Size</h3>
+              <div className="ai-pick-filter-checkboxes">
+                {Object.keys(portionSize).map(size => (
+                  <label key={size} className="ai-pick-filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={portionSize[size]}
+                      onChange={() => handlePortionSizeChange(size)}
+                    />
+                    <span className="ai-pick-filter-checkmark"></span>
+                    {size}
+                  </label>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         <button className="ai-pick-filter-apply-btn" onClick={applyFilters} disabled={loading}>
-          {loading ? 'Loading...' : 'Get Suggestions'}
+          {loading ? 'Loading...' : 'Apply Filters & Get Suggestions'}
         </button>
       </div>
     </div>

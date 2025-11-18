@@ -24,6 +24,24 @@ const RecipeCards = ({ filteredRecipes }) => {
       description: "Tender beef slices with broccoli florets in a savory brown sauce",
       image: "https://images.unsplash.com/photo-1610053190980-ee7ef0438949?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1081",
     },
+    {
+      id: 4,
+      title: "Spicy Tofu Stir-fry",
+      description: "Flavorful tofu and vegetable stir-fry with a fiery chili garlic sauce",
+      image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300&h=200&fit=crop&crop=center",
+    },
+    {
+      id: 5,
+      title: "Chicken Enchiladas",
+      description: "Classic Mexican chicken enchiladas baked in a rich red chili",
+      image: "https://images.unsplash.com/photo-1730878423239-0fd430bbac37?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=880",
+    },
+    {
+      id: 6,
+      title: "Beef & Broccoli",
+      description: "Tender beef slices with broccoli florets in a savory brown sauce",
+      image: "https://images.unsplash.com/photo-1610053190980-ee7ef0438949?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1081",
+    },
   ];
 
   // Decide which recipes to show

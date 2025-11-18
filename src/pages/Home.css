@@ -6,17 +6,32 @@
 }
 
 .container {
-  max-width: 1200px;
-  margin: 0 auto;
+  /* max-width: 1200px; */
+  margin: 0 !important;
   padding: 35px 17px;
-  width: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
   box-sizing: border-box;
+}
+
+.home-page .container {
+  max-width: 100% !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+.home-page .container .container,
+.home-page .explore-food-container,
+.home-page .top-rated-restaurants .container,
+.home-page .new-kyakhao .container {
+  max-width: 100% !important;
+  margin: 0 !important;
+  width: 100% !important;
 }
 
 /* ===== Responsive Design ===== */
 @media (max-width: 1200px) {
   .container {
-    max-width: 100%;
     padding: 30px 20px;
   }
 }

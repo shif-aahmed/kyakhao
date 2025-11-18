@@ -3,9 +3,9 @@
   padding: 2rem;
   background: #FFF0F0;
   display: flex;
-  justify-content: center;
   align-items: center;
   width: 100%;
+
   overflow-x: hidden;
   box-sizing: border-box;
 }
@@ -15,12 +15,12 @@
   border-radius: 16px;
   padding: 0;
   width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
   box-sizing: border-box;
   overflow: hidden;
   display: flex;
   max-height: 380px;
+  max-width: 1600px;
+  margin: 0 auto;
 }
 
 .recipe-suggestion-image-section {
@@ -96,10 +96,6 @@
 
 /* Responsive Design */
 @media (max-width: 1200px) {
-  .recipe-suggestion-card {
-    max-width: 900px;
-  }
-  
   .recipe-suggestion-title {
     font-size: 1.75rem;
   }

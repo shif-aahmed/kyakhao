@@ -38,6 +38,41 @@ const FoodForYourMood = () => {
       image:
         "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
     },
+    {
+      id: 6,
+      title: "Comfort Biryani",
+      description: "Match your craving",
+      image:
+        "https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
+    },
+    {
+      id: 7,
+      title: "Spicy Street Snacks",
+      description: "Match your craving",
+      image:
+        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
+    },
+    {
+      id: 8,
+      title: "Fresh Wellness Bowls",
+      description: "Match your craving",
+      image:
+        "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop",
+    },
+    {
+      id: 9,
+      title: "Cheesy Pasta",
+      description: "Match your craving",
+      image:
+        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
+    },
+    {
+      id: 10,
+      title: "Sweet Indulgence",
+      description: "Match your craving",
+      image:
+        "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
+    },
   ];
 
   const sliderRef = useRef(null);

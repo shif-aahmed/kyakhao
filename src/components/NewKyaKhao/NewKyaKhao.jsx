@@ -38,6 +38,41 @@ const NewKyaKhao = () => {
       price: "₹420",
       image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2070"
     },
+    {
+      id: 6,
+      name: "Spicy Paneer Tikka",
+      description: "Creamy paneer in a rich tomato gravy.",
+      price: "₹380",
+      image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      id: 7,
+      name: "Korean BBQ Tacos",
+      description: "Fusion tacos with tender bulgogi.",
+      price: "₹450",
+      image: "https://images.unsplash.com/photo-1697384874147-4e9b086d144d?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=687"
+    },
+    {
+      id: 8,
+      name: "Avocado Toast",
+      description: "Healthy and delicious breakfast.",
+      price: "₹290",
+      image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      id: 9,
+      name: "Matcha Latte",
+      description: "Refreshing green tea latte.",
+      price: "₹200",
+      image: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      id: 10,
+      name: "Butter Chicken Bowl",
+      description: "Classic creamy curry perfection.",
+      price: "₹420",
+      image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2070"
+    },
   ];
 
   const sliderRef = useRef(null);

@@ -135,6 +135,7 @@ function Home() {
     
     return (
       <div>
+        <ActionSection />
         <FeaturedDishes />
         <TopRatedDishes />
         <ExploreOurFood />
@@ -151,7 +152,7 @@ function Home() {
         activeTab={activeTab} 
         setActiveTab={setActiveTab}
       />
-      <ActionSection />
+      
       <div className="container">
         {renderContent()}
       </div>

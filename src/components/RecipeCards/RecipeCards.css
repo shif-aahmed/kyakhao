@@ -3,10 +3,10 @@
   padding: 2rem 1rem; /* match horizontal cards side padding */
   background: #ffffff;
   display: flex;
-  justify-content: center;
   align-items: center;
   width: 100%;
-  overflow-x: hidden;
+
+  overflow-x: visible;
   box-sizing: border-box;
 }
 
@@ -14,12 +14,22 @@
   display: flex;
   gap: 1.5rem;
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
   padding: 0 0; /* container itself no extra padding */
   flex-wrap: nowrap;
   justify-content: flex-start; /* left align to match Figma */
   align-items: flex-start;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding-bottom: 1rem;
+  /* Hide scrollbar but keep scrolling functionality */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.recipe-cards-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 .recipe-card {
@@ -27,13 +37,13 @@
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
-  width: 100%;
-  max-width: 400px;
+  width: 440px;
+  min-width: 440px;
   display: flex;
   flex-direction: row;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   min-height: 200px;
-  flex: 1;
+  flex-shrink: 0;
   align-items: stretch;
 }
 
@@ -43,7 +53,8 @@
 }
 
 .recipe-card-image {
-  width: 100%;
+  width: 200px;
+  min-width: 200px;
   height: 200px;
   overflow: hidden;
   position: relative;
@@ -58,6 +69,7 @@
   height: 100%;
   object-fit: cover;
   transition: transform 0.3s ease;
+  border-radius: 12px 0 0 12px;
 }
 
 .recipe-card:hover .recipe-card-img {
@@ -116,14 +128,14 @@
 /* Responsive Design */
 @media (max-width: 1200px) {
   .recipe-cards-container {
-    max-width: 1000px;
     gap: 1.25rem;
     flex-wrap: nowrap;
   }
   
   .recipe-card {
-    max-width: 300px;
-    flex: 1;
+    width: 380px;
+    min-width: 380px;
+    flex-shrink: 0;
   }
 }
 
@@ -148,8 +160,13 @@
   }
   
   .recipe-card-image {
-    width: 100%;
+    width: 140px;
+    min-width: 140px;
     height: 120px;
+  }
+  
+  .recipe-card-img {
+    border-radius: 12px 0 0 12px;
   }
   
   .recipe-card-content {
@@ -176,8 +193,13 @@
   }
   
   .recipe-card-image {
-    width: 100%;
+    width: 120px;
+    min-width: 120px;
     height: 100px;
+  }
+  
+  .recipe-card-img {
+    border-radius: 12px 0 0 12px;
   }
   
   .recipe-card-content {
@@ -236,20 +258,22 @@
   }
   
   .recipe-cards-container {
-    flex-direction: column;
-    align-items: center;
+    flex-direction: row;
+    overflow-x: auto;
     gap: 1rem;
   }
   
   .recipe-card {
-    width: 100%;
-    max-width: 400px;
+    width: 320px;
+    min-width: 320px;
+    flex-shrink: 0;
     flex-direction: row;
     min-height: 200px;
   }
   
   .recipe-card-image {
-    width: 100%;
+    width: 180px;
+    min-width: 180px;
     height: 200px;
     flex-shrink: 0;
   }
@@ -293,8 +317,13 @@
   }
   
   .recipe-card-image {
-    width: 100%;
+    width: 160px;
+    min-width: 160px;
     height: 180px;
+  }
+  
+  .recipe-card-img {
+    border-radius: 12px 0 0 12px;
   }
   
   .recipe-card-content {
@@ -320,9 +349,3 @@
   align-items: stretch;
 }
 
-.recipe-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 250px;
-}

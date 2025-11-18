@@ -78,6 +78,78 @@ const TopRatedRestaurants = () => {
       image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&h=300&fit=crop",
       badges: ["New"],
       tags: ["0.9 km", "cozy", "wifi"]
+    },
+    {
+      id: 7,
+      name: "Spice Route Kitchen",
+      cuisine: "Indian",
+      location: "Downtown",
+      rating: 4.8,
+      reviews: 1200,
+      price: "$25-35",
+      image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop",
+      badges: ["Premium", "Trending"],
+      tags: ["1.2 km", "family-friendly", "outdoor"]
+    },
+    {
+      id: 8,
+      name: "The Italian Table",
+      cuisine: "Italian",
+      location: "Uptown",
+      rating: 4.7,
+      reviews: 850,
+      price: "$15-25",
+      image: "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=400&h=300&fit=crop",
+      badges: ["New"],
+      tags: ["0.8 km", "halal", "live kitchen"]
+    },
+    {
+      id: 9,
+      name: "Sushi Zen Garden",
+      cuisine: "Japanese",
+      location: "Coastal Area",
+      rating: 4.9,
+      reviews: 1500,
+      price: "$30-45",
+      image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400&h=300&fit=crop",
+      badges: ["Premium"],
+      tags: ["2.5 km", "outdoor"]
+    },
+    {
+      id: 10,
+      name: "Mediterranean Bites",
+      cuisine: "Mediterranean",
+      location: "Suburbia",
+      rating: 4.6,
+      reviews: 700,
+      price: "$8-15",
+      image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=400&h=300&fit=crop",
+      badges: [],
+      tags: ["3.1 km", "family-friendly"]
+    },
+    {
+      id: 11,
+      name: "Burger Bonanza",
+      cuisine: "American",
+      location: "City Center",
+      rating: 4.5,
+      reviews: 950,
+      price: "$12-20",
+      image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=400&h=300&fit=crop",
+      badges: ["Trending"],
+      tags: ["0.5 km", "family-friendly"]
+    },
+    {
+      id: 12,
+      name: "Green Leaf Cafe",
+      cuisine: "Vegan",
+      location: "Arts Quarter",
+      rating: 4.4,
+      reviews: 320,
+      price: "$8-15",
+      image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&h=300&fit=crop",
+      badges: ["New"],
+      tags: ["0.9 km", "cozy", "wifi"]
     }
   ];
 

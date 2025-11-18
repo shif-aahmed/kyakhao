@@ -3,11 +3,11 @@
   padding: 2rem;
   background: #ffffff;
   display: flex;
-  justify-content: center;
   align-items: center;
   width: 100%;
   overflow-x: hidden;
   box-sizing: border-box;
+
 }
 
 .ai-pick-filter-card {
@@ -15,17 +15,15 @@
   border-radius: 12px;
   padding: 2rem;
   width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  /* Stronger visible border to match Figma */
-  border: 2px solid #e5e7eb;
   box-sizing: border-box;
+  max-width: 1500px;
+  margin: 0 auto;
 }
 
 .ai-pick-filter-title {
   font-size: 2rem;
   font-weight: 700;
-  color: #000000;
+  color: #374151;
   text-align: left;
   margin-bottom: 2rem;
   font-family: 'Inter', sans-serif;
@@ -34,19 +32,13 @@
 .ai-pick-filter-content {
   display: flex;
   flex-direction: column;
-  /* Top divider under the title for clearer separation */
-  border-top: 1px solid #e5e7eb;
-  padding-top: 1.25rem;
-  /* Ensure vertical spacing between row and standalone sections */
-  gap: 0; /* controlled by explicit margins below */
+  gap: 1.5rem;
 }
 
 .ai-pick-filter-row {
   display: flex;
-  gap: 3rem !important;
+  gap: 1.5rem;
   align-items: flex-start;
-  /* Space below the row before next section (e.g., Flavor Profiles) */
-  margin-bottom: 1.25rem;
 }
 
 .ai-pick-filter-section {
@@ -54,128 +46,94 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  /* Add subtle section border per Figma */
-  border: 1px solid #e5e7eb;
   border-radius: 12px;
   padding: 1rem;
-  background: #ffffff;
+  background: #FEF9F8;
 }
 
-/* Add spacing when a standalone section follows the row */
+/* When a section is the only child in a row, limit it to 50% width */
+.ai-pick-filter-row > .ai-pick-filter-section:only-child {
+  flex: 0 0 calc(50% - 0.75rem);
+  max-width: calc(50% - 0.75rem);
+}
+
 .ai-pick-filter-content > .ai-pick-filter-section {
-  margin-top: 1.25rem;
+  width: 100%;
 }
 
 .ai-pick-filter-section-title {
   font-size: 1.1rem;
-  font-weight: 700;
-  color: #000000;
+  font-weight: 500;
+  color: #252525;
   margin: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: 'poppins', sans-serif;
 }
 
-/* Mood Options */
-.ai-pick-filter-mood-options {
+/* Button Group for Spicy Level and Meal Time */
+.ai-pick-filter-button-group {
   display: flex;
-  gap: 1rem;
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
-.ai-pick-filter-mood-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  transition: opacity 0.3s ease;
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  max-width: 80px;
-}
-
-.ai-pick-filter-mood-option:hover {
-  opacity: 0.8;
-}
-
-.ai-pick-filter-mood-icon {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #f3f4f6;
-  transition: all 0.3s ease;
-  flex-shrink: 0;
-  position: relative;
-}
-
-
-.ai-pick-filter-mood-label {
+.ai-pick-filter-option-btn {
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 35px;
+  background: #ffffff;
+  color: #374151;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #000000;
-  text-align: center;
-  white-space: nowrap;
-  min-height: 1.2em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ai-pick-filter-mood-option.selected .ai-pick-filter-mood-label {
-  color: #dc2626;
-  font-weight: 600;
-}
-
-/* Slider */
-.ai-pick-filter-slider-container {
-  margin-top: 1rem;
-}
-
-.ai-pick-filter-slider {
-  width: 100%;
-  height: 6px;
-  border-radius: 3px;
-  background: #e5e7eb;
-  outline: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.ai-pick-filter-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #dc2626;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  flex: 1;
+  min-width: 0;
 }
 
-.ai-pick-filter-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+.ai-pick-filter-option-btn:hover {
   background: #dc2626;
-  cursor: pointer;
+  color: #ffffff;
+
+}
+
+.ai-pick-filter-option-btn.selected {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Cuisine Buttons */
+.ai-pick-filter-cuisine-buttons {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.75rem;
+}
+
+.ai-pick-filter-cuisine-btn {
+  padding: 0.625rem 1rem;
   border: none;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  border-radius: 35px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+}
+
+.ai-pick-filter-cuisine-btn:hover {
+  background: #d1d5db;
+}
+
+.ai-pick-filter-cuisine-btn.selected {
+  background: #dc2626;
+  color: #ffffff;
 }
 
 /* Checkboxes */
 .ai-pick-filter-checkboxes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.ai-pick-filter-flavor-checkboxes {
   display: flex;
   gap: 1.5rem;
   flex-wrap: wrap;
@@ -187,7 +145,7 @@
   gap: 0.5rem;
   cursor: pointer;
   font-size: 0.9rem;
-  color: #000000;
+  color: #374151;
   font-weight: 500;
 }
 
@@ -196,10 +154,10 @@
 }
 
 .ai-pick-filter-checkmark {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #d1d5db;
-  border-radius: 3px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -215,44 +173,14 @@
 .ai-pick-filter-checkbox input[type="checkbox"]:checked + .ai-pick-filter-checkmark::after {
   content: '✓';
   color: #ffffff;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: bold;
-}
-
-/* Cuisine Buttons */
-.ai-pick-filter-cuisine-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.ai-pick-filter-cuisine-btn {
-  padding: 0.75rem 1rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 20px;
-  background: #f9fafb;
-  color: #000000;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: 'Inter', sans-serif;
-}
-
-.ai-pick-filter-cuisine-btn:hover {
-  border-color: #dc2626;
-  background: #fef2f2;
-}
-
-.ai-pick-filter-cuisine-btn.selected {
-  background: #dc2626;
-  color: #ffffff;
-  border-color: #dc2626;
 }
 
 /* Apply Button */
 .ai-pick-filter-apply-btn {
-  width: 50%;
+  width: 100%;
+  max-width: 400px;
   padding: 1rem 2rem;
   background: #dc2626;
   color: #ffffff;
@@ -263,7 +191,7 @@
   cursor: pointer;
   transition: all 0.3s ease;
   font-family: 'Inter', sans-serif;
-  margin: 1rem auto 0 auto;
+  margin: 1.5rem auto 0 auto;
   display: block;
 }
 
@@ -273,10 +201,14 @@
   box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
 }
 
+.ai-pick-filter-apply-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Responsive Design */
 @media (max-width: 1200px) {
   .ai-pick-filter-card {
-    max-width: 900px;
     padding: 1.5rem;
   }
   
@@ -300,7 +232,7 @@
   
   .ai-pick-filter-row {
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.5rem;
   }
   
   .ai-pick-filter-section {
@@ -308,16 +240,8 @@
     padding: 0.875rem;
   }
   
-  .ai-pick-filter-checkboxes {
-    grid-template-columns: 1fr 1fr;
-  }
-  
   .ai-pick-filter-cuisine-buttons {
     grid-template-columns: repeat(3, 1fr);
-  }
-  
-  .ai-pick-filter-flavor-checkboxes {
-    justify-content: center;
   }
 }
 
@@ -338,38 +262,28 @@
   
   .ai-pick-filter-content {
     gap: 1.25rem;
-    border-top: 1px solid #e5e7eb;
-    padding-top: 1rem;
   }
   
-  .ai-pick-filter-mood-options {
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  
-  .ai-pick-filter-mood-option {
-    flex: 0 0 auto;
-    min-width: 60px;
-    max-width: 70px;
-  }
-  
-  .ai-pick-filter-mood-icon {
-    width: 36px;
-    height: 36px;
-  }
-  
-  .ai-pick-filter-checkboxes {
-    grid-template-columns: 1fr;
+  .ai-pick-filter-button-group {
     gap: 0.5rem;
+  }
+  
+  .ai-pick-filter-option-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
   }
   
   .ai-pick-filter-cuisine-buttons {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
   }
   
-  .ai-pick-filter-flavor-checkboxes {
+  .ai-pick-filter-cuisine-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+  
+  .ai-pick-filter-checkboxes {
     flex-direction: column;
     gap: 0.75rem;
   }
@@ -377,9 +291,7 @@
   .ai-pick-filter-apply-btn {
     padding: 0.875rem 1.5rem;
     font-size: 1rem;
-    width: 50%;
-    margin: 1rem auto 0 auto;
-    display: block;
+    max-width: 100%;
   }
 }
 
@@ -401,246 +313,27 @@
     gap: 1rem;
   }
   
-  .ai-pick-filter-mood-options {
-    gap: 0.5rem;
+  .ai-pick-filter-button-group {
+    gap: 0.4rem;
   }
   
-  .ai-pick-filter-mood-icon {
-    width: 32px;
-    height: 32px;
-  }
-  
-  .ai-pick-filter-mood-label {
+  .ai-pick-filter-option-btn {
+    padding: 0.5rem 0.625rem;
     font-size: 0.8rem;
   }
   
   .ai-pick-filter-cuisine-buttons {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
   }
   
   .ai-pick-filter-cuisine-btn {
-    padding: 0.625rem 0.875rem;
-    font-size: 0.85rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.8rem;
   }
   
   .ai-pick-filter-apply-btn {
     padding: 0.75rem 1.25rem;
     font-size: 0.95rem;
-    width: 50%;
-    margin: 1rem auto 0 auto;
-    display: block;
-  }
-}
-
-@media (max-width: 576px) {
-  .ai-pick-filter {
-    padding: 1rem;
-  }
-  
-  .ai-pick-filter-card {
-    padding: 1rem;
-  }
-  
-  .ai-pick-filter-title {
-    font-size: 1.25rem;
-    margin-bottom: 1rem;
-  }
-  
-  .ai-pick-filter-content {
-    gap: 1rem;
-  }
-  
-  .ai-pick-filter-row {
-    flex-direction: column;
-    gap: 1rem;
-  }
-  
-  .ai-pick-filter-section-title {
-    font-size: 1rem;
-  }
-  
-  .ai-pick-filter-mood-options {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-  }
-  
-  .ai-pick-filter-mood-option {
-    min-width: 50px;
-    max-width: 70px;
-  }
-  
-  .ai-pick-filter-mood-icon {
-    width: 35px;
-    height: 35px;
-  }
-  
-  .ai-pick-filter-mood-label {
-    font-size: 0.7rem;
-  }
-  
-  .ai-pick-filter-options {
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  
-  .ai-pick-filter-option {
-    padding: 0.4rem 0.6rem;
-    font-size: 0.75rem;
-  }
-  
-  .ai-pick-filter-cuisine-buttons {
-    grid-template-columns: 1fr;
-    gap: 0.4rem;
-  }
-  
-  .ai-pick-filter-cuisine-btn {
-    padding: 0.5rem 0.7rem;
-    font-size: 0.75rem;
-  }
-  
-  .ai-pick-filter-apply-btn {
-    width: 70%;
-    padding: 0.7rem 1rem;
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .ai-pick-filter {
-    padding: 0.75rem;
-  }
-  
-  .ai-pick-filter-card {
-    padding: 0.8rem;
-  }
-  
-  .ai-pick-filter-title {
-    font-size: 1.1rem;
-    margin-bottom: 0.8rem;
-  }
-  
-  .ai-pick-filter-content {
-    gap: 0.8rem;
-  }
-  
-  .ai-pick-filter-row {
-    gap: 0.8rem;
-  }
-  
-  .ai-pick-filter-section-title {
-    font-size: 0.9rem;
-  }
-  
-  .ai-pick-filter-mood-options {
-    gap: 0.4rem;
-  }
-  
-  .ai-pick-filter-mood-option {
-    min-width: 45px;
-    max-width: 60px;
-  }
-  
-  .ai-pick-filter-mood-icon {
-    width: 30px;
-    height: 30px;
-  }
-  
-  .ai-pick-filter-mood-label {
-    font-size: 0.65rem;
-  }
-  
-  .ai-pick-filter-options {
-    gap: 0.3rem;
-  }
-  
-  .ai-pick-filter-option {
-    padding: 0.35rem 0.5rem;
-    font-size: 0.7rem;
-  }
-  
-  .ai-pick-filter-cuisine-buttons {
-    gap: 0.3rem;
-  }
-  
-  .ai-pick-filter-cuisine-btn {
-    padding: 0.4rem 0.6rem;
-    font-size: 0.7rem;
-  }
-  
-  .ai-pick-filter-apply-btn {
-    width: 80%;
-    padding: 0.6rem 0.8rem;
-    font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .ai-pick-filter {
-    padding: 0.5rem;
-  }
-  
-  .ai-pick-filter-card {
-    padding: 0.6rem;
-  }
-  
-  .ai-pick-filter-title {
-    font-size: 1rem;
-    margin-bottom: 0.6rem;
-  }
-  
-  .ai-pick-filter-content {
-    gap: 0.6rem;
-  }
-  
-  .ai-pick-filter-row {
-    gap: 0.6rem;
-  }
-  
-  .ai-pick-filter-section-title {
-    font-size: 0.85rem;
-  }
-  
-  .ai-pick-filter-mood-options {
-    gap: 0.3rem;
-  }
-  
-  .ai-pick-filter-mood-option {
-    min-width: 40px;
-    max-width: 55px;
-  }
-  
-  .ai-pick-filter-mood-icon {
-    width: 25px;
-    height: 25px;
-  }
-  
-  .ai-pick-filter-mood-label {
-    font-size: 0.6rem;
-  }
-  
-  .ai-pick-filter-options {
-    gap: 0.25rem;
-  }
-  
-  .ai-pick-filter-option {
-    padding: 0.3rem 0.4rem;
-    font-size: 0.65rem;
-  }
-  
-  .ai-pick-filter-cuisine-buttons {
-    gap: 0.25rem;
-  }
-  
-  .ai-pick-filter-cuisine-btn {
-    padding: 0.35rem 0.5rem;
-    font-size: 0.65rem;
-  }
-  
-  .ai-pick-filter-apply-btn {
-    width: 90%;
-    padding: 0.5rem 0.7rem;
-    font-size: 0.75rem;
   }
 }

@@ -19,7 +19,6 @@
 .banner-new-filter-card {
   background: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   padding: 1.5rem;
   width: 100%;
   max-width: 600px;
@@ -33,10 +32,14 @@
   display: flex;
   gap: 1rem;
   margin-bottom: 1.2rem;
-  align-items: flex-end;
+  align-items: flex-start;
   width: 100%;
   box-sizing: border-box;
   flex-wrap: wrap;
+}
+
+.banner-new-filter-row .banner-new-filter-spice-level-group {
+  margin-top: -0.4rem;
 }
 
 .banner-new-filter-group {
@@ -49,12 +52,36 @@
 }
 
 .banner-new-filter-price-range-group {
-  flex: 1.5;
+  flex: 1;
 }
 
 .banner-new-filter-spice-level-group {
-  flex: 1;
+  flex: 0 0 calc((100% - 1rem) / 2);
+  width: calc((100% - 1rem) / 2);
+  max-width: calc((100% - 1rem) / 2);
+  margin-left: 0;
 }
+
+.banner-new-filter-price-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.banner-new-filter-price-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.banner-new-filter-price-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #6b7280;
+  font-family: Arial, sans-serif;
+}
+
 
 .banner-new-filter-label {
   font-size: 0.9rem;
@@ -233,6 +260,7 @@
   gap: 1rem;
   align-items: center;
   margin-left: auto;
+  margin-top: -0.4rem;
 }
 
 .banner-new-filter-apply-btn {

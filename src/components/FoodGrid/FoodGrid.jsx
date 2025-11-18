@@ -19,6 +19,8 @@ const FoodGrid = ({ filters = null }) => {
       description: "Creamy tomato-based curry with tender chicken pieces, a North Indian classic",
       restaurant: "Punjabi Dhaba",
       rating: 4.7,
+      reviews: 89,
+      calories: 520,
       price: 18.99,
       tags: ["Spicy", "Chef's Special"]
     },

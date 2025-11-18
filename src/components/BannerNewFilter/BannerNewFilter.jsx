@@ -7,7 +7,8 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
   const [selectedCuisine, setSelectedCuisine] = useState('All Cuisines');
   const [selectedMealType, setSelectedMealType] = useState('All Meal Types');
   // Filters per layout: Cuisine, Meal Type, Dietary, Price + Spice Level
-  const [priceRange, setPriceRange] = useState([5, 100]);
+  const [minPrice, setMinPrice] = useState(5);
+  const [maxPrice, setMaxPrice] = useState(100);
   const [spiceLevel, setSpiceLevel] = useState(0);
   const [selectedDietary, setSelectedDietary] = useState('All Dietary');
 
@@ -43,7 +44,22 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
     setOpenDropdown(null);
   };
 
-  const handlePriceRangeChange = (value) => setPriceRange([parseInt(value), 100]);
+  const handleMinPriceChange = (value) => {
+    const min = parseInt(value);
+    setMinPrice(min);
+    if (min > maxPrice) {
+      setMaxPrice(min);
+    }
+  };
+  
+  const handleMaxPriceChange = (value) => {
+    const max = parseInt(value);
+    setMaxPrice(max);
+    if (max < minPrice) {
+      setMinPrice(max);
+    }
+  };
+  
   const handleSpiceLevelChange = (value) => setSpiceLevel(parseInt(value));
   const handleDietaryChange = (dietary) => {
     setSelectedDietary(dietary);
@@ -54,7 +70,8 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
     setSelectedCuisine('All Cuisines');
     setSelectedMealType('All Meal Types');
     setSelectedDietary('All Dietary');
-    setPriceRange([5, 100]);
+    setMinPrice(5);
+    setMaxPrice(100);
     setSpiceLevel(0);
     onFiltersChange(null);
   };
@@ -64,7 +81,7 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
       cuisine: selectedCuisine,
       mealType: selectedMealType,
       dietary: selectedDietary,
-      priceRange,
+      price: [minPrice, maxPrice],
       spiceLevel,
     };
     
@@ -77,7 +94,7 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
       <div className="banner-new-filter-container">
         <div className="banner-new-filter-card">
 
-          {/* Dropdown Rows */}
+          {/* Row 1: Cuisine Type | Meal Type */}
           <div className="banner-new-filter-row">
             {/* Cuisine */}
             <div className="banner-new-filter-group">
@@ -140,7 +157,7 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
             </div>
           </div>
 
-          {/* Dietary + Price row */}
+          {/* Row 2: Dietary Needs | Price Range */}
           <div className="banner-new-filter-row">
             {/* Dietary */}
             <div className="banner-new-filter-group">
@@ -172,20 +189,37 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
               </div>
             </div>
 
-            {/* Price */}
+            {/* Price Range */}
             <div className="banner-new-filter-group banner-new-filter-price-range-group">
-              <label className="banner-new-filter-label">Price Range: ${priceRange[0]} - ${priceRange[1]}</label>
-              <input
-                type="range"
-                min="5"
-                max="100"
-                value={priceRange[0]}
-                onChange={(e) => handlePriceRangeChange(e.target.value)}
-                className="banner-new-filter-range-slider"
-              />
+              <label className="banner-new-filter-label">Price Range</label>
+              <div className="banner-new-filter-price-inputs">
+                <div className="banner-new-filter-price-input-group">
+                  <label className="banner-new-filter-price-label">Min: ${minPrice}</label>
+                  <input
+                    type="range"
+                    min="5"
+                    max="100"
+                    value={minPrice}
+                    onChange={(e) => handleMinPriceChange(e.target.value)}
+                    className="banner-new-filter-range-slider"
+                  />
+                </div>
+                <div className="banner-new-filter-price-input-group">
+                  <label className="banner-new-filter-price-label">Max: ${maxPrice}</label>
+                  <input
+                    type="range"
+                    min="5"
+                    max="100"
+                    value={maxPrice}
+                    onChange={(e) => handleMaxPriceChange(e.target.value)}
+                    className="banner-new-filter-range-slider"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
+          {/* Row 3: Spice Level (below Dietary Needs) */}
           <div className="banner-new-filter-row">
             <div className="banner-new-filter-group banner-new-filter-spice-level-group">
               <label className="banner-new-filter-label">Spice Level: {spiceLevel} / 5</label>
@@ -198,6 +232,10 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
                 className="banner-new-filter-range-slider"
               />
             </div>
+          </div>
+
+          {/* Row 4: Action Buttons */}
+          <div className="banner-new-filter-row">
             <div className="banner-new-filter-actions">
               <button className="banner-new-filter-apply-btn" onClick={applyFilters}>Apply Filters</button>
               <button className="banner-new-filter-clear-btn" onClick={clearFilters}>Clear Filters</button>

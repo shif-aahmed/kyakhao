@@ -2,9 +2,12 @@ import React, { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import TasteSurveyModal from '../components/TasteSurveyModal/TasteSurveyModal'
 import HeroBanner from '../components/HeroBanner/HeroBanner'
+import ActionSection from '../components/ActionSection/ActionSection'
 import './Home.css'
 import ExploreOurFood from '../components/ExploreOurFood/ExploreOurFood'
-import AISuggestions from '../components/AISuggestions/AISuggestions'
+import FeaturedDishes from '../components/FeaturedDishes/FeaturedDishes'
+import TopRatedDishes from '../components/TopRatedDishes/TopRatedDishes'
+import FoodForYourMood from '../components/FoodForYourMood/FoodForYourMood'
 import TopRatedRestaurants from '../components/TopRatedRestaurants/TopRatedRestaurants'
 import RestaurantsSection from '../components/RestaurantsSection/RestaurantsSection'
 import DishesGrid from '../components/DishesGrid/DishesGrid'
@@ -132,8 +135,10 @@ function Home() {
     
     return (
       <div>
+        <FeaturedDishes />
+        <TopRatedDishes />
         <ExploreOurFood />
-        <AISuggestions />
+        <FoodForYourMood />
         <TopRatedRestaurants />
         <NewKyaKhao />
       </div>
@@ -146,6 +151,7 @@ function Home() {
         activeTab={activeTab} 
         setActiveTab={setActiveTab}
       />
+      <ActionSection />
       <div className="container">
         {renderContent()}
       </div>

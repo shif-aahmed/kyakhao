@@ -8,6 +8,7 @@ import {
   faTags,              // Deals
   faMagnifyingGlass,   // Search Icon
 } from "@fortawesome/free-solid-svg-icons";
+import heroBannerImage from '../../assets/hero-banner.png';
 import './HeroBanner.css';
 
 const HeroBanner = ({ activeTab, setActiveTab }) => {
@@ -31,7 +32,7 @@ const HeroBanner = ({ activeTab, setActiveTab }) => {
       {/* Background Image */}
       <div className="hero-background">
         <img
-          src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
+          src={heroBannerImage}
           alt="Food background"
         />
         <div className="hero-overlay"></div>

@@ -6,37 +6,37 @@ const ExploreOurFood = () => {
     {
       id: 1,
       title: "Biryani Delights",
-      description: "Discover fresh flavors",
+      description: "Explore rich tastes",
       image:
         "https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
     },
     {
       id: 2,
       title: "Pizza & Pasta",
-      description: "Discover fresh flavors",
+      description: "Explore rich tastes",
       image:
         "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
     },
     {
       id: 3,
       title: "Healthy Bowls",
-      description: "Discover fresh flavors",
+      description: "Explore rich tastes",
       image:
         "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop",
     },
     {
       id: 4,
-      title: "Grilled Goodness",
-      description: "Discover smoky flavors",
+      title: "Desserts & More",
+      description: "Explore rich tastes",
       image:
-        "https://plus.unsplash.com/premium_photo-1663036447682-8f0d918adbed?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
+        "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
     },
     {
       id: 5,
-      title: "Dessert Dreams",
-      description: "Sweet treats for you",
+      title: "Grilled Specials",
+      description: "Explore rich tastes",
       image:
-        "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
+        "https://plus.unsplash.com/premium_photo-1663036447682-8f0d918adbed?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
     },
   ];
 
@@ -63,7 +63,7 @@ const ExploreOurFood = () => {
   return (
     <section className="explore-our-food-section">
       <div className="explore-food-container">
-        <h2 className="explore-food-title">Explore Our Featured Categories</h2>
+        <h2 className="explore-food-title">Taste by Cuisine</h2>
 
         <div className="explore-food-slider" ref={sliderRef}>
           {categories.map((category) => (

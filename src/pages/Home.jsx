@@ -128,7 +128,6 @@ function Home() {
       return (
         <div>
           <NewInTown />
-          <ExploreDishes />
         </div>
       )
     }

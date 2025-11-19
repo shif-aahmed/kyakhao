@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faVideo,             // Vlogs
-  faBowlFood,          // Taste Fusion
   faUtensils,          // Restaurants
   faFireFlameCurved,   // Trending
   faTags,              // Deals
@@ -17,7 +16,6 @@ const HeroBanner = ({ activeTab, setActiveTab }) => {
   const categories = [
     { name: 'Search All', icon: faMagnifyingGlass },
     { name: 'Vlogs', icon: faVideo },
-    { name: 'Taste Fusion', icon: faBowlFood },
     { name: 'Restaurants', icon: faUtensils },
     { name: 'Trending', icon: faFireFlameCurved },
     { name: 'Deals', icon: faTags },

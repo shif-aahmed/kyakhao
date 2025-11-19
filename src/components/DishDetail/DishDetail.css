@@ -464,49 +464,49 @@
 }
 
 /* Available Restaurants Section */
-.available-restaurants-section {
+.dish-detail-available-restaurants-section {
   background-color: #ffffff;
   padding: 4rem 2rem;
   border-top: 1px solid #e5e7eb;
 }
 
-.available-restaurants-container {
+.dish-detail-available-restaurants-container {
   max-width: 1700px;
   margin: 0 auto;
 }
 
-.available-restaurants-header {
+.dish-detail-available-restaurants-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 2rem;
 }
 
-.available-restaurants-title {
+.dish-detail-available-restaurants-title {
   font-size: 1.5rem;
   font-weight: 700;
   color: #333333;
   margin: 0;
 }
 
-.see-all-link {
+.dish-detail-see-all-link {
   color: #dc2626;
   text-decoration: none;
   font-size: 1rem;
   font-weight: 500;
 }
 
-.see-all-link:hover {
+.dish-detail-see-all-link:hover {
   text-decoration: underline;
 }
 
-.restaurant-cards {
+.dish-detail-restaurant-cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
 }
 
-.restaurant-card {
+.dish-detail-restaurant-card {
   display: flex;
   gap: 1rem;
   padding: 1.5rem;
@@ -516,11 +516,11 @@
   transition: box-shadow 0.3s ease;
 }
 
-.restaurant-card:hover {
+.dish-detail-restaurant-card:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.restaurant-logo {
+.dish-detail-restaurant-logo {
   width: 80px;
   height: 80px;
   border-radius: 8px;
@@ -528,27 +528,27 @@
   flex-shrink: 0;
 }
 
-.restaurant-logo img {
+.dish-detail-restaurant-logo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.restaurant-info {
+.dish-detail-restaurant-info {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.restaurant-dish-title {
+.dish-detail-restaurant-dish-title {
   font-size: 1rem;
   font-weight: 700;
   color: #333333;
   margin: 0;
 }
 
-.restaurant-description {
+.dish-detail-restaurant-description {
   font-size: 0.875rem;
   color: #666666;
   line-height: 1.5;
@@ -560,7 +560,7 @@
   overflow: hidden;
 }
 
-.view-details-btn {
+.dish-detail-view-details-btn {
   background-color: #dc2626;
   color: white;
   border: none;
@@ -574,7 +574,7 @@
   margin-top: 0.5rem;
 }
 
-.view-details-btn:hover {
+.dish-detail-view-details-btn:hover {
   background-color: #b61a1a;
 }
 
@@ -825,11 +825,11 @@
     align-items: flex-start;
   }
 
-  .restaurant-cards {
+  .dish-detail-restaurant-cards {
     grid-template-columns: 1fr;
   }
 
-  .available-restaurants-section {
+  .dish-detail-available-restaurants-section {
     padding: 2rem 1rem;
   }
 }

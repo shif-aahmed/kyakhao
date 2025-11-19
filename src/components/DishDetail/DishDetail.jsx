@@ -639,23 +639,23 @@ const DishDetail = () => {
 
       {/* Available on Restaurants Section */}
       {availableRestaurants.length > 0 && (
-        <div className="available-restaurants-section">
-          <div className="available-restaurants-container">
-            <div className="available-restaurants-header">
-              <h2 className="available-restaurants-title">Available on Restaurants</h2>
-              <a href="/explore" className="see-all-link">See All Restaurants</a>
+        <div className="dish-detail-available-restaurants-section">
+          <div className="dish-detail-available-restaurants-container">
+            <div className="dish-detail-available-restaurants-header">
+              <h2 className="dish-detail-available-restaurants-title">Available on Restaurants</h2>
+              <a href="/explore" className="dish-detail-see-all-link">See All Restaurants</a>
             </div>
-            <div className="restaurant-cards">
+            <div className="dish-detail-restaurant-cards">
               {availableRestaurants.map((foodItem) => (
-                <div key={foodItem.id} className="restaurant-card">
-                  <div className="restaurant-logo">
+                <div key={foodItem.id} className="dish-detail-restaurant-card">
+                  <div className="dish-detail-restaurant-logo">
                     <img src={foodItem.image} alt={foodItem.restaurant} />
                   </div>
-                  <div className="restaurant-info">
-                    <h3 className="restaurant-dish-title">{foodItem.title} @ {foodItem.restaurant}</h3>
-                    <p className="restaurant-description">{foodItem.description}</p>
+                  <div className="dish-detail-restaurant-info">
+                    <h3 className="dish-detail-restaurant-dish-title">{foodItem.title} @ {foodItem.restaurant}</h3>
+                    <p className="dish-detail-restaurant-description">{foodItem.description}</p>
                     <button 
-                      className="view-details-btn"
+                      className="dish-detail-view-details-btn"
                       onClick={() => {
                         const restaurantData = createRestaurantData(foodItem);
                         navigate(`/restaurant/${restaurantData.id}`, { 

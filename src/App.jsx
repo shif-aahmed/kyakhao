@@ -21,6 +21,7 @@ import Pricing from './pages/Pricing'
 import AboutUs from './pages/AboutUs'
 import PaymentSetup from './pages/PaymentSetup'
 import RecipeDetails from './pages/RecipeDetails'
+import NotFound from './pages/NotFound'
 import './App.css'
 
 function AppContent() {
@@ -52,7 +53,7 @@ function AppContent() {
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/payment-setup" element={<PaymentSetup />} />
         <Route path="/about" element={<AboutUs />} />
-        <Route path="*" element={<div style={{padding: '2rem', textAlign: 'center'}}><h1>Page Not Found</h1><p>The page you're looking for doesn't exist.</p></div>} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Footer />}
     </div>

@@ -52,18 +52,8 @@ function SignIn() {
         console.error('Error storing session data:', err)
       }
 
-      // Check if coming from ai-picks and no subscription
-      const hasSubscription = sessionStorage.getItem('hasSubscription') === '1' || localStorage.getItem('hasSubscription') === '1';
-      if (from === '/ai-picks' && !hasSubscription) {
-        try {
-          sessionStorage.setItem('tasteOriginPath', '/ai-picks');
-        } catch {}
-        navigate('/pricing', { replace: true });
-        return;
-      }
-
-      // Navigate to the intended page or home
-      navigate(from, { replace: true })
+      // After login, show survey then redirect to home
+      navigate('/', { replace: true, state: { showTasteSurvey: true } })
     } catch (error) {
       console.error('Sign in error:', error)
       setError('An unexpected error occurred. Please try again.')

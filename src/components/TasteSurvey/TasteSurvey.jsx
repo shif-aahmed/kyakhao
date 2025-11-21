@@ -156,6 +156,7 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
 
   return (
     <div className="taste-survey-overlay" onClick={onClose}>
+      <div className="taste-survey-modal-container-outer">
       <div className="taste-survey-container" data-step={currentStep} onClick={(e) => e.stopPropagation()}>
         {/* Close Button */}
         <button className="taste-survey-close-btn" onClick={onClose}>
@@ -208,6 +209,7 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
             </button>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

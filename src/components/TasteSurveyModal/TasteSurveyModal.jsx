@@ -37,6 +37,7 @@ const TasteSurveyModal = ({ isOpen, onClose, onStartSurvey }) => {
 
   return (
     <div className="taste-survey-modal-overlay" onClick={onClose}>
+      <div className="taste-survey-modal-container-outer">
       <div className="taste-survey-modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Close Button */}
         <button className="taste-survey-modal-close-btn" onClick={onClose}>
@@ -62,6 +63,7 @@ const TasteSurveyModal = ({ isOpen, onClose, onStartSurvey }) => {
         <button className="taste-survey-modal-btn" onClick={handleStartSurvey}>
           Start Survey
         </button>
+      </div>
       </div>
     </div>
   );

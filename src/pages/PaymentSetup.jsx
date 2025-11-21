@@ -36,14 +36,19 @@ function PaymentSetup() {
   return (
     <div className="payment-setup-page">
       <div className="payment-card">
+        <button className="ps-back-btn" onClick={onBack} aria-label="Back">
+          <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="38" height="38" fill="white" />
+            <path
+              d="M18.1094 29.6875L7.42188 19L18.1094 8.3125M8.90625 19H30.5781"
+              stroke="black"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
         <div className="payment-card-content">
-            {/* Back */}
-            <button className="ps-back-btn" onClick={onBack} aria-label="Back">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-
             <h2 className="ps-title">Set up your credit or debit card</h2>
 
             <div className="ps-brands">

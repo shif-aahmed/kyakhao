@@ -13,6 +13,7 @@
   padding: 20px;
   box-sizing: border-box;
   backdrop-filter: blur(4px);
+  overflow-y: auto;
 }
 
 /* Subtle white backdrop to separate modal from background per Figma */
@@ -33,6 +34,9 @@
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
   width: 100%;
   max-width: 500px;
+  height: auto;
+  max-height: 100%;
+  overflow-y: auto;
   position: relative;
   padding: 40px;
   box-sizing: border-box;
@@ -40,6 +44,14 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+
+.taste-survey-completion-outer {
+  height: 100% !important;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .taste-survey-completion-close-btn {
@@ -61,27 +73,7 @@
 }
 
 .taste-survey-completion-icon {
-  width: 80px;
-  height: 80px;
-  background: #fef2f2;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin-bottom: 24px;
-  color: #dc2626;
-  font-size: 32px;
-  position: relative;
-}
-
-.taste-survey-completion-icon::before {
-  content: '';
-  position: absolute;
-  width: 60px;
-  height: 60px;
-  border: 2px solid #dc2626;
-  border-radius: 50%;
-  background: transparent;
 }
 
 .taste-survey-completion-title {
@@ -127,6 +119,8 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border: 1px solid #e5e7eb;
   overflow: hidden;
+  max-height: 440px;
+  overflow-y: auto;
 }
 
 .taste-survey-completion-preference {

@@ -108,109 +108,185 @@ const Reviews = () => {
   };
 
   const handleWriteReview = () => {
-    // Create review form
+    // Get restaurant data from URL or use default
+    const urlParams = new URLSearchParams(window.location.search);
+    const restaurantId = urlParams.get('id') || window.location.pathname.split('/').pop();
+    
+    // Try to get restaurant from page context or use default
+    let restaurant = {
+      name: "Sette Di Vino",
+      address: "Piazza di Spagna 1",
+      location: "Pienza, Italy",
+      image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=400&fit=crop"
+    };
+    
+    // Try to get restaurant data from the page
+    const restaurantNameEl = document.querySelector('.restaurant-detail-name');
+    const restaurantImageEl = document.querySelector('.restaurant-detail-hero-image img');
+    const restaurantAddressEl = document.querySelector('.restaurant-detail-address-info');
+    
+    if (restaurantNameEl) {
+      restaurant.name = restaurantNameEl.textContent.trim();
+    }
+    if (restaurantImageEl) {
+      restaurant.image = restaurantImageEl.src;
+    }
+    if (restaurantAddressEl) {
+      const addressText = restaurantAddressEl.textContent.trim();
+      // Try to parse address - format might be "Address, City, Country"
+      const lines = addressText.split('\n').filter(line => line.trim());
+      if (lines.length > 0) {
+        const fullAddress = lines[0].trim();
+        const parts = fullAddress.split(',');
+        restaurant.address = parts[0] || "Piazza di Spagna 1";
+        if (parts.length > 1) {
+          restaurant.location = parts.slice(1).join(',').trim() || "Pienza, Italy";
+        }
+      }
+    }
+
+    // Create review form with two-column layout
     const modal = document.createElement('div');
     modal.className = 'reviews-modal-overlay';
     modal.innerHTML = `
-      <div class="reviews-modal-content-new">
-        <h3 class="reviews-modal-title-new">Write a Review</h3>
-        
-        <!-- Rating Section -->
-        <div class="reviews-modal-section-new">
-          <label class="reviews-modal-label-new">How would you rate your experience?</label>
-          <div class="reviews-modal-stars-new" id="rating-stars-new">
-            ${[...Array(5)].map((_, i) => `<span class="reviews-modal-star-new" data-rating="${i + 1}" onclick="updateRating(${i + 1})">★</span>`).join('')}
-            <span class="reviews-modal-rating-text" id="rating-text">Average</span>
+      <div class="reviews-modal-content-two-column">
+        <!-- Left Column: Restaurant Info -->
+        <div class="reviews-modal-left-column">
+          <h2 class="reviews-modal-visit-heading">Tell us, how was your visit?</h2>
+          <div class="reviews-modal-restaurant-image">
+            <img src="${restaurant.image}" alt="${restaurant.name}" />
+          </div>
+          <div class="reviews-modal-restaurant-info">
+            <div class="reviews-modal-restaurant-name">${restaurant.name}</div>
+            <div class="reviews-modal-restaurant-address">${restaurant.address}</div>
+            <div class="reviews-modal-restaurant-location">${restaurant.location}</div>
           </div>
         </div>
 
-        <!-- When did you go Section -->
-        <div class="reviews-modal-section-new">
-          <label class="reviews-modal-label-new">When did you go?</label>
-          <div class="reviews-modal-dropdown-new">
-            <select class="reviews-modal-select-new" id="visit-date">
-              <option value="October 2023">October 2023</option>
-              <option value="September 2023">September 2023</option>
-              <option value="August 2023">August 2023</option>
-              <option value="July 2023">July 2023</option>
-            </select>
+        <!-- Right Column: Review Form -->
+        <div class="reviews-modal-right-column">
+          <!-- Rating Section -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-label-new">How would you rate your experience?</label>
+            <div class="reviews-modal-rating-circles" id="rating-stars-new">
+              ${[...Array(5)].map((_, i) => `<span class="reviews-modal-rating-circle" data-rating="${i + 1}" onclick="updateRating(${i + 1})"></span>`).join('')}
+              <span class="reviews-modal-rating-text" id="rating-text">Average</span>
+            </div>
           </div>
-        </div>
 
-        <!-- Who did you go with Section -->
-        <div class="reviews-modal-section-new">
-          <label class="reviews-modal-label-new">Who did you go with?</label>
-          <div class="reviews-modal-tags-new">
-            <button class="reviews-modal-tag-new active" data-type="business">Business</button>
-            <button class="reviews-modal-tag-new" data-type="couples">Couples</button>
-            <button class="reviews-modal-tag-new" data-type="family">Family</button>
-            <button class="reviews-modal-tag-new" data-type="friends">Friends</button>
-            <button class="reviews-modal-tag-new" data-type="solo">Solo</button>
+          <!-- When did you go Section -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-label-new">When did you go?</label>
+            <div class="reviews-modal-dropdown-new">
+              <select class="reviews-modal-select-new" id="visit-date">
+                <option value="October 2025" selected>October 2025</option>
+                <option value="September 2025">September 2025</option>
+                <option value="August 2025">August 2025</option>
+                <option value="July 2025">July 2025</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <!-- Write your review Section -->
-        <div class="reviews-modal-section-new">
-          <div class="reviews-modal-header-new">
-            <label class="reviews-modal-label-new">Write your review</label>
-            <span class="reviews-modal-tips-link">💡 Review tips</span>
+          <!-- Spice level Section -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-label-new">Spice level was?</label>
+            <div class="reviews-modal-dropdown-new">
+              <select class="reviews-modal-select-new" id="spice-level">
+                <option value="Medium Spicy" selected>Medium Spicy</option>
+                <option value="Mild">Mild</option>
+                <option value="Spicy">Spicy</option>
+                <option value="Very Spicy">Very Spicy</option>
+                <option value="Not Spicy">Not Spicy</option>
+              </select>
+            </div>
           </div>
-          <textarea 
-            placeholder="bbbbbb" 
-            class="reviews-modal-textarea-new"
-            id="review-text-new"
-            maxlength="500"
-          ></textarea>
-          <div class="reviews-modal-char-count">0/500 characters</div>
-        </div>
 
-        <!-- Title your review Section -->
-        <div class="reviews-modal-section-new">
-          <label class="reviews-modal-label-new">Title your review</label>
-          <input 
-            type="text" 
-            placeholder="Give us the title of your experience" 
-            class="reviews-modal-input-new"
-            id="review-title-new"
-            maxlength="25"
-          />
-          <div class="reviews-modal-char-count">0/25 characters</div>
-        </div>
-
-        <!-- Add photos Section -->
-        <div class="reviews-modal-section-new">
-          <label class="reviews-modal-label-new">Add some photos</label>
-          <div class="reviews-modal-subtitle">Optional</div>
-          <div class="reviews-modal-photo-upload" onclick="document.getElementById('review-images-new').click()">
-            <div class="reviews-modal-camera-icon">📷</div>
-            <div class="reviews-modal-upload-text">Click to add photos</div>
-            <div class="reviews-modal-upload-subtext">or drag and drop</div>
+          <!-- Delivery time Section -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-label-new">Delivery time was?</label>
+            <div class="reviews-modal-dropdown-new">
+              <select class="reviews-modal-select-new" id="delivery-time">
+                <option value="On Time Now" selected>On Time Now</option>
+                <option value="Early">Early</option>
+                <option value="Late">Late</option>
+                <option value="Very Late">Very Late</option>
+              </select>
+            </div>
           </div>
-          <input 
-            type="file" 
-            id="review-images-new"
-            accept="image/*"
-            multiple
-            style="display: none;"
-          />
-        </div>
 
-        <!-- Certification Checkbox -->
-        <div class="reviews-modal-section-new">
-          <label class="reviews-modal-checkbox-label">
-            <input type="checkbox" class="reviews-modal-checkbox-new" id="certification-checkbox" />
-            <span class="reviews-modal-checkbox-text">
-              I certify that this review is based on my own experience and is my genuine opinion of this restaurant, and that I have no personal or business relationship with this establishment, and have not been offered any incentive or payment originating from the establishment to write this review. I understand that Tripadvisor has a zero-tolerance policy on fake reviews, consequences of review fraud.
-            </span>
-          </label>
-        </div>
+          <!-- Who did you go with Section -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-label-new">Who did you go with?</label>
+            <div class="reviews-modal-tags-new">
+              <button class="reviews-modal-tag-new active" data-type="business">Business</button>
+              <button class="reviews-modal-tag-new" data-type="couples">Couples</button>
+              <button class="reviews-modal-tag-new" data-type="family">Family</button>
+              <button class="reviews-modal-tag-new" data-type="friends">Friends</button>
+              <button class="reviews-modal-tag-new" data-type="solo">Solo</button>
+            </div>
+          </div>
 
-        <!-- Continue Button -->
-        <div class="reviews-modal-buttons-new">
-          <button 
-            onclick="window.submitReviewNew()" 
-            class="reviews-modal-continue-btn"
-          >Continue</button>
+          <!-- Write your review Section -->
+          <div class="reviews-modal-section-new">
+            <div class="reviews-modal-header-new">
+              <label class="reviews-modal-label-new">Write your review</label>
+              <span class="reviews-modal-tips-link">💡 Review tips</span>
+            </div>
+            <textarea 
+              placeholder="bbbbbb" 
+              class="reviews-modal-textarea-new"
+              id="review-text-new"
+            ></textarea>
+            <div class="reviews-modal-char-count" id="review-char-count">6 characters</div>
+          </div>
+
+          <!-- Title your review Section -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-label-new">Title your review</label>
+            <input 
+              type="text" 
+              placeholder="Give us the gist of your experience" 
+              class="reviews-modal-input-new"
+              id="review-title-new"
+            />
+            <div class="reviews-modal-char-count" id="title-char-count">0 characters</div>
+          </div>
+
+          <!-- Add photos Section -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-label-new">Add some photos</label>
+            <div class="reviews-modal-subtitle">Optional</div>
+            <div class="reviews-modal-photo-upload" id="photo-upload-area">
+              <div class="reviews-modal-camera-icon">📷</div>
+              <div class="reviews-modal-upload-text">Click to add photos or drag and drop</div>
+            </div>
+            <input 
+              type="file" 
+              id="review-images-new"
+              accept="image/*"
+              multiple
+              style="display: none;"
+            />
+            <div id="image-preview-new" class="reviews-modal-image-preview-new"></div>
+          </div>
+
+          <!-- Certification Checkbox -->
+          <div class="reviews-modal-section-new">
+            <label class="reviews-modal-checkbox-label">
+              <input type="checkbox" class="reviews-modal-checkbox-new" id="certification-checkbox" />
+              <span class="reviews-modal-checkbox-text">
+                I certify that this review is based on my own experience and is my genuine opinion of this restaurant, and that I have no personal or business relationship with this establishment, and have not been offered any incentive or payment originating from the establishment to write this review. I understand that Tripadvisor has a zero-tolerance policy on fake reviews. <span class="reviews-modal-fraud-link">consequences of review fraud</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Continue Button -->
+          <div class="reviews-modal-buttons-new">
+            <button 
+              onclick="window.submitReviewNew()" 
+              class="reviews-modal-continue-btn"
+            >Continue</button>
+          </div>
         </div>
       </div>
     `;
@@ -223,16 +299,128 @@ const Reviews = () => {
       }
     });
 
-    // Add event listeners for new functionality
-    setupNewModalEvents(modal);
+    // Wait for DOM to be ready, then setup events and initialize
+    setTimeout(() => {
+      // Ensure textarea has the default value (set programmatically to be safe)
+      const textarea = modal.querySelector('#review-text-new');
+      if (textarea) {
+        // Set value if not already set
+        if (!textarea.value || textarea.value.trim() === '') {
+          textarea.value = 'bbbbbb';
+        }
+      }
+      
+      // Add event listeners for new functionality
+      setupNewModalEvents(modal);
+      
+      // Setup image upload functionality
+      setupImageUpload(modal);
+      
+      // Initialize rating to 3 (Average) - fill first 3 circles
+      updateRating(3);
+      
+      // Force update character counts after everything is set
+      if (textarea) {
+        const textareaCount = modal.querySelector('#review-char-count');
+        if (textareaCount) {
+          const length = textarea.value ? textarea.value.length : 0;
+          textareaCount.textContent = `${length} characters`;
+        }
+      }
+      
+      const titleInput = modal.querySelector('#review-title-new');
+      const titleCount = modal.querySelector('#title-char-count');
+      if (titleInput && titleCount) {
+        const length = titleInput.value ? titleInput.value.length : 0;
+        titleCount.textContent = `${length} characters`;
+      }
+    }, 100);
+  };
+
+  // Setup image upload functionality
+  const setupImageUpload = (modal) => {
+    const imageInput = modal.querySelector('#review-images-new');
+    const imagePreview = modal.querySelector('#image-preview-new');
+    const photoUploadArea = modal.querySelector('#photo-upload-area');
+    
+    if (!imageInput || !photoUploadArea) return;
+    
+    // Click handler for upload area
+    photoUploadArea.addEventListener('click', () => {
+      imageInput.click();
+    });
+    
+    // Drag and drop handlers
+    photoUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      photoUploadArea.style.borderColor = '#DC2626';
+      photoUploadArea.style.background = '#F9FAFB';
+    });
+    
+    photoUploadArea.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      photoUploadArea.style.borderColor = '#D1D5DB';
+      photoUploadArea.style.background = '#FAFAFA';
+    });
+    
+    photoUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      photoUploadArea.style.borderColor = '#D1D5DB';
+      photoUploadArea.style.background = '#FAFAFA';
+      
+      const files = Array.from(e.dataTransfer.files);
+      const imageFiles = files.filter(file => file.type.startsWith('image/'));
+      
+      if (imageFiles.length > 0) {
+        // Create a new FileList-like object
+        const dataTransfer = new DataTransfer();
+        imageFiles.forEach(file => dataTransfer.items.add(file));
+        imageInput.files = dataTransfer.files;
+        
+        // Trigger change event
+        imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    
+    // File input change handler
+    if (imageInput && imagePreview) {
+      imageInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        imagePreview.innerHTML = '';
+        
+        files.forEach((file, index) => {
+          if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              const imageDiv = document.createElement('div');
+              imageDiv.className = 'reviews-modal-preview-image-new';
+              imageDiv.innerHTML = `
+                <img src="${event.target.result}" alt="Preview ${index + 1}" />
+                <button class="reviews-modal-remove-image-new" onclick="this.parentElement.remove(); updateFileInputAfterRemove()">×</button>
+              `;
+              imagePreview.appendChild(imageDiv);
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      });
+    }
+    
+    // Function to update file input after removing an image
+    window.updateFileInputAfterRemove = () => {
+      const previewImages = modal.querySelectorAll('.reviews-modal-preview-image-new');
+      if (previewImages.length === 0 && imageInput) {
+        imageInput.value = '';
+      }
+    };
   };
 
   // Setup event listeners for the new modal
   const setupNewModalEvents = (modal) => {
-    // Rating stars
-    const stars = modal.querySelectorAll('.reviews-modal-star-new');
-    stars.forEach((star, index) => {
-      star.addEventListener('click', () => updateRating(index + 1));
+    // Rating circles
+    const circles = modal.querySelectorAll('.reviews-modal-rating-circle');
+    circles.forEach((circle, index) => {
+      circle.addEventListener('click', () => updateRating(index + 1));
     });
 
     // Tag selection
@@ -246,39 +434,55 @@ const Reviews = () => {
 
     // Character count for textarea
     const textarea = modal.querySelector('#review-text-new');
-    const textareaCount = modal.querySelector('.reviews-modal-char-count');
+    const textareaCount = modal.querySelector('#review-char-count');
     if (textarea && textareaCount) {
+      // Initialize character count immediately
+      const initialLength = textarea.value ? textarea.value.length : 0;
+      textareaCount.textContent = `${initialLength} characters`;
+      
+      // Add input listener
       textarea.addEventListener('input', () => {
-        textareaCount.textContent = `${textarea.value.length}/500 characters`;
+        const length = textarea.value.length;
+        textareaCount.textContent = `${length} characters`;
       });
     }
 
     // Character count for title input
     const titleInput = modal.querySelector('#review-title-new');
-    const titleCount = modal.querySelectorAll('.reviews-modal-char-count')[1];
+    const titleCount = modal.querySelector('#title-char-count');
     if (titleInput && titleCount) {
+      // Initialize character count immediately
+      const initialLength = titleInput.value ? titleInput.value.length : 0;
+      titleCount.textContent = `${initialLength} characters`;
+      
+      // Add input listener
       titleInput.addEventListener('input', () => {
-        titleCount.textContent = `${titleInput.value.length}/25 characters`;
+        titleCount.textContent = `${titleInput.value.length} characters`;
       });
     }
   };
 
   // Update rating function
   window.updateRating = (rating) => {
-    const stars = document.querySelectorAll('.reviews-modal-star-new');
-    const ratingText = document.getElementById('rating-text');
+    const modal = document.querySelector('.reviews-modal-overlay');
+    if (!modal) return;
+    
+    const circles = modal.querySelectorAll('.reviews-modal-rating-circle');
+    const ratingText = modal.querySelector('#rating-text');
     const ratingTexts = ['Poor', 'Fair', 'Average', 'Good', 'Excellent'];
     
-    stars.forEach((star, index) => {
-      if (index < rating) {
-        star.style.color = '#F59E0B';
-      } else {
-        star.style.color = '#D1D5DB';
-      }
-    });
+    if (circles.length > 0) {
+      circles.forEach((circle, index) => {
+        if (index < rating) {
+          circle.classList.add('filled');
+        } else {
+          circle.classList.remove('filled');
+        }
+      });
+    }
     
     if (ratingText) {
-      ratingText.textContent = ratingTexts[rating - 1];
+      ratingText.textContent = ratingTexts[rating - 1] || 'Average';
     }
   };
 
@@ -383,7 +587,7 @@ const Reviews = () => {
     const rating = selectedStars.length;
     
     if (!title || !text || rating === 0) {
-      alert('Please fill in all fields and select a rating');
+      showCustomPopup('Please fill in all fields and select a rating', 'error');
       return;
     }
     
@@ -426,7 +630,7 @@ const Reviews = () => {
     }
     
     // Show success message
-    alert('Review submitted successfully!');
+    showCustomPopup('Review submitted successfully!', 'success');
   };
 
   // Make submitReview available globally for the onclick handler
@@ -436,36 +640,53 @@ const Reviews = () => {
   const submitReviewNew = () => {
     const titleInput = document.getElementById('review-title-new');
     const textInput = document.getElementById('review-text-new');
-    const starsContainer = document.getElementById('rating-stars-new');
+    const ratingContainer = document.getElementById('rating-stars-new');
     const imageInput = document.getElementById('review-images-new');
     const certificationCheckbox = document.getElementById('certification-checkbox');
     
-    if (!titleInput || !textInput || !starsContainer) return;
+    if (!titleInput || !textInput || !ratingContainer) return;
     
     const title = titleInput.value.trim();
     const text = textInput.value.trim();
     
-    // Get selected rating
-    const selectedStars = starsContainer.querySelectorAll('.reviews-modal-star-new[style*="color: rgb(245, 158, 11)"]');
-    const rating = selectedStars.length;
+    // Get selected rating from circles (not stars)
+    const filledCircles = ratingContainer.querySelectorAll('.reviews-modal-rating-circle.filled');
+    const rating = filledCircles.length;
     
-    if (!title || !text || rating === 0) {
-      alert('Please fill in all fields and select a rating');
+    // Get selected "Who did you go with" tag
+    const activeTag = document.querySelector('.reviews-modal-tag-new.active');
+    const context = activeTag ? activeTag.getAttribute('data-type').toUpperCase() : 'SOLO';
+    
+    // Basic validation - just check if fields are filled
+    if (!text || text.trim().length === 0) {
+      showCustomPopup('Please write a review', 'error');
+      return;
+    }
+    
+    if (!title || title.trim().length === 0) {
+      showCustomPopup('Please provide a title for your review', 'error');
+      return;
+    }
+    
+    if (rating === 0) {
+      showCustomPopup('Please select a rating', 'error');
       return;
     }
 
-    if (!certificationCheckbox.checked) {
-      alert('Please certify that this review is based on your own experience');
+    if (!certificationCheckbox || !certificationCheckbox.checked) {
+      showCustomPopup('Please certify that this review is based on your own experience', 'error');
       return;
     }
     
     // Get uploaded images
     const images = [];
-    if (imageInput && imageInput.files) {
+    if (imageInput && imageInput.files && imageInput.files.length > 0) {
       for (let i = 0; i < imageInput.files.length; i++) {
         const file = imageInput.files[i];
-        const imageUrl = URL.createObjectURL(file);
-        images.push(imageUrl);
+        if (file.type.startsWith('image/')) {
+          const imageUrl = URL.createObjectURL(file);
+          images.push(imageUrl);
+        }
       }
     }
     
@@ -481,7 +702,7 @@ const Reviews = () => {
       rating: rating,
       title: title,
       date: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-      context: 'SOLO',
+      context: context,
       text: text,
       images: images,
       writtenDate: `Written ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`,
@@ -498,11 +719,49 @@ const Reviews = () => {
     }
     
     // Show success message
-    alert('Review submitted successfully!');
+    showCustomPopup('Review submitted successfully!', 'success');
   };
 
   // Make submitReviewNew available globally
   window.submitReviewNew = submitReviewNew;
+
+  // Custom popup modal function
+  const showCustomPopup = (message, type = 'error') => {
+    // Remove any existing popup
+    const existingPopup = document.querySelector('.reviews-custom-popup-overlay');
+    if (existingPopup) {
+      existingPopup.remove();
+    }
+
+    const popup = document.createElement('div');
+    popup.className = 'reviews-custom-popup-overlay';
+    popup.innerHTML = `
+      <div class="reviews-custom-popup ${type}">
+        <div class="reviews-custom-popup-icon">
+          ${type === 'success' ? '✓' : '⚠'}
+        </div>
+        <div class="reviews-custom-popup-message">${message}</div>
+        <button class="reviews-custom-popup-button" onclick="this.closest('.reviews-custom-popup-overlay').remove()">OK</button>
+      </div>
+    `;
+    document.body.appendChild(popup);
+
+    // Auto-close after 3 seconds for success messages
+    if (type === 'success') {
+      setTimeout(() => {
+        if (popup.parentElement) {
+          popup.remove();
+        }
+      }, 3000);
+    }
+
+    // Close on overlay click
+    popup.addEventListener('click', (e) => {
+      if (e.target === popup) {
+        popup.remove();
+      }
+    });
+  };
 
   const handleFilters = () => {
     // Create filters panel

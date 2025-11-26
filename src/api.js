@@ -281,6 +281,63 @@ export const listDishes = async (params = {}) => {
   return handleResponse(response);
 };
 
+export const listMenuCategories = async () => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/menu/categories`);
+  return handleResponse(response);
+};
+
+export const getCompleteMenuWithCategories = async (includeDishes = true) => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('include_dishes', includeDishes ? 'true' : 'false');
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/menu/categories?${queryParams.toString()}`);
+  return handleResponse(response);
+};
+
+export const getMenuCategoryDetails = async (categoryName, params = {}) => {
+  const queryParams = new URLSearchParams();
+
+  if (params.limit) queryParams.append('limit', params.limit.toString());
+  if (params.offset) queryParams.append('offset', params.offset.toString());
+  if (params.sort) queryParams.append('sort', params.sort);
+  if (params.cuisine_id) queryParams.append('cuisine_id', params.cuisine_id);
+  if (params.restaurant_id) queryParams.append('restaurant_id', params.restaurant_id);
+  if (params.mood_id) queryParams.append('mood_id', params.mood_id);
+  if (params.min_rating) queryParams.append('min_rating', params.min_rating.toString());
+  if (params.max_price) queryParams.append('max_price', params.max_price.toString());
+  if (params.is_featured !== undefined && params.is_featured !== null) {
+    queryParams.append('is_featured', params.is_featured.toString());
+  }
+
+  const encodedCategory = encodeURIComponent(categoryName);
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}?${queryParams.toString()}`
+  );
+  return handleResponse(response);
+};
+
+export const listDishesByMenuCategory = async (categoryName, params = {}) => {
+  const queryParams = new URLSearchParams();
+
+  if (params.limit) queryParams.append('limit', params.limit.toString());
+  if (params.offset) queryParams.append('offset', params.offset.toString());
+  if (params.sort) queryParams.append('sort', params.sort);
+  if (params.cuisine_id) queryParams.append('cuisine_id', params.cuisine_id);
+  if (params.restaurant_id) queryParams.append('restaurant_id', params.restaurant_id);
+  if (params.mood_id) queryParams.append('mood_id', params.mood_id);
+  if (params.min_rating) queryParams.append('min_rating', params.min_rating.toString());
+  if (params.max_price) queryParams.append('max_price', params.max_price.toString());
+  if (params.is_featured !== undefined && params.is_featured !== null) {
+    queryParams.append('is_featured', params.is_featured.toString());
+  }
+
+  const encodedCategory = encodeURIComponent(categoryName);
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes?${queryParams.toString()}`
+  );
+  return handleResponse(response);
+};
+
 export const getFeaturedDishes = async (limit = 10) => {
   const params = new URLSearchParams();
   params.append('limit', limit.toString());

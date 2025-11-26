@@ -33,10 +33,32 @@ const FoodGrid = ({ filters = null }) => {
         params.append('offset', ((currentPage - 1) * itemsPerPage).toString());
         
         // Determine API endpoint based on filters
+        const menuCategoryFilter = filters?.menuCategory;
+        const isMenuCategory = !!(menuCategoryFilter && menuCategoryFilter !== 'All');
         let apiUrl = `${API_BASE_URL}/api/v1/dishes/`;
         
-        // If cuisine_id is provided, use the by-cuisine endpoint
-        if (filters && filters.cuisine_id) {
+        if (isMenuCategory) {
+          const encodedCategory = encodeURIComponent(menuCategoryFilter);
+          apiUrl = `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes`;
+
+          if (filters.sort) {
+            params.append('sort', filters.sort);
+          }
+          if (filters.restaurant_id) {
+            params.append('restaurant_id', filters.restaurant_id);
+          }
+          if (filters.price && filters.price.length >= 2) {
+            params.append('max_price', filters.price[1].toString());
+          } else if (filters.max_price) {
+            params.append('max_price', filters.max_price.toString());
+          }
+          if (filters.minRating) {
+            params.append('min_rating', filters.minRating.toString());
+          }
+          if (filters.is_featured !== undefined && filters.is_featured !== null) {
+            params.append('is_featured', filters.is_featured.toString());
+          }
+        } else if (filters && filters.cuisine_id) {
           apiUrl = `${API_BASE_URL}/api/v1/dishes/by-cuisine/${filters.cuisine_id}`;
           
           // Add sort parameter if available

@@ -1,0 +1,162 @@
+.menu-overview-section {
+  width: min(1200px, 100%);
+  margin: 0 auto 2rem;
+  padding: 0 1rem;
+}
+
+.menu-overview-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.menu-overview-header h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #111827;
+}
+
+.menu-overview-header p {
+  margin: 0.35rem 0 0;
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.menu-overview-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.9rem;
+  color: #6b7280;
+  gap: 0.15rem;
+}
+
+.menu-overview-status {
+  margin: 0 0 1rem;
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.menu-overview-status.error {
+  color: #dc2626;
+}
+
+.menu-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.menu-category-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 1.25rem;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.menu-category-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.menu-category-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #111827;
+}
+
+.menu-category-description {
+  margin-top: 0.25rem;
+  color: #4b5563;
+  font-size: 0.85rem;
+  max-width: 320px;
+}
+
+.menu-category-count {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.menu-category-dishes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.menu-dish-item {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.menu-dish-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.menu-dish-title-row h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: #111827;
+}
+
+.menu-dish-price {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #16a34a;
+}
+
+.menu-dish-description {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
+.menu-dish-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.menu-dish-rating {
+  font-weight: 600;
+  color: #f59e0b;
+}
+
+.menu-dish-meta-pill {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+}
+
+@media (max-width: 768px) {
+  .menu-overview-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .menu-overview-summary {
+    align-items: flex-start;
+  }
+}
+

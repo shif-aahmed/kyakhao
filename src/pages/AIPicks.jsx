@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { getUserSubscription } from '../api'
 import AIPicksHeroBanner from '../components/AIPicksHeroBanner/AIPicksHeroBanner'
 import AIPickFilter from '../components/AIPickFilter/AIPickFilter'
 import RecipeSuggestion from '../components/RecipeSuggestion/RecipeSuggestion'
@@ -12,15 +13,85 @@ import './AIPicks.css'
 function AIPicks() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showTasteSurvey, setShowTasteSurvey] = useState(false);
   const [showPersonalizeModal, setShowPersonalizeModal] = useState(false);
   const [recipeSuggestion, setRecipeSuggestion] = useState(null);
   const [filteredRecipes, setFilteredRecipes] = useState(null);
+  const [subscriptionChecked, setSubscriptionChecked] = useState(false);
+
+  // Fetch user subscription
+  useEffect(() => {
+    const fetchUserSubscription = async () => {
+      const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
+      
+      if (!isSignedIn) {
+        setSubscriptionChecked(true);
+        return;
+      }
+
+      try {
+        const data = await getUserSubscription();
+        
+        // Handle different response formats
+        let subscription = null;
+        
+        if (typeof data === 'string') {
+          try {
+            subscription = JSON.parse(data);
+          } catch (e) {
+            subscription = null;
+          }
+        } else if (data && data.data) {
+          subscription = data.data;
+        } else if (data && data.subscription) {
+          subscription = data.subscription;
+        } else {
+          subscription = data;
+        }
+        
+        // If subscription exists and is active, set subscription flag
+        if (subscription) {
+          const isActive = subscription.status === 'active' || subscription.is_active || subscription.active || true;
+          if (isActive) {
+            sessionStorage.setItem('hasSubscription', '1');
+            localStorage.setItem('hasSubscription', '1');
+          } else {
+            sessionStorage.removeItem('hasSubscription');
+            localStorage.removeItem('hasSubscription');
+          }
+        } else {
+          // No subscription found
+          sessionStorage.removeItem('hasSubscription');
+          localStorage.removeItem('hasSubscription');
+        }
+      } catch (err) {
+        console.error('Error fetching user subscription:', err);
+        // On error, keep existing storage state
+      } finally {
+        setSubscriptionChecked(true);
+      }
+    };
+
+    fetchUserSubscription();
+  }, []);
 
   useEffect(() => {
+    if (!subscriptionChecked) return;
+
     const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
     // Check both sessionStorage and localStorage for subscription
     const hasSubscription = sessionStorage.getItem('hasSubscription') === '1' || localStorage.getItem('hasSubscription') === '1';
+
+    // Check URL query parameter first
+    const tasteSurveyParam = searchParams.get('tasteSurvey');
+    if (tasteSurveyParam === 'true' || tasteSurveyParam === '1') {
+      setShowTasteSurvey(true);
+      // Remove query parameter from URL without page reload
+      searchParams.delete('tasteSurvey');
+      setSearchParams(searchParams, { replace: true });
+      return;
+    }
 
     // First, check if user should see the survey (after completing payment)
     if (location.state?.showTasteSurvey) {
@@ -52,7 +123,7 @@ function AIPicks() {
       sessionStorage.setItem('hasSubscription', '1');
       localStorage.setItem('hasSubscription', '1');
     } catch {}
-  }, [location.state, navigate]);
+  }, [location.state, navigate, subscriptionChecked, searchParams, setSearchParams]);
 
   const handleStartSurvey = () => {
     setShowTasteSurvey(false);

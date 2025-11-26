@@ -1,79 +1,62 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
+import { getTopRatedDishes } from "../../api";
 import "../ExploreOurFood/ExploreOurFood.css";
 
 const TopRatedDishes = () => {
-  const dishes = [
-    {
-      id: 1,
-      title: "Protein Power Bowls",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop",
-    },
-    {
-      id: 2,
-      title: "Cheesy Pasta",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
-    },
-    {
-      id: 3,
-      title: "Royal Biryani",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
-    },
-    {
-      id: 4,
-      title: "Chocolate",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
-    },
-    {
-      id: 5,
-      title: "Grilled Delight",
-      description: "Discover fresh flavors",
-      image:
-        "https://plus.unsplash.com/premium_photo-1663036447682-8f0d918adbed?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
-    },
-    {
-      id: 6,
-      title: "Protein Power Bowls",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop",
-    },
-    {
-      id: 7,
-      title: "Cheesy Pasta",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
-    },
-    {
-      id: 8,
-      title: "Royal Biryani",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
-    },
-    {
-      id: 9,
-      title: "Chocolate",
-      description: "Discover fresh flavors",
-      image:
-        "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
-    },
-    {
-      id: 10,
-      title: "Grilled Delight",
-      description: "Discover fresh flavors",
-      image:
-        "https://plus.unsplash.com/premium_photo-1663036447682-8f0d918adbed?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
-    },
-  ];
+  const [dishes, setDishes] = useState([]);
+  const [dishesLoading, setDishesLoading] = useState(true);
+  const [dishesError, setDishesError] = useState(null);
+
+  // Fetch top-rated dishes from API
+  useEffect(() => {
+    const fetchTopRatedDishes = async () => {
+      try {
+        setDishesLoading(true);
+        setDishesError(null);
+        
+        const data = await getTopRatedDishes(10);
+        
+        // Handle different response formats
+        let dishesData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            dishesData = JSON.parse(data);
+          } catch (e) {
+            dishesData = [];
+          }
+        } else if (Array.isArray(data)) {
+          dishesData = data;
+        } else if (data && Array.isArray(data.items)) {
+          dishesData = data.items;
+        } else if (data && Array.isArray(data.dishes)) {
+          dishesData = data.dishes;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          dishesData = data.data;
+        } else {
+          dishesData = [];
+        }
+        
+        // Map API response to component format
+        const mappedDishes = dishesData.map((dish) => ({
+          id: dish.id || dish.dish_id,
+          title: dish.name || dish.title || dish.dish_name || 'Unknown Dish',
+          description: dish.description || dish.details || 'Discover fresh flavors',
+          image: dish.image || dish.image_url || dish.photo || null
+        }));
+        
+        setDishes(mappedDishes);
+      } catch (err) {
+        console.error('Error fetching top-rated dishes:', err);
+        setDishesError(err.message || 'Failed to load top-rated dishes');
+        setDishes([]);
+      } finally {
+        setDishesLoading(false);
+      }
+    };
+
+    fetchTopRatedDishes();
+  }, []);
 
   const sliderRef = useRef(null);
 
@@ -98,25 +81,36 @@ const TopRatedDishes = () => {
       <div className="explore-food-container">
         <h2 className="explore-food-title">Top Rated Dishes</h2>
 
-        <div className="explore-food-slider" ref={sliderRef}>
-          {dishes.map((dish) => (
-            <div key={dish.id} className="explore-food-card">
-              <div className="explore-food-image-container">
-                <img
-                  src={dish.image}
-                  alt={dish.title}
-                  className="explore-food-image"
-                />
+        {dishesLoading && (
+          <div className="top-rated-dishes-loading">Loading top-rated dishes...</div>
+        )}
+        {dishesError && (
+          <div className="top-rated-dishes-error">Error: {dishesError}</div>
+        )}
+        {!dishesLoading && !dishesError && dishes.length === 0 && (
+          <div className="top-rated-dishes-empty">No top-rated dishes available</div>
+        )}
+        {!dishesLoading && !dishesError && dishes.length > 0 && (
+          <div className="explore-food-slider" ref={sliderRef}>
+            {dishes.map((dish) => (
+              <div key={dish.id} className="explore-food-card">
+                <div className="explore-food-image-container">
+                  <img
+                    src={dish.image}
+                    alt={dish.title}
+                    className="explore-food-image"
+                  />
+                </div>
+                <div className="explore-food-content">
+                  <h3 className="explore-food-card-title">{dish.title}</h3>
+                  <p className="explore-food-description">
+                    {dish.description}
+                  </p>
+                </div>
               </div>
-              <div className="explore-food-content">
-                <h3 className="explore-food-card-title">{dish.title}</h3>
-                <p className="explore-food-description">
-                  {dish.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

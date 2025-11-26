@@ -1,7 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import './BannerNewFilter.css';
+
+// Determine API base URL
+const API_BASE_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
+  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
+  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
+  'http://localhost:5000';
 
 const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
   const [selectedCuisine, setSelectedCuisine] = useState('All Cuisines');
@@ -14,11 +21,66 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
 
   // ✅ New: Track which dropdown is open
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [cuisines, setCuisines] = useState(['All Cuisines']);
+  const [cuisinesMap, setCuisinesMap] = useState(new Map());
 
-  const cuisines = [
-    'All Cuisines', 'Italian', 'Mexican', 'Indian', 'Chinese', 'Japanese',
-    'Korean', 'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern'
-  ];
+  // Fetch cuisines from API
+  useEffect(() => {
+    const fetchCuisines = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/cuisines/?limit=100&offset=0`);
+        
+        if (!response.ok) {
+          throw new Error(`Failed to fetch cuisines: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Handle different response formats
+        let cuisinesData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            cuisinesData = JSON.parse(data);
+          } catch (e) {
+            cuisinesData = [];
+          }
+        } else if (Array.isArray(data)) {
+          cuisinesData = data;
+        } else if (data && Array.isArray(data.items)) {
+          cuisinesData = data.items;
+        } else if (data && Array.isArray(data.cuisines)) {
+          cuisinesData = data.cuisines;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          cuisinesData = data.data;
+        } else {
+          cuisinesData = [];
+        }
+        
+        // Map API response to cuisine names and store IDs
+        const cuisineMap = new Map();
+        const cuisineNames = cuisinesData.map((cuisine) => {
+          const cuisineId = cuisine.id || cuisine.cuisine_id;
+          const cuisineName = cuisine.name || cuisine.cuisine_name || cuisine.title || '';
+          if (cuisineId && cuisineName) {
+            cuisineMap.set(cuisineName, cuisineId);
+          }
+          return cuisineName;
+        }).filter(Boolean);
+        
+        // Add "All Cuisines" at the beginning
+        setCuisines(['All Cuisines', ...cuisineNames]);
+        setCuisinesMap(cuisineMap);
+      } catch (err) {
+        console.error('Error fetching cuisines:', err);
+        // Keep default cuisines on error
+        setCuisines(['All Cuisines', 'Italian', 'Mexican', 'Indian', 'Chinese', 'Japanese',
+          'Korean', 'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern']);
+      }
+    };
+
+    fetchCuisines();
+  }, []);
 
   const dietaryOptions = [
     'All Dietary', 'Vegetarian', 'Vegan', 'Gluten-Free', 'Dairy-Free', 'Keto', 'Paleo'
@@ -34,9 +96,45 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
     setOpenDropdown(openDropdown === type ? null : type);
   };
 
-  const handleCuisineChange = (cuisine) => {
+  const handleCuisineChange = async (cuisine) => {
     setSelectedCuisine(cuisine);
     setOpenDropdown(null);
+    
+    // Fetch cuisine details if a specific cuisine is selected (not "All Cuisines")
+    if (cuisine !== 'All Cuisines') {
+      const cuisineId = cuisinesMap.get(cuisine);
+      if (cuisineId) {
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/v1/cuisines/${cuisineId}`);
+          
+          if (response.ok) {
+            const data = await response.json();
+            
+            // Handle different response formats
+            let cuisineData = null;
+            
+            if (typeof data === 'string') {
+              try {
+                cuisineData = JSON.parse(data);
+              } catch (e) {
+                cuisineData = null;
+              }
+            } else if (data && data.data) {
+              cuisineData = data.data;
+            } else if (data && data.cuisine) {
+              cuisineData = data.cuisine;
+            } else {
+              cuisineData = data;
+            }
+            
+            // Cuisine details fetched - can be used for additional functionality if needed
+            console.log('Cuisine details:', cuisineData);
+          }
+        } catch (err) {
+          console.error('Error fetching cuisine details:', err);
+        }
+      }
+    }
   };
 
   const handleMealTypeChange = (mealType) => {

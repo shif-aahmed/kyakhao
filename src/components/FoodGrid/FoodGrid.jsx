@@ -1,260 +1,154 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import FoodCard from './FoodCard';
 import Pagination from './Pagination';
 import AddToCartModal from '../AddToCartModal/AddToCartModal';
 import './FoodGrid.css';
 
+// Determine API base URL
+const API_BASE_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
+  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
+  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
+  'http://localhost:5000';
+
 const FoodGrid = ({ filters = null }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [foodItems, setFoodItems] = useState([]);
+  const [dishesLoading, setDishesLoading] = useState(true);
+  const [dishesError, setDishesError] = useState(null);
   const itemsPerPage = 9; // Changed to 9 to ensure complete rows of 3 cards
 
-  // Sample food data matching the image
-  const foodItems = [
-    {
-      id: 1,
-      image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Butter Chicken",
-      description: "Creamy tomato-based curry with tender chicken pieces, a North Indian classic",
-      restaurant: "Punjabi Dhaba",
-      rating: 4.7,
-      reviews: 89,
-      calories: 520,
-      price: 18.99,
-      tags: ["Spicy", "Chef's Special"]
-    },
-    {
-      id: 2,
-      image: "https://plus.unsplash.com/premium_photo-1668771085743-1d2d19818140?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
-      title: "Margherita Pizza",
-      description: "Classic Italian pizza with fresh mozzarella, tomato sauce, and basil",
-      restaurant: "Pizzeria Roma",
-      rating: 4.5,
-      price: 14.50,
-      tags: ["Vegetarian"]
-    },
-    {
-      id: 3,
-      image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2070",
-      title: "Tacos Al Pastor",
-      description: "Authentic Mexican tacos with marinated pork and fresh toppings",
-      restaurant: "El Fuego",
-      rating: 4.8,
-      price: 12.00,
-      tags: ["Spicy"]
-    },
-    {
-      id: 4,
-      image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Sushi Platter",
-      description: "Fresh assortment of nigiri and maki rolls with premium fish",
-      restaurant: "Sakura Sushi",
-      rating: 4.9,
-      price: 35.00,
-      tags: ["Gluten-Free", "Chef's Special"]
-    },
-    {
-      id: 5,
-      image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Vegan Buddha Bowl",
-      description: "Nutritious bowl with quinoa, roasted vegetables, and tahini dressing",
-      restaurant: "Green Garden",
-      rating: 4.3,
-      price: 16.75,
-      tags: ["Vegan", "Gluten-Free", "Organic"]
-    },
-    {
-      id: 6,
-      image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Chocolate Lava Cake",
-      description: "Warm chocolate cake with molten center, served with vanilla ice cream",
-      restaurant: "Sweet Indulgence",
-      rating: 4.6,
-      price: 9.25,
-      tags: []
-    },
-    {
-      id: 7,
-      image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Biryani",
-      description: "Fragrant basmati rice with spiced meat, a South Asian delicacy",
-      restaurant: "Deccan Spice",
-      rating: 4.4,
-      price: 20.50,
-      tags: ["Spicy"]
-    },
-    {
-      id: 8,
-      image: "https://images.unsplash.com/photo-1559181567-c3190ca9959b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Pad Thai",
-      description: "Stir-fried rice noodles with shrimp, tofu, and traditional Thai flavors",
-      restaurant: "Thai Orchid",
-      rating: 4.2,
-      price: 15.75,
-      tags: ["Chef's Special"]
-    },
-    {
-      id: 9,
-      image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1998",
-      title: "Beef Burger",
-      description: "Juicy beef patty with fresh lettuce, tomato, and special sauce",
-      restaurant: "Burger Palace",
-      rating: 4.6,
-      price: 13.99,
-      tags: ["Chef's Special"]
-    },
-    {
-      id: 10,
-      image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Caesar Salad",
-      description: "Fresh romaine lettuce with parmesan cheese and croutons",
-      restaurant: "Garden Fresh",
-      rating: 4.1,
-      price: 11.50,
-      tags: ["Vegetarian", "Gluten-Free"]
-    },
-    {
-      id: 11,
-      image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Chicken Wings",
-      description: "Crispy buffalo wings with spicy sauce and blue cheese dip",
-      restaurant: "Wing Stop",
-      rating: 4.5,
-      price: 16.99,
-      tags: ["Spicy"]
-    },
-    {
-      id: 12,
-      image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Fish & Chips",
-      description: "Beer-battered cod with crispy fries and tartar sauce",
-      restaurant: "The Fish House",
-      rating: 4.3,
-      price: 17.50,
-      tags: ["Chef's Special"]
-    },
-    {
-      id: 13,
-      image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Ramen Bowl",
-      description: "Rich pork broth with noodles, soft-boiled egg, and vegetables",
-      restaurant: "Tokyo Ramen",
-      rating: 4.8,
-      price: 14.99,
-      tags: ["Spicy"]
-    },
-    {
-      id: 14,
-      image: "https://images.unsplash.com/photo-1551218808-94e220e084d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Greek Gyro",
-      description: "Grilled lamb with tzatziki sauce in warm pita bread",
-      restaurant: "Athens Cafe",
-      rating: 4.4,
-      price: 12.75,
-      tags: ["Chef's Special"]
-    },
-    {
-      id: 15,
-      image: "https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "BBQ Ribs",
-      description: "Slow-cooked pork ribs with tangy barbecue sauce",
-      restaurant: "Smokehouse",
-      rating: 4.7,
-      price: 22.99,
-      tags: ["Chef's Special"]
-    },
-    {
-      id: 16,
-      image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=764",
-      title: "Falafel Wrap",
-      description: "Crispy chickpea balls with hummus and fresh vegetables",
-      restaurant: "Mediterranean Delight",
-      rating: 4.2,
-      price: 10.99,
-      tags: ["Vegan", "Vegetarian"]
-    },
-    {
-      id: 17,
-      image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Chicken Curry",
-      description: "Aromatic curry with tender chicken and basmati rice",
-      restaurant: "Spice Garden",
-      rating: 4.5,
-      price: 19.99,
-      tags: ["Spicy"]
-    },
-    {
-      id: 18,
-      image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=880",
-      title: "Pasta Carbonara",
-      description: "Creamy pasta with pancetta, eggs, and parmesan cheese",
-      restaurant: "Bella Italia",
-      rating: 4.6,
-      price: 16.50,
-      tags: ["Chef's Special"]
-    },
-    {
-      id: 19,
-      image: "https://images.unsplash.com/photo-1680137248903-7af5d51a3350?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2070",
-      title: "Miso Soup",
-      description: "Traditional Japanese soup with tofu and seaweed",
-      restaurant: "Zen Garden",
-      rating: 4.0,
-      price: 8.99,
-      tags: ["Vegetarian", "Gluten-Free"]
-    },
-    {
-      id: 20,
-      image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Chicken Tikka",
-      description: "Tender marinated chicken with aromatic spices and yogurt",
-      restaurant: "Royal Indian",
-      rating: 4.8,
-      price: 18.50,
-      tags: ["Spicy", "Chef's Special"]
-    },
-    {
-      id: 21,
-      image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Quinoa Salad",
-      description: "Healthy salad with quinoa, vegetables, and lemon dressing",
-      restaurant: "Health Hub",
-      rating: 4.3,
-      price: 13.99,
-      tags: ["Vegan", "Gluten-Free", "Organic"]
-    },
-    {
-      id: 22,
-      image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Beef Steak",
-      description: "Grilled ribeye steak with roasted vegetables and mashed potatoes",
-      restaurant: "Steakhouse Prime",
-      rating: 4.9,
-      price: 28.99,
-      tags: ["Chef's Special"]
-    },
-    {
-      id: 23,
-      image: "https://plus.unsplash.com/premium_photo-1664478238082-3df93e48c491?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=880",
-      title: "Vegetable Stir Fry",
-      description: "Fresh mixed vegetables with soy sauce and ginger",
-      restaurant: "Wok Express",
-      rating: 4.1,
-      price: 12.99,
-      tags: ["Vegetarian", "Vegan"]
-    },
-    {
-      id: 24,
-      image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-      title: "Chocolate Mousse",
-      description: "Rich and creamy chocolate dessert with whipped cream",
-      restaurant: "Dessert Dreams",
-      rating: 4.7,
-      price: 7.99,
-      tags: []
-    }
-  ];
+  // Fetch dishes from API
+  useEffect(() => {
+    const fetchDishes = async () => {
+      try {
+        setDishesLoading(true);
+        setDishesError(null);
+        
+        // Build query parameters
+        const params = new URLSearchParams();
+        params.append('limit', itemsPerPage.toString());
+        params.append('offset', ((currentPage - 1) * itemsPerPage).toString());
+        
+        // Determine API endpoint based on filters
+        const menuCategoryFilter = filters?.menuCategory;
+        const isMenuCategory = !!(menuCategoryFilter && menuCategoryFilter !== 'All');
+        let apiUrl = `${API_BASE_URL}/api/v1/dishes/`;
+        
+        if (isMenuCategory) {
+          const encodedCategory = encodeURIComponent(menuCategoryFilter);
+          apiUrl = `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes`;
+
+          if (filters.sort) {
+            params.append('sort', filters.sort);
+          }
+          if (filters.restaurant_id) {
+            params.append('restaurant_id', filters.restaurant_id);
+          }
+          if (filters.price && filters.price.length >= 2) {
+            params.append('max_price', filters.price[1].toString());
+          } else if (filters.max_price) {
+            params.append('max_price', filters.max_price.toString());
+          }
+          if (filters.minRating) {
+            params.append('min_rating', filters.minRating.toString());
+          }
+          if (filters.is_featured !== undefined && filters.is_featured !== null) {
+            params.append('is_featured', filters.is_featured.toString());
+          }
+        } else if (filters && filters.cuisine_id) {
+          apiUrl = `${API_BASE_URL}/api/v1/dishes/by-cuisine/${filters.cuisine_id}`;
+          
+          // Add sort parameter if available
+          if (filters.sort) {
+            params.append('sort', filters.sort);
+          }
+        } else if (filters && filters.mood_id) {
+          // If mood_id is provided (and no cuisine_id), use the by-mood endpoint
+          apiUrl = `${API_BASE_URL}/api/v1/dishes/by-mood/${filters.mood_id}`;
+          
+          // Add sort parameter if available
+          if (filters.sort) {
+            params.append('sort', filters.sort);
+          }
+        } else {
+          // Add filter parameters for general dishes endpoint
+          if (filters) {
+            if (filters.restaurant_id) {
+              params.append('restaurant_id', filters.restaurant_id);
+            }
+            if (filters.price && filters.price.length >= 2) {
+              params.append('max_price', filters.price[1].toString());
+            }
+            if (filters.minRating) {
+              params.append('min_rating', filters.minRating.toString());
+            }
+            if (filters.is_featured !== undefined && filters.is_featured !== null) {
+              params.append('is_featured', filters.is_featured.toString());
+            }
+            if (filters.sort) {
+              params.append('sort', filters.sort);
+            }
+          }
+        }
+        
+        const response = await fetch(`${apiUrl}?${params.toString()}`);
+        
+        if (!response.ok) {
+          throw new Error(`Failed to fetch dishes: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Handle different response formats
+        let dishesData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            dishesData = JSON.parse(data);
+          } catch (e) {
+            dishesData = [];
+          }
+        } else if (Array.isArray(data)) {
+          dishesData = data;
+        } else if (data && Array.isArray(data.items)) {
+          dishesData = data.items;
+        } else if (data && Array.isArray(data.dishes)) {
+          dishesData = data.dishes;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          dishesData = data.data;
+        } else {
+          dishesData = [];
+        }
+        
+        // Map API response to component format
+        const mappedDishes = dishesData.map((dish) => ({
+          id: dish.id || dish.dish_id,
+          image: dish.image || dish.image_url || dish.photo || null,
+          title: dish.name || dish.title || dish.dish_name || 'Unknown Dish',
+          description: dish.description || dish.details || '',
+          restaurant: dish.restaurant?.name || dish.restaurant_name || dish.restaurant || 'Unknown Restaurant',
+          rating: dish.rating || dish.average_rating || dish.avg_rating || 0,
+          reviews: dish.reviews_count || dish.review_count || dish.reviews || 0,
+          calories: dish.calories || 0,
+          price: dish.price || dish.unit_price || 0,
+          tags: dish.tags || dish.categories || []
+        }));
+        
+        setFoodItems(mappedDishes);
+      } catch (err) {
+        console.error('Error fetching dishes:', err);
+        setDishesError(err.message || 'Failed to load dishes');
+        setFoodItems([]);
+      } finally {
+        setDishesLoading(false);
+      }
+    };
+
+    fetchDishes();
+  }, [currentPage, filters, itemsPerPage]);
 
   // Filter food items based on applied filters
   const filteredItems = React.useMemo(() => {
@@ -386,12 +280,19 @@ const FoodGrid = ({ filters = null }) => {
 
   return (
     <div className="food-grid-container">
-      {filteredItems.length === 0 ? (
+      {dishesLoading && (
+        <div className="dishes-loading">Loading dishes...</div>
+      )}
+      {dishesError && (
+        <div className="dishes-error">Error: {dishesError}</div>
+      )}
+      {!dishesLoading && !dishesError && filteredItems.length === 0 && (
         <div className="no-items-found">
           <h2>No items found</h2>
           <p>No items found matching your search criteria.</p>
         </div>
-      ) : (
+      )}
+      {!dishesLoading && !dishesError && filteredItems.length > 0 && (
         <>
           <div className="food-grid">
             {currentItems.map((item) => (

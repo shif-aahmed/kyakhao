@@ -304,6 +304,29 @@
   border-color: #9ca3af;
 }
 
+.reservation-apply:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reservation-promo-message {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.reservation-promo-message.success {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.reservation-promo-message.error {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
 .reservation-loyalty {
   font-size: 0.75rem;
   color: #6b7280;

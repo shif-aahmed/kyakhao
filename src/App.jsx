@@ -17,11 +17,13 @@ import NewCheckout from './pages/NewCheckout'
 import SignIn from './pages/SignIn'
 import JoinNow from './pages/JoinNow'
 import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import Pricing from './pages/Pricing'
 import AboutUs from './pages/AboutUs'
 import PaymentSetup from './pages/PaymentSetup'
 import RecipeDetails from './pages/RecipeDetails'
 import NotFound from './pages/NotFound'
+import UserProfile from './components/UserProfile/UserProfile'
 import './App.css'
 
 function AppContent() {
@@ -50,9 +52,11 @@ function AppContent() {
         <Route path="/signin" element={<SignIn />} />
         <Route path="/join-now" element={<JoinNow />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/payment-setup" element={<PaymentSetup />} />
         <Route path="/about" element={<AboutUs />} />
+        <Route path="/profile" element={<UserProfile />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Footer />}

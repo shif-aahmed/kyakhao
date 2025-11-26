@@ -1,48 +1,100 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronUp, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { getFAQs, getFAQ } from '../../api';
 import './FAQs.css';
 
 const FAQs = () => {
   const [openFAQ, setOpenFAQ] = useState(0);
+  const [faqs, setFaqs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const faqs = [
-    {
-      question: "How do I place an order on KyaKhao?",
-      answer: "Simply Browse Our Menu, Explore Our AI-Powered Suggestions, And Select Your Favorite Dishes. Once You're Ready, Proceed To Checkout. You Can Choose Between Delivery Or Pickup Before Confirming Your Order."
-    },
-    {
-      question: "What are KyaKhao's delivery hours?",
-      answer: "We deliver from 11:00 AM to 10:00 PM, seven days a week. Our kitchen is closed on major holidays, but we'll notify you in advance."
-    },
-    {
-      question: "Is there a minimum order for delivery?",
-      answer: "Yes, we have a minimum order of $15 for delivery. This helps us maintain quality service and cover delivery costs."
-    },
-    {
-      question: "Can I customize my order?",
-      answer: "Absolutely! You can customize ingredients, spice levels, and special dietary requirements. Just add your preferences in the special instructions section."
-    },
-    {
-      question: "What payment methods do you accept?",
-      answer: "We accept all major credit cards, PayPal, Apple Pay, Google Pay, and cash on delivery. All payments are processed securely."
-    },
-    {
-      question: "How do I track my order?",
-      answer: "Once your order is confirmed, you'll receive a tracking link via SMS and email. You can also track your order in real-time through our app."
-    },
-    {
-      question: "Can I schedule an order in advance?",
-      answer: "Yes! You can schedule orders up to 7 days in advance. Perfect for meal planning and special occasions."
-    },
-    {
-      question: "What should I do if there's a problem with my order?",
-      answer: "Contact our customer support immediately. We'll resolve any issues within 24 hours and ensure you're completely satisfied."
+  // Function to fetch a single FAQ by ID
+  const fetchFAQById = async (faqId) => {
+    try {
+      const data = await getFAQ(faqId);
+      return data;
+    } catch (err) {
+      console.error('Error fetching FAQ by ID:', err);
+      throw err;
     }
-  ];
+  };
 
-  const toggleFAQ = (index) => {
-    setOpenFAQ(openFAQ === index ? -1 : index);
+  // Fetch FAQs from API
+  useEffect(() => {
+    const fetchFAQs = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const data = await getFAQs(0, 100);
+        
+        // Handle different response formats
+        let faqsData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            faqsData = JSON.parse(data);
+          } catch (e) {
+            faqsData = [];
+          }
+        } else if (Array.isArray(data)) {
+          faqsData = data;
+        } else if (data && Array.isArray(data.items)) {
+          faqsData = data.items;
+        } else if (data && Array.isArray(data.faqs)) {
+          faqsData = data.faqs;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          faqsData = data.data;
+        } else {
+          faqsData = [];
+        }
+        
+        // Map API response to component format
+        const mappedFaqs = faqsData.map((faq) => ({
+          id: faq.id || faq.faq_id || faq._id || null,
+          question: faq.question || faq.title || faq.faq_question || '',
+          answer: faq.answer || faq.content || faq.faq_answer || faq.description || ''
+        }));
+        
+        setFaqs(mappedFaqs);
+      } catch (err) {
+        console.error('Error fetching FAQs:', err);
+        setError(err.message || 'Failed to load FAQs');
+        setFaqs([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFAQs();
+  }, []);
+
+  const toggleFAQ = async (index) => {
+    const newOpenIndex = openFAQ === index ? -1 : index;
+    setOpenFAQ(newOpenIndex);
+    
+    // If opening a FAQ and it has an ID, fetch full details
+    if (newOpenIndex !== -1 && faqs[newOpenIndex] && faqs[newOpenIndex].id) {
+      try {
+        const fullFAQ = await fetchFAQById(faqs[newOpenIndex].id);
+        
+        // Update the FAQ with full details if available
+        if (fullFAQ) {
+          const updatedFaqs = [...faqs];
+          updatedFaqs[newOpenIndex] = {
+            ...updatedFaqs[newOpenIndex],
+            question: fullFAQ.question || fullFAQ.title || fullFAQ.faq_question || updatedFaqs[newOpenIndex].question,
+            answer: fullFAQ.answer || fullFAQ.content || fullFAQ.faq_answer || fullFAQ.description || updatedFaqs[newOpenIndex].answer
+          };
+          setFaqs(updatedFaqs);
+        }
+      } catch (err) {
+        // Silently fail - use existing data if fetch fails
+        console.error('Failed to fetch FAQ details:', err);
+      }
+    }
   };
 
   const handleQuoteSubmit = (e) => {
@@ -86,28 +138,39 @@ const FAQs = () => {
         <div className="faqs-container">
           {/* Left Column - FAQs */}
           <div className="faqs-section">
-            <div className="faqs-list">
-              {faqs.map((faq, index) => (
-                <div 
-                  key={index} 
-                  className={`faq-item ${openFAQ === index ? 'active' : ''}`}
-                  onClick={() => toggleFAQ(index)}
-                >
-                  <div className="faq-question">
-                    <span className="question-text">{faq.question}</span>
-                    <FontAwesomeIcon 
-                      icon={openFAQ === index ? faChevronUp : faChevronDown} 
-                      className="chevron-icon"
-                    />
-                  </div>
-                  {openFAQ === index && (
-                    <div className="faq-answer">
-                      <p>{faq.answer}</p>
+            {loading && (
+              <div className="faqs-loading">Loading FAQs...</div>
+            )}
+            {error && (
+              <div className="faqs-error">Error: {error}</div>
+            )}
+            {!loading && !error && faqs.length === 0 && (
+              <div className="faqs-empty">No FAQs available at the moment.</div>
+            )}
+            {!loading && !error && faqs.length > 0 && (
+              <div className="faqs-list">
+                {faqs.map((faq, index) => (
+                  <div 
+                    key={index} 
+                    className={`faq-item ${openFAQ === index ? 'active' : ''}`}
+                    onClick={() => toggleFAQ(index)}
+                  >
+                    <div className="faq-question">
+                      <span className="question-text">{faq.question}</span>
+                      <FontAwesomeIcon 
+                        icon={openFAQ === index ? faChevronUp : faChevronDown} 
+                        className="chevron-icon"
+                      />
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    {openFAQ === index && (
+                      <div className="faq-answer">
+                        <p>{faq.answer}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Right Column - Quote Form */}

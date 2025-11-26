@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faSearch, 
@@ -9,10 +10,13 @@ import {
   faRobot,
   faSearch as faSearchIcon
 } from '@fortawesome/free-solid-svg-icons';
+import { globalSearch } from '../../api';
 import './DishesHeroBanner.css';
 
 const DishesHeroBanner = ({ activeTab, setActiveTab }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const navigate = useNavigate();
 
   const categories = [
     { name: 'Search All', icon: faSearch },
@@ -22,6 +26,38 @@ const DishesHeroBanner = ({ activeTab, setActiveTab }) => {
     { name: 'Deals', icon: faTag },
     { name: 'AI Picks', icon: faRobot }
   ];
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    
+    if (!searchQuery || searchQuery.trim().length < 2) {
+      return;
+    }
+
+    setIsSearching(true);
+    
+    try {
+      const results = await globalSearch(searchQuery.trim(), 50);
+      
+      // Navigate to a search results page or handle results
+      sessionStorage.setItem('searchQuery', searchQuery.trim());
+      sessionStorage.setItem('searchResults', JSON.stringify(results));
+      
+      // Navigate to search results or update the current view
+      navigate('/search', { state: { query: searchQuery.trim(), results } });
+    } catch (error) {
+      console.error('Search error:', error);
+      // Handle error - could show a toast or error message
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      handleSearch(e);
+    }
+  };
 
   return (
     <div className="dishes-hero-banner">
@@ -59,20 +95,22 @@ const DishesHeroBanner = ({ activeTab, setActiveTab }) => {
           
           {/* Search Bar */}
           <div className="dishes-search-container">
-            <div className="dishes-search-bar">
+            <form className="dishes-search-bar" onSubmit={handleSearch}>
               <FontAwesomeIcon icon={faSearch} className="dishes-search-icon" />
               <input
                 type="text"
                 placeholder="Search dishes, cuisines, restaurants, or moods..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyPress={handleKeyPress}
                 className="dishes-search-input"
+                minLength={2}
               />
-              <button className="dishes-search-button">
-                <span className="dishes-search-text">Search</span>
+              <button type="submit" className="dishes-search-button" disabled={isSearching || !searchQuery || searchQuery.trim().length < 2}>
+                <span className="dishes-search-text">{isSearching ? 'Searching...' : 'Search'}</span>
                 <FontAwesomeIcon icon={faSearchIcon} className="dishes-search-icon-btn" />
               </button>
-            </div>
+            </form>
           </div>
         </div>
       </div>

@@ -18,7 +18,15 @@ import {
   faPinterest
 } from '@fortawesome/free-brands-svg-icons';
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
+import { createDishReview, getDishReviews, updateReview, deleteReview } from '../../api';
 import './DishDetail.css';
+
+// Determine API base URL
+const API_BASE_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
+  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
+  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
+  'http://localhost:5000';
 
 const DishDetail = () => {
   const { id } = useParams();
@@ -27,6 +35,38 @@ const DishDetail = () => {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [activeTab, setActiveTab] = useState('description');
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [dish, setDish] = useState(null);
+  const [dishLoading, setDishLoading] = useState(true);
+  const [dishError, setDishError] = useState(null);
+  const [isAddingFavorite, setIsAddingFavorite] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewTitle, setReviewTitle] = useState('');
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewVisitDate, setReviewVisitDate] = useState('');
+  const [reviewSpiceLevel, setReviewSpiceLevel] = useState('');
+  const [reviewDeliveryTime, setReviewDeliveryTime] = useState('');
+  const [reviewCompanionType, setReviewCompanionType] = useState('');
+  const [reviewPhotos, setReviewPhotos] = useState([]);
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const [reviewSuccess, setReviewSuccess] = useState(false);
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsError, setReviewsError] = useState(null);
+  const [editingReview, setEditingReview] = useState(null);
+  const [editReviewRating, setEditReviewRating] = useState(0);
+  const [editReviewTitle, setEditReviewTitle] = useState('');
+  const [editReviewComment, setEditReviewComment] = useState('');
+  const [editReviewVisitDate, setEditReviewVisitDate] = useState('');
+  const [editReviewSpiceLevel, setEditReviewSpiceLevel] = useState('');
+  const [editReviewDeliveryTime, setEditReviewDeliveryTime] = useState('');
+  const [editReviewCompanionType, setEditReviewCompanionType] = useState('');
+  const [editReviewPhotos, setEditReviewPhotos] = useState([]);
+  const [isUpdatingReview, setIsUpdatingReview] = useState(false);
+  const [updateReviewError, setUpdateReviewError] = useState('');
+  const [updateReviewSuccess, setUpdateReviewSuccess] = useState(false);
+  const [deletingReviewId, setDeletingReviewId] = useState(null);
 
   // Food items from Explore page - in real app, this would come from API
   const foodItems = [
@@ -224,119 +264,122 @@ const DishDetail = () => {
     }
   ];
 
-  // Sample dish data - in real app, this would come from API
-  const dishData = {
-    1: {
-      id: 1,
-      name: "Chicken Burger",
-      rating: 4.9,
-      reviews: 2952,
-      price: 18.99,
-      calories: 520,
-      description: "Juicy chicken patty cooked in smoky, creamy sauce with herbs and spices. Served in soft buns for a bold, tasty bite!",
-      images: [
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop"
-      ],
-      restaurant: "Punjabi Dhaba",
-      cuisine: "Indian",
-      prepTime: "25 mins",
-      tags: ["Spicy", "Non Veg", "Fried", "Mild"],
-      restaurants: [
-        {
-          name: "Zouk",
-          logo: "https://via.placeholder.com/80",
-          description: "Experience our signature Chicken Burger with a unique blend of spices and creamy sauce."
-        },
-        {
-          name: "Howdy",
-          logo: "https://via.placeholder.com/80",
-          description: "Classic Chicken Burger served with our special sauce and fresh vegetables."
-        },
-        {
-          name: "McDon",
-          logo: "https://via.placeholder.com/80",
-          description: "Premium Chicken Burger with crispy patty and our signature toppings."
+  // Fetch reviews for the dish
+  useEffect(() => {
+    const fetchReviews = async () => {
+      if (!dish || !dish.id) return;
+      
+      try {
+        setReviewsLoading(true);
+        setReviewsError(null);
+        
+        const data = await getDishReviews(dish.id);
+        
+        // Handle different response formats
+        let reviewsData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            reviewsData = JSON.parse(data);
+          } catch (e) {
+            reviewsData = [];
+          }
+        } else if (Array.isArray(data)) {
+          reviewsData = data;
+        } else if (data && Array.isArray(data.data)) {
+          reviewsData = data.data;
+        } else if (data && Array.isArray(data.reviews)) {
+          reviewsData = data.reviews;
+        } else {
+          reviewsData = [];
         }
-      ]
-    },
-    2: {
-      id: 2,
-      name: "Butter Chicken",
-      rating: 4.7,
-      reviews: 89,
-      price: 18.99,
-      calories: 520,
-      description: "Creamy tomato-based curry with tender chicken pieces, a North Indian classic that's rich in flavor and perfect with naan bread.",
-      images: [
-        "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565299585323-38174c4a4b0e?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=800&h=600&fit=crop"
-      ],
-      restaurant: "Punjabi Dhaba",
-      cuisine: "Indian",
-      prepTime: "30 mins",
-      tags: ["Spicy", "Non Veg", "Fried", "Mild"],
-      restaurants: [
-        {
-          name: "Zouk",
-          logo: "https://via.placeholder.com/80",
-          description: "Experience our signature Butter Chicken with a unique blend of spices."
-        },
-        {
-          name: "Howdy",
-          logo: "https://via.placeholder.com/80",
-          description: "Classic Butter Chicken served with our special sauce."
-        },
-        {
-          name: "McDon",
-          logo: "https://via.placeholder.com/80",
-          description: "Premium Butter Chicken with authentic flavors."
-        }
-      ]
-    },
-    3: {
-      id: 3,
-      name: "Margherita Pizza",
-      rating: 4.5,
-      reviews: 156,
-      price: 14.50,
-      calories: 420,
-      description: "Classic Italian pizza with fresh mozzarella, tomato sauce, and basil. Simple yet delicious, made with authentic ingredients.",
-      images: [
-        "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565299585323-38174c4a4b0e?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&h=600&fit=crop"
-      ],
-      restaurant: "Pizzeria Roma",
-      cuisine: "Italian",
-      prepTime: "20 mins",
-      tags: ["Vegetarian", "Classic", "Fresh"],
-      restaurants: [
-        {
-          name: "Zouk",
-          logo: "https://via.placeholder.com/80",
-          description: "Experience our signature Margherita Pizza with fresh ingredients."
-        },
-        {
-          name: "Howdy",
-          logo: "https://via.placeholder.com/80",
-          description: "Classic Margherita Pizza served with our special sauce."
-        },
-        {
-          name: "McDon",
-          logo: "https://via.placeholder.com/80",
-          description: "Premium Margherita Pizza with authentic flavors."
-        }
-      ]
-    }
-  };
+        
+        setReviews(reviewsData);
+      } catch (error) {
+        console.error('Error fetching reviews:', error);
+        setReviewsError(error.message || 'Failed to load reviews');
+        setReviews([]);
+      } finally {
+        setReviewsLoading(false);
+      }
+    };
 
-  const dish = dishData[id];
+    if (dish && dish.id) {
+      fetchReviews();
+    }
+  }, [dish]);
+
+  // Fetch dish details from API
+  useEffect(() => {
+    const fetchDish = async () => {
+      if (!id) return;
+      
+      try {
+        setDishLoading(true);
+        setDishError(null);
+        
+        const response = await fetch(`${API_BASE_URL}/api/v1/dishes/${id}`);
+        
+        if (!response.ok) {
+          throw new Error(`Failed to fetch dish: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Handle different response formats
+        let dishData = null;
+        
+        if (typeof data === 'string') {
+          try {
+            dishData = JSON.parse(data);
+          } catch (e) {
+            dishData = null;
+          }
+        } else if (data && data.data) {
+          dishData = data.data;
+        } else if (data && data.dish) {
+          dishData = data.dish;
+        } else {
+          dishData = data;
+        }
+        
+        if (dishData) {
+          // Map API response to component format
+          const mappedDish = {
+            id: dishData.id || dishData.dish_id || id,
+            name: dishData.name || dishData.title || dishData.dish_name || 'Unknown Dish',
+            rating: dishData.rating || dishData.average_rating || dishData.avg_rating || 0,
+            reviews: dishData.reviews_count || dishData.review_count || dishData.reviews || 0,
+            price: dishData.price || dishData.unit_price || 0,
+            calories: dishData.calories || 520,
+            description: dishData.description || dishData.details || '',
+            images: dishData.images || (dishData.image || dishData.image_url || dishData.photo ? [dishData.image || dishData.image_url || dishData.photo] : []),
+            restaurant: dishData.restaurant?.name || dishData.restaurant_name || dishData.restaurant || 'Unknown Restaurant',
+            cuisine: dishData.cuisine?.name || dishData.cuisine_name || dishData.cuisine || 'International',
+            prepTime: dishData.prep_time || dishData.prepTime || dishData.preparation_time || '25 mins',
+            tags: dishData.tags || dishData.categories || []
+          };
+          
+          // Ensure images array has at least one image
+          if (mappedDish.images.length === 0) {
+            mappedDish.images = ["https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&h=600&fit=crop"];
+          }
+          
+          setDish(mappedDish);
+        } else {
+          throw new Error('Invalid dish data received');
+        }
+      } catch (err) {
+        console.error('Error fetching dish:', err);
+        setDishError(err.message || 'Failed to load dish');
+        setDish(null);
+      } finally {
+        setDishLoading(false);
+      }
+    };
+
+    fetchDish();
+  }, [id]);
 
   // Map restaurant names to IDs for navigation
   const getRestaurantId = (restaurantName) => {
@@ -442,14 +485,68 @@ const DishDetail = () => {
   // Reset image index when dish changes
   useEffect(() => {
     setCurrentImageIndex(0);
-  }, [id]);
+  }, [dish]);
 
-  if (!dish) {
+  // Check if dish is in favorites
+  useEffect(() => {
+    const checkFavorite = async () => {
+      if (!dish || !dish.id) return;
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/check/${dish.id}`);
+        
+        if (!response.ok) {
+          // If check fails, assume not in favorites
+          setIsWishlisted(false);
+          return;
+        }
+        
+        const data = await response.json();
+        
+        // Handle different response formats
+        let isFavorite = false;
+        
+        if (typeof data === 'string') {
+          try {
+            const parsed = JSON.parse(data);
+            isFavorite = parsed.is_favorite || parsed.isFavorite || parsed.favorite || false;
+          } catch (e) {
+            // If string is "true" or "false", parse it
+            isFavorite = data.toLowerCase() === 'true';
+          }
+        } else if (typeof data === 'boolean') {
+          isFavorite = data;
+        } else if (data && typeof data === 'object') {
+          isFavorite = data.is_favorite || data.isFavorite || data.favorite || data.data === true || false;
+        }
+        
+        setIsWishlisted(isFavorite);
+      } catch (err) {
+        console.error('Error checking favorite status:', err);
+        // On error, assume not in favorites
+        setIsWishlisted(false);
+      }
+    };
+
+    checkFavorite();
+  }, [dish]);
+
+  if (dishLoading) {
     return (
-      <div className="dish-not-found">
-        <h2>Dish not found</h2>
-        <p>Dish ID: {id}</p>
-        <button onClick={() => navigate('/')}>Go back to home</button>
+      <div className="dish-detail-page">
+        <div className="dish-loading">Loading dish details...</div>
+      </div>
+    );
+  }
+
+  if (dishError || !dish) {
+    return (
+      <div className="dish-detail-page">
+        <div className="dish-not-found">
+          <h2>Dish not found</h2>
+          <p>{dishError || `Dish ID: ${id}`}</p>
+          <button onClick={() => navigate('/')}>Go back to home</button>
+        </div>
       </div>
     );
   }
@@ -466,8 +563,292 @@ const DishDetail = () => {
     console.log('Added to cart:', { dish, quantity });
   };
 
-  const handleWishlist = () => {
-    setIsWishlisted(!isWishlisted);
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    setReviewError('');
+    setReviewSuccess(false);
+
+    if (!reviewRating || reviewRating < 1 || reviewRating > 5) {
+      setReviewError('Please select a rating between 1 and 5');
+      return;
+    }
+
+    if (!reviewTitle || !reviewTitle.trim()) {
+      setReviewError('Please provide a review title');
+      return;
+    }
+
+    if (!reviewComment || !reviewComment.trim()) {
+      setReviewError('Please write a review comment');
+      return;
+    }
+
+    if (!dish || !dish.id) {
+      setReviewError('Dish information is missing');
+      return;
+    }
+
+    setIsSubmittingReview(true);
+
+    try {
+      const reviewData = {
+        rating: reviewRating,
+        title: reviewTitle.trim(),
+        comment: reviewComment.trim(),
+      };
+
+      if (reviewVisitDate) {
+        reviewData.visit_date = reviewVisitDate;
+      }
+      if (reviewSpiceLevel) {
+        reviewData.spice_level = reviewSpiceLevel;
+      }
+      if (reviewDeliveryTime) {
+        reviewData.delivery_time = reviewDeliveryTime;
+      }
+      if (reviewCompanionType) {
+        reviewData.companion_type = reviewCompanionType;
+      }
+      if (reviewPhotos.length > 0) {
+        reviewData.photos = reviewPhotos;
+      }
+
+      await createDishReview(dish.id, reviewData);
+
+      setReviewSuccess(true);
+      // Reset form
+      setReviewRating(0);
+      setReviewTitle('');
+      setReviewComment('');
+      setReviewVisitDate('');
+      setReviewSpiceLevel('');
+      setReviewDeliveryTime('');
+      setReviewCompanionType('');
+      setReviewPhotos([]);
+      
+      // Refresh reviews after successful submission
+      try {
+        const reviewsData = await getDishReviews(dish.id);
+        let reviewsList = [];
+        if (typeof reviewsData === 'string') {
+          try {
+            reviewsList = JSON.parse(reviewsData);
+          } catch (e) {
+            reviewsList = [];
+          }
+        } else if (Array.isArray(reviewsData)) {
+          reviewsList = reviewsData;
+        } else if (reviewsData && Array.isArray(reviewsData.data)) {
+          reviewsList = reviewsData.data;
+        } else if (reviewsData && Array.isArray(reviewsData.reviews)) {
+          reviewsList = reviewsData.reviews;
+        }
+        setReviews(reviewsList);
+      } catch (err) {
+        console.error('Error refreshing reviews:', err);
+      }
+      
+      // Close modal after 2 seconds
+      setTimeout(() => {
+        setShowReviewModal(false);
+        setReviewSuccess(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Review submission error:', error);
+      setReviewError(error?.message || 'An unexpected error occurred. Please try again.');
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
+  const handleEditReview = (review) => {
+    setEditingReview(review);
+    setEditReviewRating(review.rating || review.rating_value || 0);
+    setEditReviewTitle(review.title || '');
+    setEditReviewComment(review.comment || review.text || review.review_text || '');
+    setEditReviewVisitDate(review.visit_date || '');
+    setEditReviewSpiceLevel(review.spice_level || '');
+    setEditReviewDeliveryTime(review.delivery_time || '');
+    setEditReviewCompanionType(review.companion_type || '');
+    setEditReviewPhotos(review.photos || []);
+    setUpdateReviewError('');
+    setUpdateReviewSuccess(false);
+  };
+
+  const handleUpdateReview = async (e) => {
+    e.preventDefault();
+    setUpdateReviewError('');
+    setUpdateReviewSuccess(false);
+
+    if (!editingReview) return;
+
+    if (!editReviewRating || editReviewRating < 1 || editReviewRating > 5) {
+      setUpdateReviewError('Please select a rating between 1 and 5');
+      return;
+    }
+
+    if (!editReviewTitle || !editReviewTitle.trim()) {
+      setUpdateReviewError('Please provide a review title');
+      return;
+    }
+
+    if (!editReviewComment || !editReviewComment.trim()) {
+      setUpdateReviewError('Please write a review comment');
+      return;
+    }
+
+    setIsUpdatingReview(true);
+
+    try {
+      const reviewData = {
+        rating: editReviewRating,
+        title: editReviewTitle.trim(),
+        comment: editReviewComment.trim(),
+      };
+
+      if (editReviewVisitDate) {
+        reviewData.visit_date = editReviewVisitDate;
+      }
+      if (editReviewSpiceLevel) {
+        reviewData.spice_level = editReviewSpiceLevel;
+      }
+      if (editReviewDeliveryTime) {
+        reviewData.delivery_time = editReviewDeliveryTime;
+      }
+      if (editReviewCompanionType) {
+        reviewData.companion_type = editReviewCompanionType;
+      }
+      if (editReviewPhotos.length > 0) {
+        reviewData.photos = editReviewPhotos;
+      }
+
+      await updateReview(editingReview.id || editingReview.review_id, reviewData);
+
+      setUpdateReviewSuccess(true);
+      
+      // Refresh reviews after successful update
+      try {
+        const reviewsData = await getDishReviews(dish.id);
+        let reviewsList = [];
+        if (typeof reviewsData === 'string') {
+          try {
+            reviewsList = JSON.parse(reviewsData);
+          } catch (e) {
+            reviewsList = [];
+          }
+        } else if (Array.isArray(reviewsData)) {
+          reviewsList = reviewsData;
+        } else if (reviewsData && Array.isArray(reviewsData.data)) {
+          reviewsList = reviewsData.data;
+        } else if (reviewsData && Array.isArray(reviewsData.reviews)) {
+          reviewsList = reviewsData.reviews;
+        }
+        setReviews(reviewsList);
+      } catch (err) {
+        console.error('Error refreshing reviews:', err);
+      }
+      
+      // Close modal after 2 seconds
+      setTimeout(() => {
+        setEditingReview(null);
+        setUpdateReviewSuccess(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Review update error:', error);
+      setUpdateReviewError(error?.message || 'An unexpected error occurred. Please try again.');
+    } finally {
+      setIsUpdatingReview(false);
+    }
+  };
+
+  const handleDeleteReview = async (reviewId) => {
+    if (!window.confirm('Are you sure you want to delete this review? This action cannot be undone.')) {
+      return;
+    }
+
+    setDeletingReviewId(reviewId);
+
+    try {
+      await deleteReview(reviewId);
+
+      // Refresh reviews after successful deletion
+      try {
+        const reviewsData = await getDishReviews(dish.id);
+        let reviewsList = [];
+        if (typeof reviewsData === 'string') {
+          try {
+            reviewsList = JSON.parse(reviewsData);
+          } catch (e) {
+            reviewsList = [];
+          }
+        } else if (Array.isArray(reviewsData)) {
+          reviewsList = reviewsData;
+        } else if (reviewsData && Array.isArray(reviewsData.data)) {
+          reviewsList = reviewsData.data;
+        } else if (reviewsData && Array.isArray(reviewsData.reviews)) {
+          reviewsList = reviewsData.reviews;
+        }
+        setReviews(reviewsList);
+      } catch (err) {
+        console.error('Error refreshing reviews:', err);
+      }
+    } catch (error) {
+      console.error('Review deletion error:', error);
+      alert(error?.message || 'Failed to delete review. Please try again.');
+    } finally {
+      setDeletingReviewId(null);
+    }
+  };
+
+  const handleWishlist = async () => {
+    if (!dish || !dish.id) return;
+    
+    try {
+      setIsAddingFavorite(true);
+      
+      if (isWishlisted) {
+        // Remove from favorites via API
+        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/${dish.id}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to remove favorite: ${response.statusText}`);
+        }
+        
+        // Successfully removed from favorites
+        setIsWishlisted(false);
+      } else {
+        // Add to favorites via API
+        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            dish_id: dish.id
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to add favorite: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Successfully added to favorites
+        setIsWishlisted(true);
+      }
+    } catch (err) {
+      console.error('Error updating favorites:', err);
+      // Show error but don't update UI state on failure
+      alert(`Failed to ${isWishlisted ? 'remove from' : 'add to'} favorites. Please try again.`);
+    } finally {
+      setIsAddingFavorite(false);
+    }
   };
 
   const handleShare = () => {
@@ -550,7 +931,16 @@ const DishDetail = () => {
                 {renderStars(dish.rating)}
               </div>
               <span className="rating-text">({dish.reviews.toLocaleString()} reviews)</span>
-              <a href="#reviews" className="write-review-link">Write a Review</a>
+              <a 
+                href="#reviews" 
+                className="write-review-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowReviewModal(true);
+                }}
+              >
+                Write a Review
+              </a>
             </div>
 
             <div className="price-indicator">
@@ -605,9 +995,10 @@ const DishDetail = () => {
               <button 
                 className="save-favorites-btn"
                 onClick={handleWishlist}
+                disabled={isAddingFavorite}
               >
                 <FontAwesomeIcon icon={isWishlisted ? faHeart : faHeartRegular} />
-                Save To Favorites
+                {isAddingFavorite ? 'Adding...' : 'Save To Favorites'}
               </button>
             </div>
 
@@ -741,27 +1132,399 @@ const DishDetail = () => {
             {activeTab === 'reviews' && (
               <div className="reviews-content">
                 <h3>Customer Reviews</h3>
-                <div className="reviews-list">
-                  <div className="review-item">
-                    <div className="review-header">
-                      <span className="reviewer-name">Sarah M.</span>
-                      <div className="review-rating">★★★★★</div>
-                    </div>
-                    <p className="review-text">Absolutely delicious! The perfect balance of spice and creaminess.</p>
+                {reviewsLoading ? (
+                  <div className="dish-loading">Loading reviews...</div>
+                ) : reviewsError ? (
+                  <div className="dish-error" style={{ color: '#dc2626', padding: '1rem' }}>
+                    {reviewsError}
                   </div>
-                  <div className="review-item">
-                    <div className="review-header">
-                      <span className="reviewer-name">John D.</span>
-                      <div className="review-rating">★★★★☆</div>
-                    </div>
-                    <p className="review-text">Great flavor, though a bit too spicy for my taste. Still very good!</p>
+                ) : reviews.length === 0 ? (
+                  <div style={{ padding: '1rem', color: '#6b7280', textAlign: 'center' }}>
+                    No reviews yet. Be the first to review this dish!
                   </div>
-                </div>
+                ) : (
+                  <div className="reviews-list">
+                    {reviews.map((review, index) => {
+                      const rating = review.rating || review.rating_value || 0;
+                      const reviewerName = review.reviewer?.name || review.user?.name || review.reviewer_name || review.user_name || 'Anonymous';
+                      const reviewTitle = review.title || '';
+                      const reviewText = review.comment || review.text || review.review_text || '';
+                      const reviewDate = review.created_at || review.date || review.created_date || '';
+                      const reviewUserId = review.user_id || review.user?.id || review.reviewer?.id;
+                      const currentUserId = sessionStorage.getItem('userId');
+                      const isOwnReview = currentUserId && reviewUserId && currentUserId === reviewUserId.toString();
+                      
+                      // Format date if available
+                      let formattedDate = '';
+                      if (reviewDate) {
+                        try {
+                          const date = new Date(reviewDate);
+                          formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                        } catch (e) {
+                          formattedDate = reviewDate;
+                        }
+                      }
+                      
+                      // Create star rating display
+                      const stars = '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating));
+                      
+                      return (
+                        <div key={review.id || review.review_id || index} className="review-item">
+                          <div className="review-header">
+                            <div>
+                              <span className="reviewer-name">{reviewerName}</span>
+                              {formattedDate && (
+                                <span style={{ fontSize: '0.875rem', color: '#6b7280', marginLeft: '0.5rem' }}>
+                                  {formattedDate}
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                              <div className="review-rating" title={`${rating} out of 5`}>{stars}</div>
+                              {isOwnReview && (
+                                <>
+                                  <button
+                                    onClick={() => handleEditReview(review)}
+                                    style={{
+                                      background: 'none',
+                                      border: '1px solid #d1d5db',
+                                      borderRadius: '6px',
+                                      padding: '0.375rem 0.75rem',
+                                      fontSize: '0.875rem',
+                                      color: '#374151',
+                                      cursor: 'pointer',
+                                      transition: 'all 0.2s'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                      e.target.style.backgroundColor = '#f3f4f6';
+                                      e.target.style.borderColor = '#9ca3af';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                      e.target.style.backgroundColor = 'transparent';
+                                      e.target.style.borderColor = '#d1d5db';
+                                    }}
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteReview(review.id || review.review_id)}
+                                    disabled={deletingReviewId === (review.id || review.review_id)}
+                                    style={{
+                                      background: 'none',
+                                      border: '1px solid #dc2626',
+                                      borderRadius: '6px',
+                                      padding: '0.375rem 0.75rem',
+                                      fontSize: '0.875rem',
+                                      color: '#dc2626',
+                                      cursor: deletingReviewId === (review.id || review.review_id) ? 'not-allowed' : 'pointer',
+                                      transition: 'all 0.2s',
+                                      opacity: deletingReviewId === (review.id || review.review_id) ? 0.6 : 1
+                                    }}
+                                    onMouseEnter={(e) => {
+                                      if (deletingReviewId !== (review.id || review.review_id)) {
+                                        e.target.style.backgroundColor = '#fee2e2';
+                                        e.target.style.borderColor = '#b91c1c';
+                                      }
+                                    }}
+                                    onMouseLeave={(e) => {
+                                      if (deletingReviewId !== (review.id || review.review_id)) {
+                                        e.target.style.backgroundColor = 'transparent';
+                                        e.target.style.borderColor = '#dc2626';
+                                      }
+                                    }}
+                                  >
+                                    {deletingReviewId === (review.id || review.review_id) ? 'Deleting...' : 'Delete'}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          {reviewTitle && (
+                            <h4 style={{ margin: '0.5rem 0', fontSize: '1rem', fontWeight: 600, color: '#111827' }}>
+                              {reviewTitle}
+                            </h4>
+                          )}
+                          {reviewText && (
+                            <p className="review-text">{reviewText}</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Review Modal */}
+      {showReviewModal && (
+        <div className="review-modal-overlay" onClick={() => setShowReviewModal(false)}>
+          <div className="review-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="review-modal-header">
+              <h2>Write a Review</h2>
+              <button className="review-modal-close" onClick={() => setShowReviewModal(false)}>×</button>
+            </div>
+            <form onSubmit={handleSubmitReview} className="review-modal-form">
+              <div className="review-form-group">
+                <label>Rating *</label>
+                <div className="review-rating-stars">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                      key={star}
+                      className={`review-star ${star <= reviewRating ? 'filled' : ''}`}
+                      onClick={() => setReviewRating(star)}
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="review-title">Title *</label>
+                <input
+                  type="text"
+                  id="review-title"
+                  value={reviewTitle}
+                  onChange={(e) => setReviewTitle(e.target.value)}
+                  placeholder="Enter review title"
+                  required
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="review-comment">Comment *</label>
+                <textarea
+                  id="review-comment"
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Write your review..."
+                  rows="4"
+                  required
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="review-visit-date">Visit Date</label>
+                <input
+                  type="date"
+                  id="review-visit-date"
+                  value={reviewVisitDate}
+                  onChange={(e) => setReviewVisitDate(e.target.value)}
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="review-spice-level">Spice Level</label>
+                <select
+                  id="review-spice-level"
+                  value={reviewSpiceLevel}
+                  onChange={(e) => setReviewSpiceLevel(e.target.value)}
+                >
+                  <option value="">Select spice level</option>
+                  <option value="mild">Mild</option>
+                  <option value="medium">Medium</option>
+                  <option value="hot">Hot</option>
+                  <option value="very_hot">Very Hot</option>
+                </select>
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="review-delivery-time">Delivery Time</label>
+                <input
+                  type="text"
+                  id="review-delivery-time"
+                  value={reviewDeliveryTime}
+                  onChange={(e) => setReviewDeliveryTime(e.target.value)}
+                  placeholder="e.g., 30 minutes"
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="review-companion">Companion Type</label>
+                <select
+                  id="review-companion"
+                  value={reviewCompanionType}
+                  onChange={(e) => setReviewCompanionType(e.target.value)}
+                >
+                  <option value="">Select companion type</option>
+                  <option value="solo">Solo</option>
+                  <option value="family">Family</option>
+                  <option value="friends">Friends</option>
+                  <option value="couple">Couple</option>
+                  <option value="business">Business</option>
+                </select>
+              </div>
+
+              {reviewError && (
+                <div className="review-error" style={{ color: '#dc2626', marginBottom: '1rem' }}>
+                  {reviewError}
+                </div>
+              )}
+
+              {reviewSuccess && (
+                <div className="review-success" style={{ color: '#059669', marginBottom: '1rem' }}>
+                  Review submitted successfully!
+                </div>
+              )}
+
+              <div className="review-modal-actions">
+                <button
+                  type="button"
+                  className="review-cancel-btn"
+                  onClick={() => setShowReviewModal(false)}
+                  disabled={isSubmittingReview}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="review-submit-btn"
+                  disabled={isSubmittingReview}
+                >
+                  {isSubmittingReview ? 'Submitting...' : 'Submit Review'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Review Modal */}
+      {editingReview && (
+        <div className="review-modal-overlay" onClick={() => setEditingReview(null)}>
+          <div className="review-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="review-modal-header">
+              <h2>Edit Review</h2>
+              <button className="review-modal-close" onClick={() => setEditingReview(null)}>×</button>
+            </div>
+            <form onSubmit={handleUpdateReview} className="review-modal-form">
+              <div className="review-form-group">
+                <label>Rating *</label>
+                <div className="review-rating-stars">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                      key={star}
+                      className={`review-star ${star <= editReviewRating ? 'filled' : ''}`}
+                      onClick={() => setEditReviewRating(star)}
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="edit-review-title">Title *</label>
+                <input
+                  type="text"
+                  id="edit-review-title"
+                  value={editReviewTitle}
+                  onChange={(e) => setEditReviewTitle(e.target.value)}
+                  placeholder="Enter review title"
+                  required
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="edit-review-comment">Comment *</label>
+                <textarea
+                  id="edit-review-comment"
+                  value={editReviewComment}
+                  onChange={(e) => setEditReviewComment(e.target.value)}
+                  placeholder="Write your review..."
+                  rows="4"
+                  required
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="edit-review-visit-date">Visit Date</label>
+                <input
+                  type="date"
+                  id="edit-review-visit-date"
+                  value={editReviewVisitDate}
+                  onChange={(e) => setEditReviewVisitDate(e.target.value)}
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="edit-review-spice-level">Spice Level</label>
+                <select
+                  id="edit-review-spice-level"
+                  value={editReviewSpiceLevel}
+                  onChange={(e) => setEditReviewSpiceLevel(e.target.value)}
+                >
+                  <option value="">Select spice level</option>
+                  <option value="mild">Mild</option>
+                  <option value="medium">Medium</option>
+                  <option value="hot">Hot</option>
+                  <option value="very_hot">Very Hot</option>
+                </select>
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="edit-review-delivery-time">Delivery Time</label>
+                <input
+                  type="text"
+                  id="edit-review-delivery-time"
+                  value={editReviewDeliveryTime}
+                  onChange={(e) => setEditReviewDeliveryTime(e.target.value)}
+                  placeholder="e.g., 30 minutes"
+                />
+              </div>
+
+              <div className="review-form-group">
+                <label htmlFor="edit-review-companion">Companion Type</label>
+                <select
+                  id="edit-review-companion"
+                  value={editReviewCompanionType}
+                  onChange={(e) => setEditReviewCompanionType(e.target.value)}
+                >
+                  <option value="">Select companion type</option>
+                  <option value="solo">Solo</option>
+                  <option value="family">Family</option>
+                  <option value="friends">Friends</option>
+                  <option value="couple">Couple</option>
+                  <option value="business">Business</option>
+                </select>
+              </div>
+
+              {updateReviewError && (
+                <div className="review-error" style={{ color: '#dc2626', marginBottom: '1rem' }}>
+                  {updateReviewError}
+                </div>
+              )}
+
+              {updateReviewSuccess && (
+                <div className="review-success" style={{ color: '#059669', marginBottom: '1rem' }}>
+                  Review updated successfully!
+                </div>
+              )}
+
+              <div className="review-modal-actions">
+                <button
+                  type="button"
+                  className="review-cancel-btn"
+                  onClick={() => setEditingReview(null)}
+                  disabled={isUpdatingReview}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="review-submit-btn"
+                  disabled={isUpdatingReview}
+                >
+                  {isUpdatingReview ? 'Updating...' : 'Update Review'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

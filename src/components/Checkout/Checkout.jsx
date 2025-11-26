@@ -1,67 +1,275 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getCart, updateCartItem, removeCartItem, clearCart, applyPromoCode, createOrder } from '../../api';
 import logoImage from '../../assets/logo.png';
 import './Checkout.css';
 
 const Checkout = () => {
   // State for cart items
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      name: "Spicy Mushroom Pasta",
-      price: 12.00,
-      quantity: 2,
-      image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=100&h=100&fit=crop"
-    },
-    {
-      id: 2,
-      name: "Gourmet Burger",
-      price: 12.00,
-      quantity: 2,
-      image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=100&h=100&fit=crop"
-    },
-    {
-      id: 3,
-      name: "Shrimp Scampi",
-      price: 9.00,
-      quantity: 1,
-      image: "https://images.unsplash.com/photo-1559847844-5315695dadae?w=100&h=100&fit=crop"
-    },
-    {
-      id: 4,
-      name: "Spicy Mushroom Pasta",
-      price: 22.00,
-      quantity: 2,
-      image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=100&h=100&fit=crop"
-    },
-    {
-      id: 5,
-      name: "Gourmet Burger",
-      price: 22.00,
-      quantity: 2,
-      image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=100&h=100&fit=crop"
-    }
-  ]);
+  const [cartItems, setCartItems] = useState([]);
+  const [cartLoading, setCartLoading] = useState(true);
+  const [cartError, setCartError] = useState(null);
+  const [promoCode, setPromoCode] = useState('');
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+  const [promoMessage, setPromoMessage] = useState({ message: '', type: '' });
+  const [orderForm, setOrderForm] = useState({
+    customer_name: '',
+    customer_email: '',
+    customer_phone: '',
+    delivery_address: '',
+    delivery_city: '',
+    delivery_notes: ''
+  });
+  const [orderStatus, setOrderStatus] = useState({ loading: false, message: '', type: '' });
+
+  // Fetch cart items from API
+  useEffect(() => {
+    const fetchCart = async () => {
+      try {
+        setCartLoading(true);
+        setCartError(null);
+        
+        const data = await getCart();
+        
+        // Handle different response formats
+        let cartData = null;
+        
+        if (typeof data === 'string') {
+          try {
+            cartData = JSON.parse(data);
+          } catch (e) {
+            cartData = null;
+          }
+        } else if (data && data.data) {
+          cartData = data.data;
+        } else if (data && data.cart) {
+          cartData = data.cart;
+        } else {
+          cartData = data;
+        }
+        
+        // Extract items from cart data
+        let items = [];
+        
+        if (cartData && Array.isArray(cartData.items)) {
+          items = cartData.items;
+        } else if (cartData && Array.isArray(cartData)) {
+          items = cartData;
+        } else if (cartData && cartData.cart_items && Array.isArray(cartData.cart_items)) {
+          items = cartData.cart_items;
+        } else {
+          items = [];
+        }
+        
+        // Map API response to component format
+        const mappedItems = items.map((item) => ({
+          id: item.id || item.item_id || item.cart_item_id,
+          name: item.dish?.name || item.name || item.dish_name || 'Unknown Dish',
+          price: item.price || item.dish?.price || item.unit_price || 0,
+          quantity: item.quantity || 1,
+          image: item.dish?.image || item.image || item.dish_image || null,
+          special_instructions: item.special_instructions || item.specialInstructions || null
+        }));
+        
+        setCartItems(mappedItems);
+      } catch (err) {
+        console.error('Error fetching cart:', err);
+        setCartError(err.message || 'Failed to load cart');
+        setCartItems([]);
+      } finally {
+        setCartLoading(false);
+      }
+    };
+
+    fetchCart();
+  }, []);
 
   // Function to update quantity
-  const updateQuantity = (id, change) => {
+  const updateQuantity = async (id, change) => {
+    const item = cartItems.find(item => item.id === id);
+    if (!item) return;
+
+    const newQuantity = Math.max(1, item.quantity + change);
+    
+    // Optimistically update UI
     setCartItems(prevItems => 
       prevItems.map(item => 
         item.id === id 
-          ? { ...item, quantity: Math.max(1, item.quantity + change) }
+          ? { ...item, quantity: newQuantity }
           : item
       )
     );
+
+    try {
+      const data = await updateCartItem(id, {
+        quantity: newQuantity,
+        special_instructions: item.special_instructions || undefined
+      });
+      
+      // Handle different response formats and update item if needed
+      let updatedItem = null;
+      
+      if (typeof data === 'string') {
+        try {
+          updatedItem = JSON.parse(data);
+        } catch (e) {
+          updatedItem = null;
+        }
+      } else if (data && data.data) {
+        updatedItem = data.data;
+      } else if (data && data.item) {
+        updatedItem = data.item;
+      } else {
+        updatedItem = data;
+      }
+
+      // Update item with API response if available
+      if (updatedItem) {
+        setCartItems(prevItems => 
+          prevItems.map(item => 
+            item.id === id 
+              ? { 
+                  ...item, 
+                  quantity: updatedItem.quantity || newQuantity,
+                  special_instructions: updatedItem.special_instructions || item.special_instructions
+                }
+              : item
+          )
+        );
+      }
+    } catch (err) {
+      console.error('Error updating cart item:', err);
+      // Revert on error
+      setCartItems(prevItems => 
+        prevItems.map(item => 
+          item.id === id 
+            ? { ...item, quantity: item.quantity }
+            : item
+        )
+      );
+    }
   };
 
   // Function to remove item
-  const removeItem = (id) => {
+  const removeItem = async (id) => {
+    // Optimistically remove from UI
+    const itemToRemove = cartItems.find(item => item.id === id);
     setCartItems(prevItems => prevItems.filter(item => item.id !== id));
+
+    try {
+      await removeCartItem(id);
+    } catch (err) {
+      console.error('Error removing cart item:', err);
+      // Revert on error - add item back
+      if (itemToRemove) {
+        setCartItems(prevItems => [...prevItems, itemToRemove]);
+      }
+      alert(`Failed to remove item: ${err.message}`);
+    }
+  };
+
+  // Function to clear cart
+  const handleClearCart = async () => {
+    const confirmed = confirm('Are you sure you want to clear all items from your cart?');
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await clearCart();
+      // Clear cart items from state
+      setCartItems([]);
+      alert('Cart cleared successfully!');
+    } catch (err) {
+      console.error('Error clearing cart:', err);
+      alert(`Failed to clear cart: ${err.message}`);
+    }
+  };
+
+  // Handle promo code application
+  const handleApplyPromo = async () => {
+    if (!promoCode.trim()) {
+      setPromoMessage({ message: 'Please enter a promo code', type: 'error' });
+      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
+      return;
+    }
+
+    try {
+      setIsApplyingPromo(true);
+      setPromoMessage({ message: '', type: '' });
+
+      const orderAmount = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+      const dishIds = cartItems
+        .map(item => item.id)
+        .filter(id => id);
+
+      const data = await applyPromoCode({
+        promo_code: promoCode.trim(),
+        order_amount: orderAmount,
+        dish_ids: dishIds
+      });
+      setPromoMessage({ message: 'Promo code applied successfully!', type: 'success' });
+      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
+    } catch (err) {
+      console.error('Error applying promo code:', err);
+      setPromoMessage({ message: err.message || 'Failed to apply promo code', type: 'error' });
+      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
+    } finally {
+      setIsApplyingPromo(false);
+    }
+  };
+
+  const handleOrderInputChange = (e) => {
+    const { name, value } = e.target;
+    setOrderForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handlePlaceOrder = async () => {
+    if (cartItems.length === 0) {
+      setOrderStatus({ loading: false, type: 'error', message: 'Add items to your cart before placing an order.' });
+      return;
+    }
+
+    if (!orderForm.customer_name.trim() || !orderForm.customer_email.trim()) {
+      setOrderStatus({ loading: false, type: 'error', message: 'Please provide at least your name and email.' });
+      return;
+    }
+
+    setOrderStatus({ loading: true, type: '', message: '' });
+
+    const cartItemIds = cartItems.map(item => item.id).filter(Boolean);
+    const payload = {
+      ...orderForm,
+      delivery_fee: deliveryFee,
+      tax_amount: parseFloat(taxAmount.toFixed(2)),
+      discount_amount: 0,
+      cart_item_ids: cartItemIds.length ? cartItemIds : null
+    };
+
+    try {
+      const result = await createOrder(payload);
+      setOrderStatus({
+        loading: false,
+        type: 'success',
+        message: `Order ${result.order_number || result.id} created successfully!`
+      });
+    } catch (err) {
+      console.error('Error creating order:', err);
+      setOrderStatus({
+        loading: false,
+        type: 'error',
+        message: err.message || 'Failed to place order.'
+      });
+    }
   };
 
   // Calculate totals
   const subtotal = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
-  const tax = subtotal * 0.1; // 10% tax
-  const total = subtotal + tax;
+  const taxAmount = subtotal * 0.1; // 10% tax
+  const deliveryFee = 2.0;
+  const total = subtotal + taxAmount + deliveryFee;
   return (
     <div className="checkout-page">
       {/* Header */}
@@ -109,16 +317,33 @@ const Checkout = () => {
             {/* Left Column - Cart Items */}
             <div className="cart-items-section">
               <div className="cart-table">
-                <div className="table-header">
-                  <div className="header-item">Item</div>
-                  <div className="header-item">Price</div>
-                  <div className="header-item">Quantity</div>
-                  <div className="header-item">Subtotal</div>
-                  <div className="header-item">Remove</div>
-                </div>
+                {/* Loading State */}
+                {cartLoading && (
+                  <div className="cart-loading">Loading cart...</div>
+                )}
+                
+                {/* Error State */}
+                {cartError && (
+                  <div className="cart-error">Error: {cartError}</div>
+                )}
+                
+                {/* Empty State */}
+                {!cartLoading && !cartError && cartItems.length === 0 && (
+                  <div className="cart-empty">Your cart is empty.</div>
+                )}
                 
                 {/* Cart Items */}
-                {cartItems.map((item) => (
+                {!cartLoading && !cartError && cartItems.length > 0 && (
+                  <>
+                    <div className="table-header">
+                      <div className="header-item">Item</div>
+                      <div className="header-item">Price</div>
+                      <div className="header-item">Quantity</div>
+                      <div className="header-item">Subtotal</div>
+                      <div className="header-item">Remove</div>
+                    </div>
+                    
+                    {cartItems.map((item) => (
                   <div key={item.id} className="cart-item-row">
                     <div className="item-details">
                       <div className="item-image-placeholder">
@@ -148,14 +373,18 @@ const Checkout = () => {
                       onClick={() => removeItem(item.id)}
                     >×</button>
                   </div>
-                ))}
+                    ))}
+                  </>
+                )}
               </div>
               
               {/* Cart Actions */}
-              <div className="cart-actions">
-                <a href="#" className="back-link">Back</a>
-                <button className="cancel-order-btn">Cancel Order</button>
-              </div>
+              {!cartLoading && !cartError && cartItems.length > 0 && (
+                <div className="cart-actions">
+                  <a href="#" className="back-link">Back</a>
+                  <button className="cancel-order-btn" onClick={handleClearCart}>Cancel Order</button>
+                </div>
+              )}
             </div>
             
             {/* Right Column - Order Summary */}
@@ -163,8 +392,25 @@ const Checkout = () => {
               {/* Coupon Section */}
               <div className="coupon-section">
                 <h3 className="coupon-title">Coupon Code</h3>
-                <input type="text" placeholder="Enter your Coupon Code" className="coupon-input" />
-                <button className="apply-coupon-btn">Apply Your Coupon</button>
+                <input 
+                  type="text" 
+                  placeholder="Enter your Coupon Code" 
+                  className="coupon-input"
+                  value={promoCode}
+                  onChange={(e) => setPromoCode(e.target.value)}
+                />
+                <button 
+                  className="apply-coupon-btn"
+                  onClick={handleApplyPromo}
+                  disabled={isApplyingPromo}
+                >
+                  {isApplyingPromo ? 'Applying...' : 'Apply Your Coupon'}
+                </button>
+                {promoMessage.message && (
+                  <div className={`promo-message ${promoMessage.type}`}>
+                    {promoMessage.message}
+                  </div>
+                )}
               </div>
               
               {/* Order Summary */}
@@ -176,16 +422,100 @@ const Checkout = () => {
                 </div>
                 <div className="summary-item">
                   <span>Delivery</span>
-                  <span>$2.00</span>
+                  <span>${deliveryFee.toFixed(2)}</span>
                 </div>
                 <div className="summary-item">
                   <span>Tax</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>${taxAmount.toFixed(2)}</span>
                 </div>
                 <div className="summary-item total-row">
                   <span>Total</span>
-                  <span>${(total + 2.00).toFixed(2)}</span>
+                  <span>${total.toFixed(2)}</span>
                 </div>
+              </div>
+              
+              <div className="order-form-section">
+                <h3 className="order-form-title">Delivery & Contact</h3>
+                <div className="form-grid">
+                  <label className="form-field">
+                    <span className="form-label">Full Name*</span>
+                    <input
+                      type="text"
+                      name="customer_name"
+                      className="form-input"
+                      value={orderForm.customer_name}
+                      onChange={handleOrderInputChange}
+                      placeholder="Jane Doe"
+                    />
+                  </label>
+                  <label className="form-field">
+                    <span className="form-label">Email*</span>
+                    <input
+                      type="email"
+                      name="customer_email"
+                      className="form-input"
+                      value={orderForm.customer_email}
+                      onChange={handleOrderInputChange}
+                      placeholder="you@example.com"
+                    />
+                  </label>
+                  <label className="form-field">
+                    <span className="form-label">Phone</span>
+                    <input
+                      type="tel"
+                      name="customer_phone"
+                      className="form-input"
+                      value={orderForm.customer_phone}
+                      onChange={handleOrderInputChange}
+                      placeholder="+1 (555) 123-4567"
+                    />
+                  </label>
+                  <label className="form-field">
+                    <span className="form-label">City</span>
+                    <input
+                      type="text"
+                      name="delivery_city"
+                      className="form-input"
+                      value={orderForm.delivery_city}
+                      onChange={handleOrderInputChange}
+                      placeholder="New York"
+                    />
+                  </label>
+                  <label className="form-field full-width-field">
+                    <span className="form-label">Address</span>
+                    <input
+                      type="text"
+                      name="delivery_address"
+                      className="form-input"
+                      value={orderForm.delivery_address}
+                      onChange={handleOrderInputChange}
+                      placeholder="123 Main Street, Apt 4B"
+                    />
+                  </label>
+                  <label className="form-field full-width-field">
+                    <span className="form-label">Delivery Notes</span>
+                    <textarea
+                      name="delivery_notes"
+                      className="form-input form-textarea"
+                      rows="2"
+                      value={orderForm.delivery_notes}
+                      onChange={handleOrderInputChange}
+                      placeholder="Leave it at the door if nobody answers"
+                    />
+                  </label>
+                </div>
+                <button
+                  className="place-order-btn"
+                  onClick={handlePlaceOrder}
+                  disabled={orderStatus.loading}
+                >
+                  {orderStatus.loading ? 'Placing Order…' : 'Place Order from Cart'}
+                </button>
+                {orderStatus.message && (
+                  <p className={`order-status ${orderStatus.type}`}>
+                    {orderStatus.message}
+                  </p>
+                )}
               </div>
               
               {/* Payment Method */}

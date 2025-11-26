@@ -1,83 +1,133 @@
-import React, { useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { listMoods, getDishesByMood } from "../../api";
 import "../ExploreOurFood/ExploreOurFood.css";
 
+const fallbackMoods = [
+  {
+    id: "fallback-comfort",
+    title: "Comfort Biryani",
+    description: "Match your craving with layered spice and aroma.",
+    image:
+      "https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=1400",
+  },
+  {
+    id: "fallback-spicy",
+    title: "Spicy Street Snacks",
+    description: "Fire up the senses with bold street-style bites.",
+    image:
+      "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=1400",
+  },
+  {
+    id: "fallback-fresh",
+    title: "Fresh Wellness Bowls",
+    description: "Bright, nourishing bowls for light cravings.",
+    image:
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=1400",
+  },
+  {
+    id: "fallback-cheesy",
+    title: "Cheesy Pasta",
+    description: "Creamy, cheesy pasta for a guilty pleasure.",
+    image:
+      "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&q=80&w=1400",
+  },
+  {
+    id: "fallback-sweet",
+    title: "Sweet Indulgence",
+    description: "Dessert-forward bites that feel like celebration.",
+    image:
+      "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?auto=format&fit=crop&q=80&w=1400",
+  },
+  {
+    id: "fallback-vibrant",
+    title: "Vibrant Citrus Plates",
+    description: "Crisp, zesty, and lively for any sunny day.",
+    image:
+      "https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?auto=format&fit=crop&q=80&w=1400",
+  },
+];
+const DEFAULT_MOOD_IMAGE =
+  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=1400";
+const DEFAULT_DISH_IMAGE =
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=1400";
+
+const extractArray = (payload) => {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+  if (payload.items && Array.isArray(payload.items)) return payload.items;
+  if (payload.moods && Array.isArray(payload.moods)) return payload.moods;
+  if (payload.dishes && Array.isArray(payload.dishes)) return payload.dishes;
+  if (payload.data && Array.isArray(payload.data)) return payload.data;
+  return [];
+};
+
+const parseMoodCard = (item) => ({
+  id: item.id || item.mood_id || item.uuid || null,
+  title: item.name || item.title || item.label || "Mood Discovery",
+  description:
+    item.description ||
+    item.tagline ||
+    item.subtitle ||
+    "Find dishes that match your vibe.",
+  image:
+    item.image_url ||
+    item.image ||
+    item.photo ||
+    item.background ||
+    DEFAULT_MOOD_IMAGE,
+});
+
+const parseDishCard = (item) => {
+  const priceValue =
+    item.price ??
+    item.unit_price ??
+    item.price_range ??
+    item.cost ??
+    item.minimum_price ??
+    "";
+  const priceLabel =
+    typeof priceValue === "number" ? `$${priceValue.toFixed(2)}` : priceValue;
+
+  return {
+    id: item.id || item.dish_id || item.uuid || null,
+    title:
+      item.name ||
+      item.title ||
+      item.dish_name ||
+      item.label ||
+      "Delicious Choice",
+    description: item.description || item.details || item.summary || "",
+    restaurant:
+      item.restaurant?.name ||
+      item.restaurant_name ||
+      item.restaurant ||
+      "",
+    image:
+      item.image ||
+      item.image_url ||
+      item.photo ||
+      item.thumbnail ||
+      DEFAULT_DISH_IMAGE,
+    price: priceLabel,
+  };
+};
+
 const FoodForYourMood = () => {
-  const dishes = [
-    {
-      id: 1,
-      title: "Comfort Biryani",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
-    },
-    {
-      id: 2,
-      title: "Spicy Street Snacks",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
-    },
-    {
-      id: 3,
-      title: "Fresh Wellness Bowls",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop",
-    },
-    {
-      id: 4,
-      title: "Cheesy Pasta",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
-    },
-    {
-      id: 5,
-      title: "Sweet Indulgence",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
-    },
-    {
-      id: 6,
-      title: "Comfort Biryani",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974",
-    },
-    {
-      id: 7,
-      title: "Spicy Street Snacks",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
-    },
-    {
-      id: 8,
-      title: "Fresh Wellness Bowls",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop",
-    },
-    {
-      id: 9,
-      title: "Cheesy Pasta",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1552580715-4d9bc27f1e2f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2045",
-    },
-    {
-      id: 10,
-      title: "Sweet Indulgence",
-      description: "Match your craving",
-      image:
-        "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?w=300&h=200&fit=crop",
-    },
-  ];
-
   const sliderRef = useRef(null);
+  const [moodCards, setMoodCards] = useState(fallbackMoods);
+  const [selectedMoodId, setSelectedMoodId] = useState(
+    fallbackMoods[0]?.id || null
+  );
+  const [useApiMoods, setUseApiMoods] = useState(false);
+  const [moodError, setMoodError] = useState("");
+  const [recommendedDishes, setRecommendedDishes] = useState([]);
+  const [dishesLoading, setDishesLoading] = useState(false);
+  const [dishesError, setDishesError] = useState("");
 
-  React.useEffect(() => {
+  const currentMood =
+    moodCards.find((mood) => mood.id === selectedMoodId) || moodCards[0];
+
+  useEffect(() => {
     const interval = setInterval(() => {
       if (sliderRef.current) {
         sliderRef.current.scrollBy({ left: 320, behavior: "smooth" });
@@ -93,30 +143,178 @@ const FoodForYourMood = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadMoods = async () => {
+      try {
+        const data = await listMoods();
+        if (isCancelled) return;
+
+        const raw = extractArray(data);
+        const normalized = raw
+          .map(parseMoodCard)
+          .filter((mood) => Boolean(mood.id));
+
+        if (normalized.length === 0) {
+          throw new Error("No mood cards returned from the API.");
+        }
+
+        setMoodCards(normalized);
+        setSelectedMoodId(normalized[0].id);
+        setUseApiMoods(true);
+        setMoodError("");
+      } catch (err) {
+        if (isCancelled) return;
+        console.warn("FoodForYourMood:", err);
+        setUseApiMoods(false);
+        setMoodError("Showing curated mood picks while personalized data loads.");
+      }
+    };
+
+    loadMoods();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!useApiMoods || !selectedMoodId) {
+      setRecommendedDishes([]);
+      setDishesError("");
+      setDishesLoading(false);
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadDishes = async () => {
+      setDishesLoading(true);
+      setDishesError("");
+      try {
+        const data = await getDishesByMood(selectedMoodId, { limit: 6 });
+        if (isCancelled) return;
+
+        const rawDishes = extractArray(data);
+        const normalizedDishes = rawDishes
+          .map(parseDishCard)
+          .filter((dish) => Boolean(dish.id));
+
+        setRecommendedDishes(normalizedDishes.slice(0, 6));
+      } catch (err) {
+        if (isCancelled) return;
+        console.error("Error fetching mood dishes:", err);
+        setDishesError("Unable to load mood recommendations right now.");
+        setRecommendedDishes([]);
+      } finally {
+        if (!isCancelled) {
+          setDishesLoading(false);
+        }
+      }
+    };
+
+    loadDishes();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [selectedMoodId, useApiMoods]);
+
+  const handleMoodClick = (moodId) => {
+    setSelectedMoodId(moodId);
+  };
+
   return (
     <section className="explore-our-food-section">
       <div className="explore-food-container">
         <h2 className="explore-food-title">Food for Your Mood</h2>
 
+        {moodError && <p className="mood-error-text">{moodError}</p>}
+
         <div className="explore-food-slider" ref={sliderRef}>
-          {dishes.map((dish) => (
-            <div key={dish.id} className="explore-food-card">
-              <div className="explore-food-image-container">
-                <img
-                  src={dish.image}
-                  alt={dish.title}
-                  className="explore-food-image"
-                />
-              </div>
-              <div className="explore-food-content">
-                <h3 className="explore-food-card-title">{dish.title}</h3>
-                <p className="explore-food-description">
-                  {dish.description}
-                </p>
-              </div>
-            </div>
-          ))}
+          {moodCards.map((mood) => {
+            const isActive = mood.id === selectedMoodId;
+            const cardStyle = isActive
+              ? {
+                  borderColor: "#f97316",
+                  boxShadow: "0 12px 35px rgba(249, 115, 22, 0.25)",
+                }
+              : undefined;
+
+            return (
+              <article
+                key={mood.id}
+                className="explore-food-card"
+                style={cardStyle}
+                onClick={() => handleMoodClick(mood.id)}
+              >
+                <div className="explore-food-image-container">
+                  <img
+                    src={mood.image}
+                    alt={mood.title}
+                    className="explore-food-image"
+                  />
+                </div>
+                <div className="explore-food-content">
+                  <h3 className="explore-food-card-title">{mood.title}</h3>
+                  <p className="explore-food-description">
+                    {mood.description}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
         </div>
+
+        {useApiMoods && (
+          <div className="mood-recommendations">
+            <div className="mood-recommendations-header">
+              <h3>
+                Recommended for {currentMood?.title || "your current mood"}
+              </h3>
+              <p>Handpicked dishes curated by KyaKhao AI.</p>
+            </div>
+
+            {dishesLoading && (
+              <p className="mood-loading-text">Loading mood picks…</p>
+            )}
+            {dishesError && <p className="mood-error-text">{dishesError}</p>}
+            {!dishesLoading && !dishesError && recommendedDishes.length === 0 && (
+              <p className="mood-empty-text">
+                No dishes found for this mood yet.
+              </p>
+            )}
+
+            {!dishesLoading && recommendedDishes.length > 0 && (
+              <div className="mood-dish-grid">
+                {recommendedDishes.map((dish) => (
+                  <article key={dish.id} className="mood-dish-card">
+                    <img
+                      src={dish.image}
+                      alt={dish.title}
+                      className="mood-dish-image"
+                    />
+                    <div className="mood-dish-info">
+                      <h4>{dish.title}</h4>
+                      {dish.description && <p>{dish.description}</p>}
+                      <div className="mood-dish-meta">
+                        {dish.restaurant && (
+                          <span className="mood-dish-restaurant">
+                            {dish.restaurant}
+                          </span>
+                        )}
+                        {dish.price && (
+                          <span className="mood-dish-price">{dish.price}</span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

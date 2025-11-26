@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
+import { createReservation } from '../../api';
 import './SidebarReserveTable.css';
+
+// Determine API base URL
+const API_BASE_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
+  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
+  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
+  'http://localhost:5000';
 
 const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
   const [selectedDate, setSelectedDate] = useState('October 24th, 2025');
@@ -11,6 +19,10 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
   const [couponCode, setCouponCode] = useState('');
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showWaitingModal, setShowWaitingModal] = useState(false);
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+  const [promoMessage, setPromoMessage] = useState({ message: '', type: '' });
+  const [isCreatingReservation, setIsCreatingReservation] = useState(false);
+  const [reservationError, setReservationError] = useState('');
 
   const timeSlots = [
     '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM',
@@ -29,26 +41,201 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
     return date.toLocaleDateString('en-US', options);
   };
 
-  const handleReserve = () => {
-    console.log('Reservation details:', {
-      restaurant: restaurant?.name || 'Premium Eats Downtown',
-      date: selectedDate,
-      time: selectedTime,
-      guests: guestCount,
-      occasion: selectedOccasion,
-      tableDecor,
-      selectedDecor,
-      couponCode
-    });
+  const buildReservationTimeIso = () => {
+    const todayIso = new Date().toISOString().split('T')[0];
+    const baseDate = selectedDate || todayIso;
+    const parsedDate = new Date(baseDate);
+    const [timePart, meridiem] = (selectedTime || '7:00 PM').split(' ');
+    const [hourPart, minutePart] = (timePart || '7:00').split(':');
+    let hour = parseInt(hourPart, 10);
+    const minute = parseInt(minutePart, 10) || 0;
 
-    onClose(); // close sidebar
-    setTimeout(() => setShowConfirmation(true), 300); // show confirmation popup
+    if (meridiem === 'PM' && hour < 12) {
+      hour += 12;
+    }
+    if (meridiem === 'AM' && hour === 12) {
+      hour = 0;
+    }
+
+    const normalizedDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    normalizedDate.setHours(hour, minute, 0, 0);
+    return normalizedDate.toISOString();
+  };
+
+  const getCustomerInfo = () => {
+    const defaultName = 'Guest';
+    const defaultEmail = 'guest@example.com';
+    const stored = sessionStorage.getItem('userData');
+
+    if (!stored) {
+      return { name: defaultName, email: defaultEmail };
+    }
+
+    try {
+      const parsed = JSON.parse(stored);
+      const name =
+        parsed.fullName ||
+        parsed.name ||
+        parsed.customer_name ||
+        parsed.customerName ||
+        defaultName;
+      const email = parsed.email || parsed.customer_email || parsed.user_email || defaultEmail;
+      return { name, email };
+    } catch (err) {
+      console.warn('Unable to parse userData for reservation', err);
+      return { name: defaultName, email: defaultEmail };
+    }
+  };
+
+  const buildSpecialRequests = () => {
+    const requests = [];
+    if (selectedOccasion) {
+      requests.push(`Occasion: ${selectedOccasion}`);
+    }
+    if (tableDecor) {
+      requests.push(`Decor plan: ${selectedDecor}`);
+    }
+    if (couponCode) {
+      requests.push(`Coupon: ${couponCode}`);
+    }
+    return requests.join(' | ');
+  };
+
+  const handleReserve = async () => {
+    if (isCreatingReservation) {
+      return;
+    }
+
+    const restaurantId = restaurant?.id || restaurant?.restaurant_id || restaurant?.restaurantId;
+
+    if (!restaurantId) {
+      setReservationError('Restaurant information is required to create a reservation.');
+      return;
+    }
+
+    const { name, email } = getCustomerInfo();
+    const reservationTime = buildReservationTimeIso();
+    const specialRequests = buildSpecialRequests();
+
+    const reservationPayload = {
+      restaurant_id: restaurantId,
+      customer_name: name,
+      customer_email: email,
+      reservation_time: reservationTime,
+      party_size: guestCount
+    };
+
+    if (specialRequests) {
+      reservationPayload.special_requests = specialRequests;
+    }
+
+    console.log('Reservation payload:', reservationPayload);
+
+    try {
+      setIsCreatingReservation(true);
+      setReservationError('');
+      setShowWaitingModal(true);
+      await createReservation(reservationPayload);
+      setShowWaitingModal(false);
+      onClose(); // close sidebar
+      setTimeout(() => setShowConfirmation(true), 300); // show confirmation popup
+    } catch (err) {
+      console.error('Error creating reservation:', err);
+      setShowWaitingModal(false);
+      setReservationError(err.message || 'Failed to create reservation. Please try again.');
+    } finally {
+      setIsCreatingReservation(false);
+    }
   };
 
   const closeConfirmation = () => setShowConfirmation(false);
   const closeWaitingModal = () => {
     setShowWaitingModal(false);
     // Close all modals and return to page
+  };
+
+  const handleApplyPromo = async () => {
+    if (!couponCode.trim()) {
+      setPromoMessage({ message: 'Please enter a promo code', type: 'error' });
+      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
+      return;
+    }
+
+    try {
+      setIsApplyingPromo(true);
+      setPromoMessage({ message: '', type: '' });
+
+      // Fetch cart to get order amount and dish IDs
+      let orderAmount = 0;
+      let dishIds = [];
+
+      try {
+        const cartResponse = await fetch(`${API_BASE_URL}/api/v1/cart`);
+        if (cartResponse.ok) {
+          const cartData = await cartResponse.json();
+          let cartItems = [];
+          
+          if (typeof cartData === 'string') {
+            try {
+              const parsed = JSON.parse(cartData);
+              cartItems = parsed.items || parsed.cart_items || [];
+            } catch (e) {
+              cartItems = [];
+            }
+          } else if (cartData && Array.isArray(cartData.items)) {
+            cartItems = cartData.items;
+          } else if (cartData && Array.isArray(cartData)) {
+            cartItems = cartData;
+          } else if (cartData && cartData.data && Array.isArray(cartData.data.items)) {
+            cartItems = cartData.data.items;
+          } else if (cartData && cartData.cart && Array.isArray(cartData.cart.items)) {
+            cartItems = cartData.cart.items;
+          }
+
+          if (cartItems.length > 0) {
+            orderAmount = cartItems.reduce((sum, item) => {
+              const price = item.price || item.dish?.price || item.unit_price || 0;
+              const quantity = item.quantity || 1;
+              return sum + (price * quantity);
+            }, 0);
+            
+            dishIds = cartItems
+              .map(item => item.dish_id || item.dish?.id || item.id)
+              .filter(id => id);
+          }
+        }
+      } catch (cartErr) {
+        // If cart fetch fails, continue with default values
+        console.log('Could not fetch cart, using default values');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/api/v1/promotions/apply`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          promo_code: couponCode.trim(),
+          order_amount: orderAmount,
+          dish_ids: dishIds
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || errorData.message || `Failed to apply promo code: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      setPromoMessage({ message: 'Promo code applied successfully!', type: 'success' });
+      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
+    } catch (err) {
+      console.error('Error applying promo code:', err);
+      setPromoMessage({ message: err.message || 'Failed to apply promo code', type: 'error' });
+      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
+    } finally {
+      setIsApplyingPromo(false);
+    }
   };
 
   if (!isOpen && !showConfirmation && !showWaitingModal) return null;
@@ -244,8 +431,19 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
                     onChange={(e) => setCouponCode(e.target.value)}
                     className="sidebar-reserve-table-input"
                   />
-                  <button className="sidebar-reserve-table-apply-btn">Apply</button>
+                  <button 
+                    className="sidebar-reserve-table-apply-btn"
+                    onClick={handleApplyPromo}
+                    disabled={isApplyingPromo}
+                  >
+                    {isApplyingPromo ? 'Applying...' : 'Apply'}
+                  </button>
                 </div>
+                {promoMessage.message && (
+                  <div className={`sidebar-reserve-table-promo-message ${promoMessage.type}`}>
+                    {promoMessage.message}
+                  </div>
+                )}
                 <p className="sidebar-reserve-table-loyalty-text">
                   You have 1200 loyalty points.
                 </p>
@@ -253,9 +451,16 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
             </div>
 
             {/* Footer */}
+            {reservationError && (
+              <div className="reservation-error-message">{reservationError}</div>
+            )}
             <div className="sidebar-reserve-table-footer">
-              <button className="sidebar-reserve-table-reserve-btn" onClick={handleReserve}>
-                Reserve Table
+              <button
+                className="sidebar-reserve-table-reserve-btn"
+                onClick={handleReserve}
+                disabled={isCreatingReservation}
+              >
+                {isCreatingReservation ? 'Booking…' : 'Reserve Table'}
               </button>
               <button className="sidebar-reserve-table-cancel-btn" onClick={onClose}>
                 Cancel

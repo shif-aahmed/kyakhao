@@ -1,157 +1,114 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
+import { getTopRatedRestaurants, getNearbyRestaurants } from '../../api';
 import './TopRatedRestaurants.css';
 
 const TopRatedRestaurants = () => {
   const navigate = useNavigate();
-  const restaurants = [
-    {
-      id: 1,
-      name: "Spice Route Kitchen",
-      cuisine: "Indian",
-      location: "Downtown",
-      rating: 4.8,
-      reviews: 1200,
-      price: "$25-35",
-      image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop",
-      badges: ["Premium", "Trending"],
-      tags: ["1.2 km", "family-friendly", "outdoor"]
-    },
-    {
-      id: 2,
-      name: "The Italian Table",
-      cuisine: "Italian",
-      location: "Uptown",
-      rating: 4.7,
-      reviews: 850,
-      price: "$15-25",
-      image: "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=400&h=300&fit=crop",
-      badges: ["New"],
-      tags: ["0.8 km", "halal", "live kitchen"]
-    },
-    {
-      id: 3,
-      name: "Sushi Zen Garden",
-      cuisine: "Japanese",
-      location: "Coastal Area",
-      rating: 4.9,
-      reviews: 1500,
-      price: "$30-45",
-      image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400&h=300&fit=crop",
-      badges: ["Premium"],
-      tags: ["2.5 km", "outdoor"]
-    },
-    {
-      id: 4,
-      name: "Mediterranean Bites",
-      cuisine: "Mediterranean",
-      location: "Suburbia",
-      rating: 4.6,
-      reviews: 700,
-      price: "$8-15",
-      image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=400&h=300&fit=crop",
-      badges: [],
-      tags: ["3.1 km", "family-friendly"]
-    },
-    {
-      id: 5,
-      name: "Burger Bonanza",
-      cuisine: "American",
-      location: "City Center",
-      rating: 4.5,
-      reviews: 950,
-      price: "$12-20",
-      image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=400&h=300&fit=crop",
-      badges: ["Trending"],
-      tags: ["0.5 km", "family-friendly"]
-    },
-    {
-      id: 6,
-      name: "Green Leaf Cafe",
-      cuisine: "Vegan",
-      location: "Arts Quarter",
-      rating: 4.4,
-      reviews: 320,
-      price: "$8-15",
-      image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&h=300&fit=crop",
-      badges: ["New"],
-      tags: ["0.9 km", "cozy", "wifi"]
-    },
-    {
-      id: 7,
-      name: "Spice Route Kitchen",
-      cuisine: "Indian",
-      location: "Downtown",
-      rating: 4.8,
-      reviews: 1200,
-      price: "$25-35",
-      image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop",
-      badges: ["Premium", "Trending"],
-      tags: ["1.2 km", "family-friendly", "outdoor"]
-    },
-    {
-      id: 8,
-      name: "The Italian Table",
-      cuisine: "Italian",
-      location: "Uptown",
-      rating: 4.7,
-      reviews: 850,
-      price: "$15-25",
-      image: "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=400&h=300&fit=crop",
-      badges: ["New"],
-      tags: ["0.8 km", "halal", "live kitchen"]
-    },
-    {
-      id: 9,
-      name: "Sushi Zen Garden",
-      cuisine: "Japanese",
-      location: "Coastal Area",
-      rating: 4.9,
-      reviews: 1500,
-      price: "$30-45",
-      image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400&h=300&fit=crop",
-      badges: ["Premium"],
-      tags: ["2.5 km", "outdoor"]
-    },
-    {
-      id: 10,
-      name: "Mediterranean Bites",
-      cuisine: "Mediterranean",
-      location: "Suburbia",
-      rating: 4.6,
-      reviews: 700,
-      price: "$8-15",
-      image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=400&h=300&fit=crop",
-      badges: [],
-      tags: ["3.1 km", "family-friendly"]
-    },
-    {
-      id: 11,
-      name: "Burger Bonanza",
-      cuisine: "American",
-      location: "City Center",
-      rating: 4.5,
-      reviews: 950,
-      price: "$12-20",
-      image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=400&h=300&fit=crop",
-      badges: ["Trending"],
-      tags: ["0.5 km", "family-friendly"]
-    },
-    {
-      id: 12,
-      name: "Green Leaf Cafe",
-      cuisine: "Vegan",
-      location: "Arts Quarter",
-      rating: 4.4,
-      reviews: 320,
-      price: "$8-15",
-      image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&h=300&fit=crop",
-      badges: ["New"],
-      tags: ["0.9 km", "cozy", "wifi"]
-    }
-  ];
+  const [restaurants, setRestaurants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch nearby restaurants from API (or top-rated as fallback)
+  useEffect(() => {
+    const fetchRestaurants = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        // Try to get user's location for nearby restaurants
+        let data;
+        try {
+          const position = await new Promise((resolve, reject) => {
+            if (!navigator.geolocation) {
+              reject(new Error('Geolocation not supported'));
+              return;
+            }
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+          });
+          
+          const latitude = position.coords.latitude;
+          const longitude = position.coords.longitude;
+          
+          // Fetch nearby restaurants
+          data = await getNearbyRestaurants(latitude, longitude, { limit: 12, radius_km: 10 });
+        } catch (geoError) {
+          // Fallback to top-rated if geolocation fails
+          console.log('Geolocation not available, using top-rated restaurants:', geoError);
+        data = await getTopRatedRestaurants({ limit: 12, sort: '-rating' });
+        }
+        
+        // Handle different response formats
+        let restaurantsData = [];
+        
+        if (Array.isArray(data)) {
+          restaurantsData = data;
+        } else if (data && Array.isArray(data.items)) {
+          restaurantsData = data.items;
+        } else if (data && Array.isArray(data.restaurants)) {
+          restaurantsData = data.restaurants;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          restaurantsData = data.data;
+        }
+        
+        // Map API response to component format
+        const mappedRestaurants = restaurantsData.map(restaurant => ({
+          id: restaurant.id,
+          name: restaurant.name || 'Unknown Restaurant',
+          cuisine: restaurant.cuisine?.name || restaurant.cuisine_name || restaurant.cuisine || 'Unknown',
+          location: restaurant.city || restaurant.address || restaurant.location || 'Unknown',
+          rating: restaurant.rating || restaurant.average_rating || 0,
+          reviews: restaurant.review_count || restaurant.reviews || 0,
+          price: restaurant.price_range || restaurant.price || '$15-25',
+          image: restaurant.image || restaurant.image_url || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop',
+          badges: restaurant.badges || (restaurant.is_premium ? ['Premium'] : []),
+          tags: restaurant.tags || []
+        }));
+        
+        setRestaurants(mappedRestaurants);
+      } catch (err) {
+        console.error('Error fetching restaurants:', err);
+        setError(err.message || 'Failed to load restaurants');
+        setRestaurants([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRestaurants();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="top-rated-restaurants">
+        <div className="container">
+          <div className="top-rated-header">
+            <h2 className="top-rated-title">Top-Rated Restaurants Near You</h2>
+          </div>
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p>Loading top-rated restaurants...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="top-rated-restaurants">
+        <div className="container">
+          <div className="top-rated-header">
+            <h2 className="top-rated-title">Top-Rated Restaurants Near You</h2>
+          </div>
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p>Error: {error}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="top-rated-restaurants">
@@ -170,50 +127,58 @@ const TopRatedRestaurants = () => {
           </a>
         </div>
         
-        <div className="restaurants-slider">
-          {restaurants.map((restaurant) => (
-            <div key={restaurant.id} className="restaurant-card">
-              <div className="restaurant-image">
-                <img src={restaurant.image} alt={restaurant.name} />
-                {restaurant.badges.map((badge, index) => (
-                  <div key={index} className={`badge ${badge.toLowerCase().replace(' ', '-')}`}>
-                    {badge}
-                  </div>
-                ))}
-              </div>
-              <div className="restaurant-info">
-                <h3 className="restaurant-name">{restaurant.name}</h3>
-                <p className="restaurant-details">{restaurant.cuisine} • {restaurant.location}</p>
-                <div className="restaurant-rating">
-                  <FontAwesomeIcon icon={faStar} className="star-icon" />
-                  <span className="rating-res">{restaurant.rating}</span>
-                  <span className="reviews">({restaurant.reviews} reviews)</span>
-                </div>
-                <p className="price-range">{restaurant.price}</p>
-                <div className="restaurant-tags">
-                  {restaurant.tags.map((tag, index) => (
-                    <span key={index} className="tag">{tag}</span>
+        {restaurants.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p>No top-rated restaurants available.</p>
+          </div>
+        ) : (
+          <div className="restaurants-slider">
+            {restaurants.map((restaurant) => (
+              <div key={restaurant.id} className="restaurant-card">
+                <div className="restaurant-image">
+                  <img src={restaurant.image} alt={restaurant.name} />
+                  {restaurant.badges && Array.isArray(restaurant.badges) && restaurant.badges.map((badge, index) => (
+                    <div key={index} className={`badge ${badge.toLowerCase().replace(' ', '-')}`}>
+                      {badge}
+                    </div>
                   ))}
                 </div>
-                <div className="restaurant-actions">
-                  <button 
-                    className="view-details-btn"
-                    onClick={() => navigate(`/restaurant/${restaurant.id}`)}
-                  >
-                    Details
-                  </button>
-                  <button 
-                    className="reserve-btn"
-                    onClick={() => navigate('/reservation')}
-                    type="button"
-                  >
-                    Reserve
-                  </button>
+                <div className="restaurant-info">
+                  <h3 className="restaurant-name">{restaurant.name}</h3>
+                  <p className="restaurant-details">{restaurant.cuisine} • {restaurant.location}</p>
+                  <div className="restaurant-rating">
+                    <FontAwesomeIcon icon={faStar} className="star-icon" />
+                    <span className="rating-res">{restaurant.rating}</span>
+                    <span className="reviews">({restaurant.reviews} reviews)</span>
+                  </div>
+                  <p className="price-range">{restaurant.price}</p>
+                  {restaurant.tags && Array.isArray(restaurant.tags) && restaurant.tags.length > 0 && (
+                    <div className="restaurant-tags">
+                      {restaurant.tags.map((tag, index) => (
+                        <span key={index} className="tag">{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="restaurant-actions">
+                    <button 
+                      className="view-details-btn"
+                      onClick={() => navigate(`/restaurant/${restaurant.id}`)}
+                    >
+                      Details
+                    </button>
+                    <button 
+                      className="reserve-btn"
+                      onClick={() => navigate('/reservation')}
+                      type="button"
+                    >
+                      Reserve
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

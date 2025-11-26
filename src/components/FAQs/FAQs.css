@@ -151,6 +151,33 @@
   font-size: 0.95rem;
 }
 
+/* Loading, Error, and Empty States */
+.faqs-loading,
+.faqs-error,
+.faqs-empty {
+  padding: 2rem;
+  text-align: center;
+  font-size: 1.1rem;
+  color: #6B7280;
+}
+
+.faqs-loading {
+  color: #DC2626;
+}
+
+.faqs-error {
+  color: #DC2626;
+  background-color: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.faqs-empty {
+  color: #9CA3AF;
+  font-style: italic;
+}
+
 /* Quote Section */
 .quote-section {
   display: flex;

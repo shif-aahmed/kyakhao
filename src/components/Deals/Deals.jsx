@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { getActivePromotions, applyPromoCode, getCart } from '../../api';
 import './Deals.css';
 
 const Deals = () => {
@@ -10,89 +11,71 @@ const Deals = () => {
   const [priceMax, setPriceMax] = useState(80);
   const [spiceLevel, setSpiceLevel] = useState(2);
   const [minRating, setMinRating] = useState(3);
+  const [deals, setDeals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [applyingPromoId, setApplyingPromoId] = useState(null);
+  const [promoMessage, setPromoMessage] = useState({ id: null, message: '', type: '' });
 
-  const deals = [
-    {
-      id: 1,
-      title: "Delicious Pizza Deal",
-      description: "Get 2 Large Pizzas for the price of 1 at Pizza Palace. Perfect for family dinner!",
-      couponCode: "PIZZADEAL50",
-      expirationDate: "12/31/2024",
-      isPopular: true,
-      cuisine: 'Italian',
-      price: 40,
-      spiceLevel: 1,
-      rating: 4.5,
-      tag: 'new'
-    },
-    {
-      id: 2,
-      title: "Coffee & Croissant Combo",
-      description: "Enjoy a fresh brew and a pastry at Cafe Daily. Start your day right!",
-      couponCode: "CAFEDESK10",
-      expirationDate: "11/15/2024",
-      isPopular: false,
-      cuisine: 'Cafe',
-      price: 12,
-      spiceLevel: 0,
-      rating: 4.1,
-      tag: 'trending'
-    },
-    {
-      id: 3,
-      title: "Sushi Night Special",
-      description: "20% off all Sushi rolls and Sashimi platters every Tuesday and Thursday.",
-      couponCode: "SUSHI20OFF",
-      expirationDate: "01/30/2025",
-      isPopular: true,
-      cuisine: 'Japanese',
-      price: 28,
-      spiceLevel: 1,
-      rating: 4.7,
-      tag: 'underrated'
-    },
-    {
-      id: 4,
-      title: "Burger Bonanza",
-      description: "Buy one burger, get one free at The Burger Hub. Valid on all classic burgers.",
-      couponCode: "BBHUBOGO",
-      expirationDate: "10/20/2024",
-      isPopular: false,
-      cuisine: 'American',
-      price: 18,
-      spiceLevel: 2,
-      rating: 4.0,
-      tag: 'trending'
-    },
-    {
-      id: 5,
-      title: "Dessert Delight",
-      description: "Sweeten your meal with a complimentary dessert at The Sweet Spot. Any dessert of your choice.",
-      couponCode: "SWEETFREE",
-      expirationDate: "12/01/2024",
-      isPopular: false,
-      cuisine: 'Bakery',
-      price: 10,
-      spiceLevel: 0,
-      rating: 3.8,
-      tag: 'new'
-    },
-    {
-      id: 6,
-      title: "Healthy Meal Prep",
-      description: "15% off your first order from Green Grub meal delivery service. Eat healthy, live better!",
-      couponCode: "GREENGRUB15",
-      expirationDate: "09/30/2024",
-      isPopular: true,
-      cuisine: 'Healthy',
-      price: 30,
-      spiceLevel: 1,
-      rating: 4.3,
-      tag: 'underrated'
-    }
-  ];
+  // Fetch active promotions from API
+  useEffect(() => {
+    const fetchActivePromotions = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const data = await getActivePromotions();
+        
+        // Handle different response formats
+        let promotionsData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            promotionsData = JSON.parse(data);
+          } catch (e) {
+            promotionsData = [];
+          }
+        } else if (Array.isArray(data)) {
+          promotionsData = data;
+        } else if (data && Array.isArray(data.items)) {
+          promotionsData = data.items;
+        } else if (data && Array.isArray(data.promotions)) {
+          promotionsData = data.promotions;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          promotionsData = data.data;
+        } else {
+          promotionsData = [];
+        }
+        
+        // Map API response to component format
+        const mappedDeals = promotionsData.map((promo, index) => ({
+          id: promo.id || promo.promotion_id || promo._id || index + 1,
+          title: promo.title || promo.name || promo.promotion_title || '',
+          description: promo.description || promo.details || promo.promotion_description || '',
+          couponCode: promo.coupon_code || promo.code || promo.couponCode || '',
+          expirationDate: promo.expiration_date || promo.expires_at || promo.end_date || promo.expirationDate || '',
+          isPopular: promo.is_popular || promo.isPopular || promo.featured || false,
+          cuisine: promo.cuisine || promo.category || 'All',
+          price: promo.price || promo.amount || 0,
+          spiceLevel: promo.spice_level || promo.spiceLevel || 0,
+          rating: promo.rating || promo.avg_rating || 0,
+          tag: promo.tag || promo.type || 'all'
+        }));
+        
+        setDeals(mappedDeals);
+      } catch (err) {
+        console.error('Error fetching active promotions:', err);
+        setError(err.message || 'Failed to load promotions');
+        setDeals([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const cuisines = useMemo(() => ['All', ...Array.from(new Set(deals.map(d => d.cuisine)))], []);
+    fetchActivePromotions();
+  }, []);
+
+  const cuisines = useMemo(() => ['All', ...Array.from(new Set(deals.map(d => d.cuisine).filter(Boolean)))], [deals]);
 
   const CustomSelect = ({ value, options, onChange }) => {
     const [open, setOpen] = useState(false);
@@ -162,8 +145,72 @@ const Deals = () => {
     }, 2000);
   };
 
-  const handleApplyCoupon = (deal) => {
-    alert(`Coupon ${deal.couponCode} applied successfully!`);
+  const handleApplyCoupon = async (deal) => {
+    if (!deal.couponCode) {
+      setPromoMessage({ id: deal.id, message: 'No coupon code available', type: 'error' });
+      setTimeout(() => setPromoMessage({ id: null, message: '', type: '' }), 3000);
+      return;
+    }
+
+    try {
+      setApplyingPromoId(deal.id);
+      setPromoMessage({ id: null, message: '', type: '' });
+
+      // Fetch cart to get order amount and dish IDs
+      let orderAmount = 0;
+      let dishIds = [];
+
+      try {
+        const cartData = await getCart();
+        let cartItems = [];
+        
+        if (typeof cartData === 'string') {
+          try {
+            const parsed = JSON.parse(cartData);
+            cartItems = parsed.items || parsed.cart_items || [];
+          } catch (e) {
+            cartItems = [];
+          }
+        } else if (cartData && Array.isArray(cartData.items)) {
+          cartItems = cartData.items;
+        } else if (cartData && Array.isArray(cartData)) {
+          cartItems = cartData;
+        } else if (cartData && cartData.data && Array.isArray(cartData.data.items)) {
+          cartItems = cartData.data.items;
+        } else if (cartData && cartData.cart && Array.isArray(cartData.cart.items)) {
+          cartItems = cartData.cart.items;
+        }
+
+        if (cartItems.length > 0) {
+          orderAmount = cartItems.reduce((sum, item) => {
+            const price = item.price || item.dish?.price || item.unit_price || 0;
+            const quantity = item.quantity || 1;
+            return sum + (price * quantity);
+          }, 0);
+          
+          dishIds = cartItems
+            .map(item => item.dish_id || item.dish?.id || item.id)
+            .filter(id => id);
+        }
+      } catch (cartErr) {
+        // If cart fetch fails, continue with default values
+        console.log('Could not fetch cart, using default values');
+      }
+
+      const data = await applyPromoCode({
+        promo_code: deal.couponCode,
+        order_amount: orderAmount,
+        dish_ids: dishIds
+      });
+      setPromoMessage({ id: deal.id, message: 'Promo code applied successfully!', type: 'success' });
+      setTimeout(() => setPromoMessage({ id: null, message: '', type: '' }), 3000);
+    } catch (err) {
+      console.error('Error applying promo code:', err);
+      setPromoMessage({ id: deal.id, message: err.message || 'Failed to apply promo code', type: 'error' });
+      setTimeout(() => setPromoMessage({ id: null, message: '', type: '' }), 3000);
+    } finally {
+      setApplyingPromoId(null);
+    }
   };
 
   return (
@@ -202,44 +249,63 @@ const Deals = () => {
           </div>
         </div>
         
-        <div className="deals-grid">
-          {filteredDeals.map((deal) => (
-            <div key={deal.id} className="deal-card">
-              {deal.isPopular && (
-                <div className="popular-tag">Popular Offer</div>
-              )}
-              
-              <h3 className="deal-title">{deal.title}</h3>
-              <p className="deal-description">{deal.description}</p>
-              
-              <div className="coupon-section">
-                <div className="coupon-code-field">
-                  <span className="coupon-code">{deal.couponCode}</span>
-                  <button 
-                    className="copy-btn"
-                    onClick={() => handleCopyCode(deal.couponCode, deal.id)}
-                  >
-                    <FontAwesomeIcon 
-                      icon={copiedCodes[deal.id] ? faCheck : faCopy} 
-                      className="copy-icon"
-                    />
-                  </button>
+        {loading && (
+          <div className="deals-loading">Loading promotions...</div>
+        )}
+        {error && (
+          <div className="deals-error">Error: {error}</div>
+        )}
+        {!loading && !error && filteredDeals.length === 0 && (
+          <div className="deals-empty">No active promotions available at the moment.</div>
+        )}
+        {!loading && !error && filteredDeals.length > 0 && (
+          <div className="deals-grid">
+            {filteredDeals.map((deal) => (
+              <div key={deal.id} className="deal-card">
+                {deal.isPopular && (
+                  <div className="popular-tag">Popular Offer</div>
+                )}
+                
+                <h3 className="deal-title">{deal.title}</h3>
+                <p className="deal-description">{deal.description}</p>
+                
+                <div className="coupon-section">
+                  <div className="coupon-code-field">
+                    <span className="coupon-code">{deal.couponCode}</span>
+                    <button 
+                      className="copy-btn"
+                      onClick={() => handleCopyCode(deal.couponCode, deal.id)}
+                    >
+                      <FontAwesomeIcon 
+                        icon={copiedCodes[deal.id] ? faCheck : faCopy} 
+                        className="copy-icon"
+                      />
+                    </button>
+                  </div>
                 </div>
+                
+                {deal.expirationDate && (
+                  <div className="expiration-date">
+                    Expires: {deal.expirationDate}
+                  </div>
+                )}
+                
+                <button 
+                  className="apply-coupon-btn"
+                  onClick={() => handleApplyCoupon(deal)}
+                  disabled={applyingPromoId === deal.id}
+                >
+                  {applyingPromoId === deal.id ? 'Applying...' : 'Apply Coupon'}
+                </button>
+                {promoMessage.id === deal.id && (
+                  <div className={`promo-message ${promoMessage.type}`}>
+                    {promoMessage.message}
+                  </div>
+                )}
               </div>
-              
-              <div className="expiration-date">
-                Expires: {deal.expirationDate}
-              </div>
-              
-              <button 
-                className="apply-coupon-btn"
-                onClick={() => handleApplyCoupon(deal)}
-              >
-                Apply Coupon
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faFacebookF, 
@@ -12,7 +12,23 @@ import './Footer.css';
 
 const Footer = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const isExplorePage = location.pathname === '/explore';
+
+  const handleAskAIClick = () => {
+    // Save current path for redirect after sign in
+    try {
+      sessionStorage.setItem('tasteOriginPath', location.pathname);
+    } catch {
+      // ignore storage errors
+    }
+
+    // Navigate to AI picks - the AIPicks page will handle the same flow:
+    // - Check if signed in, show PersonalizeModal if not
+    // - Check subscription, navigate to pricing if no subscription
+    // - Show TasteSurveyModal if needed, or show AI Picks content
+    navigate('/ai-picks', { replace: true });
+  };
 
   return (
     <footer className="footer">
@@ -88,7 +104,7 @@ const Footer = () => {
 
           {/* Red Icon - On All Pages */}
             <div className="red-icon-container">
-            <div className="red-icon">
+            <div className="red-icon" onClick={handleAskAIClick} style={{ cursor: 'pointer' }}>
               <svg width="110" height="51" viewBox="0 0 146 68" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_dd_871_1824)">
 <rect x="2" y="2" width="142" height="64" rx="32" fill="#D42814"/>

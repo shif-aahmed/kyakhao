@@ -1,81 +1,81 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { listRestaurants } from '../../api';
 import './AllReservation.css';
 import SidebarReserveTable from '../SidebarReserveTable/SidebarReserveTable';
-
-const restaurants = [
-  {
-    id: 1,
-    name: 'Sakura Sushi Bar',
-    cuisine: 'Japanese',
-    location: 'Clifton',
-    rating: 4.8,
-    reviews: 317,
-    timeSlots: ['7:30 PM', '8:30 PM', '9:30 PM'],
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2070',
-    premium: true,
-  },
-  {
-    id: 2,
-    name: 'The Grand Bistro',
-    cuisine: 'Italian',
-    location: 'DHA Phase 6',
-    rating: 4.7,
-    reviews: 363,
-    timeSlots: ['7:30 PM', '8:00 PM', '8:30 PM'],
-    image: 'https://images.unsplash.com/photo-1652195960911-c9f55224bd89?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1974',
-    premium: true,
-  },
-  {
-    id: 3,
-    name: 'Olive Tree Cafe',
-    cuisine: 'Mediterranean',
-    location: 'DHA Phase 6',
-    rating: 4.6,
-    reviews: 110,
-    timeSlots: ['7:00 PM', '8:00 PM', '9:00 PM'],
-    image: 'https://images.unsplash.com/photo-1647109063447-e01ab743ee8f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1932',
-    premium: true,
-  },
-  {
-    id: 4,
-    name: 'Lahori Delights',
-    cuisine: 'Pakistani',
-    location: 'Gulshan-e-Iqbal',
-    rating: 4.5,
-    reviews: 259,
-    timeSlots: ['7:30 PM', '8:00 PM', '8:30 PM'],
-    image: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1170',
-    premium: true,
-  },
-  {
-    id: 5,
-    name: 'Spicy Wok House',
-    cuisine: 'Chinese',
-    location: 'Clifton',
-    rating: 4.2,
-    reviews: 271,
-    timeSlots: ['7:00 PM', '8:00 PM', '9:00 PM'],
-    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NzEyNjZ8MHwxfHNlYXJjaHwxfHxjaGluZXNlJTIwcmVzdGF1cmFudHxlbnwwfDB8fHwxNzA2NjkyNjU3fDA&ixlib=rb-4.0.3&q=80&w=1080',
-    premium: true,
-  },
-  {
-    id: 6,
-    name: 'Curry Haven',
-    cuisine: 'Indian',
-    location: 'Bahria Town',
-    rating: 4.1,
-    reviews: 273,
-    timeSlots: ['6:30 PM', '7:30 PM', '8:30 PM'],
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NzEyNjZ8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjByZXN0YXVyYW50fGVufDB8MHx8fDE3MDY2OTI2NTd8MA&ixlib=rb-4.0.3&q=80&w=1080',
-    premium: true,
-  },
-];
 
 const AllReservation = ({ filters = {}, sortBy = 'Top Rated' }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
+  const [restaurants, setRestaurants] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+
+  // Fetch restaurants from API
+  useEffect(() => {
+    const fetchRestaurants = async () => {
+      try {
+        setLoading(true);
+        const params = {
+          limit: 100,
+          offset: 0
+        };
+        
+        // Apply filters
+        if (filters.city) {
+          params.city = filters.city;
+        }
+        if (typeof filters.minRating === 'number') {
+          params.min_rating = filters.minRating;
+        }
+        
+        // Apply sort
+        if (sortBy === 'Top Rated') {
+          params.sort = '-rating'; // Assuming API supports negative for descending
+        } else if (sortBy === 'Newest') {
+          params.sort = '-id';
+        }
+        
+        const data = await listRestaurants(params);
+        
+        // Handle different response formats
+        let restaurantsData = [];
+        
+        if (Array.isArray(data)) {
+          restaurantsData = data;
+        } else if (data && Array.isArray(data.items)) {
+          restaurantsData = data.items;
+        } else if (data && Array.isArray(data.restaurants)) {
+          restaurantsData = data.restaurants;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          restaurantsData = data.data;
+        }
+        
+        // Map API response to component format
+        const mappedRestaurants = restaurantsData.map(restaurant => ({
+          id: restaurant.id,
+          name: restaurant.name || 'Unknown Restaurant',
+          cuisine: restaurant.cuisine?.name || restaurant.cuisine_name || restaurant.cuisine || 'Unknown',
+          location: restaurant.city || restaurant.address || restaurant.location || 'Unknown',
+          rating: restaurant.rating || restaurant.average_rating || 0,
+          reviews: restaurant.review_count || restaurant.reviews || 0,
+          timeSlots: restaurant.time_slots || ['7:30 PM', '8:30 PM', '9:30 PM'], // Default time slots
+          image: restaurant.image || restaurant.image_url || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2070',
+          premium: restaurant.premium || restaurant.is_premium || false
+        }));
+        
+        setRestaurants(mappedRestaurants);
+      } catch (err) {
+        console.error('Error fetching restaurants:', err);
+        // Fallback to empty array on error
+        setRestaurants([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRestaurants();
+  }, [filters, sortBy]);
 
   useEffect(() => {
     if (sidebarOpen) {
@@ -100,16 +100,15 @@ const AllReservation = ({ filters = {}, sortBy = 'Top Rated' }) => {
     setSelectedRestaurant(null);
   };
 
-  // Apply filters
+  // Apply filters (client-side filtering for premium only, as API handles city and min_rating)
   const filtered = React.useMemo(() => {
     return restaurants.filter(r => {
       if (filters.premiumOnly && !r.premium) return false;
-      if (typeof filters.minRating === 'number' && r.rating < filters.minRating) return false;
       return true;
     });
-  }, [filters]);
+  }, [restaurants, filters]);
 
-  // Apply sorting
+  // Apply sorting (client-side sorting for options not supported by API)
   const sorted = React.useMemo(() => {
     const list = [...filtered];
     switch (sortBy) {
@@ -127,11 +126,28 @@ const AllReservation = ({ filters = {}, sortBy = 'Top Rated' }) => {
     }
   }, [filtered, sortBy]);
 
+  if (loading) {
+    return (
+      <section className="all-reservation-section">
+        <div className="container">
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p>Loading restaurants...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="all-reservation-section">
       <div className="container">
         <div className="all-reservation-grid">
-          {sorted.map((restaurant) => (
+          {sorted.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '2rem', width: '100%' }}>
+              <p>No restaurants found.</p>
+            </div>
+          ) : (
+            sorted.map((restaurant) => (
             <div key={restaurant.id} className="all-reservation-card">
               <div className="all-reservation-image-container">
                 <img src={restaurant.image} alt={restaurant.name} className="all-reservation-image" />
@@ -183,7 +199,8 @@ const AllReservation = ({ filters = {}, sortBy = 'Top Rated' }) => {
                 </div>
               </div>
             </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
       

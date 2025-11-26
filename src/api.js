@@ -10,7 +10,7 @@ const getApiBaseUrl = () => {
     return envUrl;
   }
   
-  return 'http://localhost:5000';
+  return 'https://kyakhao-api.vertexaitec.com';
 };
 
 const API_BASE_URL = getApiBaseUrl();
@@ -111,6 +111,23 @@ export const submitUserAllergies = async (allergies) => {
     method: 'POST',
     headers: getHeaders(),
     body: JSON.stringify({ allergies })
+  });
+  return handleResponse(response);
+};
+
+// ==================== User Personalization ====================
+export const getUserPersonalization = async (userId) => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/users/${userId}/personalization`, {
+    headers: getHeaders()
+  });
+  return handleResponse(response);
+};
+
+export const updateUserPersonalization = async (userId, personalizationData) => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/users/${userId}/personalization`, {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify(personalizationData)
   });
   return handleResponse(response);
 };
@@ -258,6 +275,51 @@ export const listCuisines = async (limit = 20, offset = 0, sort = null) => {
 
 export const getCuisine = async (cuisineId) => {
   const response = await fetch(`${API_BASE_URL}/api/v1/cuisines/${cuisineId}`);
+  return handleResponse(response);
+};
+
+// ==================== Restaurants ====================
+export const listRestaurants = async (params = {}) => {
+  const queryParams = new URLSearchParams();
+  
+  if (params.city) queryParams.append('city', params.city);
+  if (params.min_rating !== undefined && params.min_rating !== null) {
+    queryParams.append('min_rating', params.min_rating.toString());
+  }
+  if (params.limit) queryParams.append('limit', params.limit.toString());
+  if (params.offset) queryParams.append('offset', params.offset.toString());
+  if (params.sort) queryParams.append('sort', params.sort);
+  
+  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/?${queryParams.toString()}`);
+  return handleResponse(response);
+};
+
+export const getTopRatedRestaurants = async (limit = 10) => {
+  const params = new URLSearchParams();
+  params.append('limit', limit.toString());
+  
+  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/top-rated?${params.toString()}`);
+  return handleResponse(response);
+};
+
+export const getNearbyRestaurants = async (latitude, longitude, params = {}) => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('latitude', latitude.toString());
+  queryParams.append('longitude', longitude.toString());
+  
+  if (params.radius_km) {
+    queryParams.append('radius_km', params.radius_km.toString());
+  }
+  if (params.limit) {
+    queryParams.append('limit', params.limit.toString());
+  }
+  
+  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/nearby?${queryParams.toString()}`);
+  return handleResponse(response);
+};
+
+export const getRestaurant = async (restaurantId) => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/${restaurantId}`);
   return handleResponse(response);
 };
 

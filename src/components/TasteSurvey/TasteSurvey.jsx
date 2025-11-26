@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getAllergies, submitUserAllergies } from '../../api';
 import './TasteSurvey.css';
 import TasteSurveyCompletion from '../TasteSurveyCompletion/TasteSurveyCompletion';
 
@@ -9,6 +10,9 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
   const [selectedSpiceLevel, setSelectedSpiceLevel] = useState('');
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [showCompletion, setShowCompletion] = useState(false);
+  const [allergyOptions, setAllergyOptions] = useState([]);
+  const [allergiesLoading, setAllergiesLoading] = useState(false);
+  const [allergiesMap, setAllergiesMap] = useState(new Map()); // Map allergy names to IDs
 
   const cuisineOptions = [
     'Pakistani',
@@ -33,18 +37,89 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
     'Extra Spicy'
   ];
 
-  const allergyOptions = [
-    'Wheat',
-    'Peanut',
-    'Milk',
-    'Eggs'
-  ];
+  // Fetch allergies from API
+  useEffect(() => {
+    const fetchAllergies = async () => {
+      try {
+        setAllergiesLoading(true);
+        const data = await getAllergies();
+        
+        // Handle different response formats
+        let allergiesData = [];
+        
+        if (Array.isArray(data)) {
+          allergiesData = data;
+        } else if (data && Array.isArray(data.items)) {
+          allergiesData = data.items;
+        } else if (data && Array.isArray(data.allergies)) {
+          allergiesData = data.allergies;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          allergiesData = data.data;
+        } else {
+          allergiesData = [];
+        }
+        
+        // Map API response to component format (using name for display)
+        const mappedAllergies = allergiesData.map((allergy) => ({
+          id: allergy.id,
+          name: allergy.name || '',
+          identifier: allergy.identifier || ''
+        }));
+        
+        // Create a map from allergy name to ID for later submission
+        const nameToIdMap = new Map();
+        mappedAllergies.forEach(allergy => {
+          if (allergy.name && allergy.id) {
+            nameToIdMap.set(allergy.name, allergy.id);
+          }
+        });
+        setAllergiesMap(nameToIdMap);
+        
+        // Extract names for the options array (component uses names for selection)
+        const allergyNames = mappedAllergies.map(a => a.name).filter(Boolean);
+        setAllergyOptions(allergyNames);
+      } catch (err) {
+        console.error('Error fetching allergies:', err);
+        // Fallback to default options on error
+        setAllergyOptions(['Wheat', 'Peanut', 'Milk', 'Eggs']);
+      } finally {
+        setAllergiesLoading(false);
+      }
+    };
 
-  const handleNext = () => {
+    fetchAllergies();
+  }, []);
+
+  const submitAllergiesToAPI = async (allergyNames) => {
+    if (!allergyNames || allergyNames.length === 0) {
+      // Submit empty array if no allergies selected
+      try {
+        await submitUserAllergies([]);
+      } catch (err) {
+        console.error('Error submitting allergies:', err);
+      }
+      return;
+    }
+
+    // Map allergy names to UUIDs
+    const allergyIds = allergyNames
+      .map(name => allergiesMap.get(name))
+      .filter(id => id); // Filter out any undefined IDs
+
+    try {
+      await submitUserAllergies(allergyIds);
+    } catch (err) {
+      console.error('Error submitting allergies:', err);
+      // Continue even if submission fails
+    }
+  };
+
+  const handleNext = async () => {
     if (currentStep < 4) {
       setCurrentStep(currentStep + 1);
     } else {
-      // Survey completed - show completion modal
+      // Survey completed - submit allergies and show completion modal
+      await submitAllergiesToAPI(selectedAllergies);
       setShowCompletion(true);
     }
   };
@@ -55,7 +130,8 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
     }
   };
 
-  const handleSkip = () => {
+  const handleSkip = async () => {
+    await submitAllergiesToAPI(selectedAllergies);
     onComplete({
       cuisine: selectedCuisine,
       restaurant: selectedRestaurant,
@@ -64,8 +140,9 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
     });
   };
 
-  const handleViewSuggestions = () => {
+  const handleViewSuggestions = async () => {
     setShowCompletion(false);
+    await submitAllergiesToAPI(selectedAllergies);
     onComplete({
       cuisine: selectedCuisine,
       restaurant: selectedRestaurant,

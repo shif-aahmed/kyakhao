@@ -209,3 +209,33 @@
   transform: translateY(-4px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
+
+.featured-dishes-loading,
+.featured-dishes-error,
+.featured-dishes-empty,
+.top-rated-dishes-loading,
+.top-rated-dishes-error,
+.top-rated-dishes-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  font-size: 1.1rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.featured-dishes-loading,
+.top-rated-dishes-loading {
+  color: #666;
+}
+
+.featured-dishes-error,
+.top-rated-dishes-error {
+  color: #d32f2f;
+}
+
+.featured-dishes-empty,
+.top-rated-dishes-empty {
+  color: #999;
+}

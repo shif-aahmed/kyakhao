@@ -104,6 +104,25 @@
   font-family: 'Inter', sans-serif;
 }
 
+.dishes-loading,
+.dishes-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  font-size: 1.1rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.dishes-loading {
+  color: #666;
+}
+
+.dishes-error {
+  color: #d32f2f;
+}
+
 
 
 

@@ -184,6 +184,474 @@
   transform: translateY(0);
 }
 
+/* Subscriptions Card Styles */
+.subscriptions-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+
+.subscriptions-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.subscriptions-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0 0 1.5rem 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.subscriptions-loading,
+.subscriptions-error,
+.subscriptions-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: #6B7280;
+  font-size: 0.95rem;
+}
+
+.subscriptions-error {
+  color: #DC2626;
+  background-color: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  border-radius: 8px;
+}
+
+.subscriptions-empty {
+  color: #9CA3AF;
+  font-style: italic;
+}
+
+.subscriptions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.subscription-item {
+  padding: 1rem;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.subscription-item:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.subscription-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.subscription-plan {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2d3748;
+  font-family: 'Inter', sans-serif;
+}
+
+.subscription-status {
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  text-transform: capitalize;
+}
+
+.subscription-status.active {
+  background: #10b981;
+  color: white;
+}
+
+.subscription-status.inactive {
+  background: #6b7280;
+  color: white;
+}
+
+.subscription-date {
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-family: 'Inter', sans-serif;
+  margin-top: 0.25rem;
+}
+
+.subscription-actions {
+  margin-top: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.subscription-change-plan-btn,
+.subscription-reactivate-btn,
+.subscription-cancel-btn {
+  background: #D42814;
+  color: white;
+  border: 1px solid #D42814;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  flex: 1;
+  min-width: 120px;
+}
+
+.subscription-change-plan-btn:hover:not(:disabled),
+.subscription-reactivate-btn:hover:not(:disabled),
+.subscription-cancel-btn:hover:not(:disabled) {
+  background: #911608;
+  border-color: #911608;
+  transform: translateY(-1px);
+}
+
+.subscription-change-plan-btn:disabled,
+.subscription-reactivate-btn:disabled,
+.subscription-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.subscription-cancel-btn {
+  background: #6b7280;
+  border-color: #6b7280;
+}
+
+.subscription-cancel-btn:hover:not(:disabled) {
+  background: #4b5563;
+  border-color: #4b5563;
+}
+
+/* Payments Card Styles */
+.payments-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+
+.payments-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.payments-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0 0 1.5rem 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.payments-loading,
+.payments-error,
+.payments-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: #6B7280;
+  font-size: 0.95rem;
+}
+
+.payments-error {
+  color: #DC2626;
+  background-color: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  border-radius: 8px;
+}
+
+.payments-empty {
+  color: #9CA3AF;
+  font-style: italic;
+}
+
+.payments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.payment-item {
+  padding: 1rem;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.payment-item:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.payment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.payment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.payment-description {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2d3748;
+  font-family: 'Inter', sans-serif;
+}
+
+.payment-amount {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #10b981;
+  font-family: 'Inter', sans-serif;
+}
+
+.payment-status {
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  text-transform: capitalize;
+}
+
+.payment-status.success {
+  background: #10b981;
+  color: white;
+}
+
+.payment-status.failed {
+  background: #ef4444;
+  color: white;
+}
+
+.payment-date {
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-family: 'Inter', sans-serif;
+  margin-top: 0.25rem;
+}
+
+.payment-actions {
+  margin-top: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.payment-invoice-btn,
+.payment-retry-btn {
+  background: #f7fafc;
+  color: #2d3748;
+  border: 1px solid #e2e8f0;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  flex: 1;
+  min-width: 120px;
+}
+
+.payment-invoice-btn:hover:not(:disabled),
+.payment-retry-btn:hover:not(:disabled) {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+  transform: translateY(-1px);
+}
+
+.payment-invoice-btn:disabled,
+.payment-retry-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.payment-retry-btn {
+  background: #D42814;
+  color: white;
+  border-color: #D42814;
+}
+
+.payment-retry-btn:hover:not(:disabled) {
+  background: #911608;
+  border-color: #911608;
+}
+
+/* Notifications Card Styles */
+.notifications-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+
+.notifications-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.notifications-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.notifications-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.mark-all-read-btn {
+  background: #D42814;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+}
+
+.mark-all-read-btn:hover:not(:disabled) {
+  background: #911608;
+  transform: translateY(-1px);
+}
+
+.mark-all-read-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.notifications-loading,
+.notifications-error,
+.notifications-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: #6B7280;
+  font-size: 0.95rem;
+}
+
+.notifications-error {
+  color: #DC2626;
+  background-color: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  border-radius: 8px;
+}
+
+.notifications-empty {
+  color: #9CA3AF;
+  font-style: italic;
+}
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.notification-item {
+  padding: 1rem;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.notification-item.unread {
+  background: #fef3c7;
+  border-color: #fbbf24;
+}
+
+.notification-item:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.notification-item.unread:hover {
+  background: #fde68a;
+  border-color: #f59e0b;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.notification-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2d3748;
+  font-family: 'Inter', sans-serif;
+  flex: 1;
+}
+
+.notification-badge {
+  background: #D42814;
+  color: white;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+}
+
+.notification-message {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin: 0.5rem 0 0 0;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.5;
+}
+
+.notification-date {
+  font-size: 0.85rem;
+  color: #9ca3af;
+  font-family: 'Inter', sans-serif;
+  margin-top: 0.5rem;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .user-profile-container {
@@ -197,7 +665,10 @@
   }
   
   .coupon-card,
-  .profile-card {
+  .profile-card,
+  .subscriptions-card,
+  .payments-card,
+  .notifications-card {
     padding: 1.5rem;
   }
   

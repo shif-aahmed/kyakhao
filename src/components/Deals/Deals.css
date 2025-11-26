@@ -169,6 +169,33 @@
   max-width: 100%;
 }
 
+/* Loading, Error, and Empty States */
+.deals-loading,
+.deals-error,
+.deals-empty {
+  padding: 3rem 2rem;
+  text-align: center;
+  font-size: 1.1rem;
+  color: #6B7280;
+}
+
+.deals-loading {
+  color: #DC2626;
+}
+
+.deals-error {
+  color: #DC2626;
+  background-color: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.deals-empty {
+  color: #9CA3AF;
+  font-style: italic;
+}
+
 .deal-card {
   background: white;
   border-radius: 12px;
@@ -289,6 +316,29 @@
 
 .apply-coupon-btn:active {
   transform: translateY(0);
+}
+
+.apply-coupon-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.promo-message {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.promo-message.success {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.promo-message.error {
+  background-color: #fee2e2;
+  color: #991b1b;
 }
 
 /* Responsive Design */

@@ -85,6 +85,31 @@
   font-family: 'Inter', sans-serif;
 }
 
+.contact-form-status {
+  padding: 0.875rem 1.2rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.contact-form-status.success {
+  background-color: #D1FAE5;
+  color: #065F46;
+  border: 1px solid #10B981;
+}
+
+.contact-form-status.error {
+  background-color: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #DC2626;
+}
+
+.send-message-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .send-message-btn {
   background-color: #dc2626;
   color: white;

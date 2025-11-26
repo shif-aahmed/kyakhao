@@ -730,6 +730,18 @@
   margin: 0;
 }
 
+/* Loading */
+.dish-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+  text-align: center;
+  font-size: 1.1rem;
+  color: #666;
+  font-family: 'Inter', sans-serif;
+}
+
 /* Not Found */
 .dish-not-found {
   display: flex;

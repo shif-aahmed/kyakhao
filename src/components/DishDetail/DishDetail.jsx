@@ -20,6 +20,13 @@ import {
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import './DishDetail.css';
 
+// Determine API base URL
+const API_BASE_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
+  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
+  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
+  'http://localhost:5000';
+
 const DishDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -27,6 +34,10 @@ const DishDetail = () => {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [activeTab, setActiveTab] = useState('description');
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [dish, setDish] = useState(null);
+  const [dishLoading, setDishLoading] = useState(true);
+  const [dishError, setDishError] = useState(null);
+  const [isAddingFavorite, setIsAddingFavorite] = useState(false);
 
   // Food items from Explore page - in real app, this would come from API
   const foodItems = [
@@ -224,119 +235,77 @@ const DishDetail = () => {
     }
   ];
 
-  // Sample dish data - in real app, this would come from API
-  const dishData = {
-    1: {
-      id: 1,
-      name: "Chicken Burger",
-      rating: 4.9,
-      reviews: 2952,
-      price: 18.99,
-      calories: 520,
-      description: "Juicy chicken patty cooked in smoky, creamy sauce with herbs and spices. Served in soft buns for a bold, tasty bite!",
-      images: [
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=600&fit=crop"
-      ],
-      restaurant: "Punjabi Dhaba",
-      cuisine: "Indian",
-      prepTime: "25 mins",
-      tags: ["Spicy", "Non Veg", "Fried", "Mild"],
-      restaurants: [
-        {
-          name: "Zouk",
-          logo: "https://via.placeholder.com/80",
-          description: "Experience our signature Chicken Burger with a unique blend of spices and creamy sauce."
-        },
-        {
-          name: "Howdy",
-          logo: "https://via.placeholder.com/80",
-          description: "Classic Chicken Burger served with our special sauce and fresh vegetables."
-        },
-        {
-          name: "McDon",
-          logo: "https://via.placeholder.com/80",
-          description: "Premium Chicken Burger with crispy patty and our signature toppings."
+  // Fetch dish details from API
+  useEffect(() => {
+    const fetchDish = async () => {
+      if (!id) return;
+      
+      try {
+        setDishLoading(true);
+        setDishError(null);
+        
+        const response = await fetch(`${API_BASE_URL}/api/v1/dishes/${id}`);
+        
+        if (!response.ok) {
+          throw new Error(`Failed to fetch dish: ${response.statusText}`);
         }
-      ]
-    },
-    2: {
-      id: 2,
-      name: "Butter Chicken",
-      rating: 4.7,
-      reviews: 89,
-      price: 18.99,
-      calories: 520,
-      description: "Creamy tomato-based curry with tender chicken pieces, a North Indian classic that's rich in flavor and perfect with naan bread.",
-      images: [
-        "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565299585323-38174c4a4b0e?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=800&h=600&fit=crop"
-      ],
-      restaurant: "Punjabi Dhaba",
-      cuisine: "Indian",
-      prepTime: "30 mins",
-      tags: ["Spicy", "Non Veg", "Fried", "Mild"],
-      restaurants: [
-        {
-          name: "Zouk",
-          logo: "https://via.placeholder.com/80",
-          description: "Experience our signature Butter Chicken with a unique blend of spices."
-        },
-        {
-          name: "Howdy",
-          logo: "https://via.placeholder.com/80",
-          description: "Classic Butter Chicken served with our special sauce."
-        },
-        {
-          name: "McDon",
-          logo: "https://via.placeholder.com/80",
-          description: "Premium Butter Chicken with authentic flavors."
+        
+        const data = await response.json();
+        
+        // Handle different response formats
+        let dishData = null;
+        
+        if (typeof data === 'string') {
+          try {
+            dishData = JSON.parse(data);
+          } catch (e) {
+            dishData = null;
+          }
+        } else if (data && data.data) {
+          dishData = data.data;
+        } else if (data && data.dish) {
+          dishData = data.dish;
+        } else {
+          dishData = data;
         }
-      ]
-    },
-    3: {
-      id: 3,
-      name: "Margherita Pizza",
-      rating: 4.5,
-      reviews: 156,
-      price: 14.50,
-      calories: 420,
-      description: "Classic Italian pizza with fresh mozzarella, tomato sauce, and basil. Simple yet delicious, made with authentic ingredients.",
-      images: [
-        "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565299585323-38174c4a4b0e?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&h=600&fit=crop"
-      ],
-      restaurant: "Pizzeria Roma",
-      cuisine: "Italian",
-      prepTime: "20 mins",
-      tags: ["Vegetarian", "Classic", "Fresh"],
-      restaurants: [
-        {
-          name: "Zouk",
-          logo: "https://via.placeholder.com/80",
-          description: "Experience our signature Margherita Pizza with fresh ingredients."
-        },
-        {
-          name: "Howdy",
-          logo: "https://via.placeholder.com/80",
-          description: "Classic Margherita Pizza served with our special sauce."
-        },
-        {
-          name: "McDon",
-          logo: "https://via.placeholder.com/80",
-          description: "Premium Margherita Pizza with authentic flavors."
+        
+        if (dishData) {
+          // Map API response to component format
+          const mappedDish = {
+            id: dishData.id || dishData.dish_id || id,
+            name: dishData.name || dishData.title || dishData.dish_name || 'Unknown Dish',
+            rating: dishData.rating || dishData.average_rating || dishData.avg_rating || 0,
+            reviews: dishData.reviews_count || dishData.review_count || dishData.reviews || 0,
+            price: dishData.price || dishData.unit_price || 0,
+            calories: dishData.calories || 520,
+            description: dishData.description || dishData.details || '',
+            images: dishData.images || (dishData.image || dishData.image_url || dishData.photo ? [dishData.image || dishData.image_url || dishData.photo] : []),
+            restaurant: dishData.restaurant?.name || dishData.restaurant_name || dishData.restaurant || 'Unknown Restaurant',
+            cuisine: dishData.cuisine?.name || dishData.cuisine_name || dishData.cuisine || 'International',
+            prepTime: dishData.prep_time || dishData.prepTime || dishData.preparation_time || '25 mins',
+            tags: dishData.tags || dishData.categories || []
+          };
+          
+          // Ensure images array has at least one image
+          if (mappedDish.images.length === 0) {
+            mappedDish.images = ["https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&h=600&fit=crop"];
+          }
+          
+          setDish(mappedDish);
+        } else {
+          throw new Error('Invalid dish data received');
         }
-      ]
-    }
-  };
+      } catch (err) {
+        console.error('Error fetching dish:', err);
+        setDishError(err.message || 'Failed to load dish');
+        setDish(null);
+      } finally {
+        setDishLoading(false);
+      }
+    };
 
-  const dish = dishData[id];
+    fetchDish();
+  }, [id]);
 
   // Map restaurant names to IDs for navigation
   const getRestaurantId = (restaurantName) => {
@@ -442,14 +411,68 @@ const DishDetail = () => {
   // Reset image index when dish changes
   useEffect(() => {
     setCurrentImageIndex(0);
-  }, [id]);
+  }, [dish]);
 
-  if (!dish) {
+  // Check if dish is in favorites
+  useEffect(() => {
+    const checkFavorite = async () => {
+      if (!dish || !dish.id) return;
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/check/${dish.id}`);
+        
+        if (!response.ok) {
+          // If check fails, assume not in favorites
+          setIsWishlisted(false);
+          return;
+        }
+        
+        const data = await response.json();
+        
+        // Handle different response formats
+        let isFavorite = false;
+        
+        if (typeof data === 'string') {
+          try {
+            const parsed = JSON.parse(data);
+            isFavorite = parsed.is_favorite || parsed.isFavorite || parsed.favorite || false;
+          } catch (e) {
+            // If string is "true" or "false", parse it
+            isFavorite = data.toLowerCase() === 'true';
+          }
+        } else if (typeof data === 'boolean') {
+          isFavorite = data;
+        } else if (data && typeof data === 'object') {
+          isFavorite = data.is_favorite || data.isFavorite || data.favorite || data.data === true || false;
+        }
+        
+        setIsWishlisted(isFavorite);
+      } catch (err) {
+        console.error('Error checking favorite status:', err);
+        // On error, assume not in favorites
+        setIsWishlisted(false);
+      }
+    };
+
+    checkFavorite();
+  }, [dish]);
+
+  if (dishLoading) {
     return (
-      <div className="dish-not-found">
-        <h2>Dish not found</h2>
-        <p>Dish ID: {id}</p>
-        <button onClick={() => navigate('/')}>Go back to home</button>
+      <div className="dish-detail-page">
+        <div className="dish-loading">Loading dish details...</div>
+      </div>
+    );
+  }
+
+  if (dishError || !dish) {
+    return (
+      <div className="dish-detail-page">
+        <div className="dish-not-found">
+          <h2>Dish not found</h2>
+          <p>{dishError || `Dish ID: ${id}`}</p>
+          <button onClick={() => navigate('/')}>Go back to home</button>
+        </div>
       </div>
     );
   }
@@ -466,8 +489,55 @@ const DishDetail = () => {
     console.log('Added to cart:', { dish, quantity });
   };
 
-  const handleWishlist = () => {
-    setIsWishlisted(!isWishlisted);
+  const handleWishlist = async () => {
+    if (!dish || !dish.id) return;
+    
+    try {
+      setIsAddingFavorite(true);
+      
+      if (isWishlisted) {
+        // Remove from favorites via API
+        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/${dish.id}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to remove favorite: ${response.statusText}`);
+        }
+        
+        // Successfully removed from favorites
+        setIsWishlisted(false);
+      } else {
+        // Add to favorites via API
+        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            dish_id: dish.id
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to add favorite: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Successfully added to favorites
+        setIsWishlisted(true);
+      }
+    } catch (err) {
+      console.error('Error updating favorites:', err);
+      // Show error but don't update UI state on failure
+      alert(`Failed to ${isWishlisted ? 'remove from' : 'add to'} favorites. Please try again.`);
+    } finally {
+      setIsAddingFavorite(false);
+    }
   };
 
   const handleShare = () => {
@@ -605,9 +675,10 @@ const DishDetail = () => {
               <button 
                 className="save-favorites-btn"
                 onClick={handleWishlist}
+                disabled={isAddingFavorite}
               >
                 <FontAwesomeIcon icon={isWishlisted ? faHeart : faHeartRegular} />
-                Save To Favorites
+                {isAddingFavorite ? 'Adding...' : 'Save To Favorites'}
               </button>
             </div>
 

@@ -207,6 +207,23 @@
   color: #1f2937;
 }
 
+.notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #D42814;
+  color: white;
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  min-width: 18px;
+  text-align: center;
+  line-height: 1.2;
+  border: 2px solid white;
+}
+
 
 /* Mobile Menu Toggle */
 .mobile-menu-toggle {

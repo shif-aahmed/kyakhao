@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import TasteSurveyModal from '../components/TasteSurveyModal/TasteSurveyModal'
 import HeroBanner from '../components/HeroBanner/HeroBanner'
 import ActionSection from '../components/ActionSection/ActionSection'
@@ -37,6 +37,7 @@ function Home() {
   const [currentVideo, setCurrentVideo] = useState(null)
   const [showTasteSurvey, setShowTasteSurvey] = useState(false)
   const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const handleVideoClick = (videoData) => {
     setCurrentVideo(videoData)
@@ -53,14 +54,23 @@ function Home() {
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   }, [activeTab]);
 
-  // Show taste survey modal if requested via navigation state
+  // Show taste survey modal if requested via navigation state or URL query parameter
   useEffect(() => {
-    if (location.state && location.state.showTasteSurvey) {
+    // Check URL query parameter
+    const tasteSurveyParam = searchParams.get('tasteSurvey')
+    if (tasteSurveyParam === 'true' || tasteSurveyParam === '1') {
+      setShowTasteSurvey(true)
+      // Remove query parameter from URL without page reload
+      searchParams.delete('tasteSurvey')
+      setSearchParams(searchParams, { replace: true })
+    }
+    // Check navigation state
+    else if (location.state && location.state.showTasteSurvey) {
       setShowTasteSurvey(true)
       // clear state so it doesn't persist on refresh
       window.history.replaceState({}, document.title)
     }
-  }, [location.state])
+  }, [location.state, searchParams, setSearchParams])
 
   // Switch to a requested tab (e.g., Restaurants) via navigation state
   useEffect(() => {

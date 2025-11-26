@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createReservation } from '../../api';
 import './SidebarReserveTable.css';
 
 // Determine API base URL
@@ -20,6 +21,8 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
   const [showWaitingModal, setShowWaitingModal] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [promoMessage, setPromoMessage] = useState({ message: '', type: '' });
+  const [isCreatingReservation, setIsCreatingReservation] = useState(false);
+  const [reservationError, setReservationError] = useState('');
 
   const timeSlots = [
     '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM',
@@ -38,20 +41,111 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
     return date.toLocaleDateString('en-US', options);
   };
 
-  const handleReserve = () => {
-    console.log('Reservation details:', {
-      restaurant: restaurant?.name || 'Premium Eats Downtown',
-      date: selectedDate,
-      time: selectedTime,
-      guests: guestCount,
-      occasion: selectedOccasion,
-      tableDecor,
-      selectedDecor,
-      couponCode
-    });
+  const buildReservationTimeIso = () => {
+    const todayIso = new Date().toISOString().split('T')[0];
+    const baseDate = selectedDate || todayIso;
+    const parsedDate = new Date(baseDate);
+    const [timePart, meridiem] = (selectedTime || '7:00 PM').split(' ');
+    const [hourPart, minutePart] = (timePart || '7:00').split(':');
+    let hour = parseInt(hourPart, 10);
+    const minute = parseInt(minutePart, 10) || 0;
 
-    onClose(); // close sidebar
-    setTimeout(() => setShowConfirmation(true), 300); // show confirmation popup
+    if (meridiem === 'PM' && hour < 12) {
+      hour += 12;
+    }
+    if (meridiem === 'AM' && hour === 12) {
+      hour = 0;
+    }
+
+    const normalizedDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    normalizedDate.setHours(hour, minute, 0, 0);
+    return normalizedDate.toISOString();
+  };
+
+  const getCustomerInfo = () => {
+    const defaultName = 'Guest';
+    const defaultEmail = 'guest@example.com';
+    const stored = sessionStorage.getItem('userData');
+
+    if (!stored) {
+      return { name: defaultName, email: defaultEmail };
+    }
+
+    try {
+      const parsed = JSON.parse(stored);
+      const name =
+        parsed.fullName ||
+        parsed.name ||
+        parsed.customer_name ||
+        parsed.customerName ||
+        defaultName;
+      const email = parsed.email || parsed.customer_email || parsed.user_email || defaultEmail;
+      return { name, email };
+    } catch (err) {
+      console.warn('Unable to parse userData for reservation', err);
+      return { name: defaultName, email: defaultEmail };
+    }
+  };
+
+  const buildSpecialRequests = () => {
+    const requests = [];
+    if (selectedOccasion) {
+      requests.push(`Occasion: ${selectedOccasion}`);
+    }
+    if (tableDecor) {
+      requests.push(`Decor plan: ${selectedDecor}`);
+    }
+    if (couponCode) {
+      requests.push(`Coupon: ${couponCode}`);
+    }
+    return requests.join(' | ');
+  };
+
+  const handleReserve = async () => {
+    if (isCreatingReservation) {
+      return;
+    }
+
+    const restaurantId = restaurant?.id || restaurant?.restaurant_id || restaurant?.restaurantId;
+
+    if (!restaurantId) {
+      setReservationError('Restaurant information is required to create a reservation.');
+      return;
+    }
+
+    const { name, email } = getCustomerInfo();
+    const reservationTime = buildReservationTimeIso();
+    const specialRequests = buildSpecialRequests();
+
+    const reservationPayload = {
+      restaurant_id: restaurantId,
+      customer_name: name,
+      customer_email: email,
+      reservation_time: reservationTime,
+      party_size: guestCount
+    };
+
+    if (specialRequests) {
+      reservationPayload.special_requests = specialRequests;
+    }
+
+    console.log('Reservation payload:', reservationPayload);
+
+    try {
+      setIsCreatingReservation(true);
+      setReservationError('');
+      setShowWaitingModal(true);
+      await createReservation(reservationPayload);
+      setShowWaitingModal(false);
+      onClose(); // close sidebar
+      setTimeout(() => setShowConfirmation(true), 300); // show confirmation popup
+    } catch (err) {
+      console.error('Error creating reservation:', err);
+      setShowWaitingModal(false);
+      setReservationError(err.message || 'Failed to create reservation. Please try again.');
+    } finally {
+      setIsCreatingReservation(false);
+    }
   };
 
   const closeConfirmation = () => setShowConfirmation(false);
@@ -357,9 +451,16 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
             </div>
 
             {/* Footer */}
+            {reservationError && (
+              <div className="reservation-error-message">{reservationError}</div>
+            )}
             <div className="sidebar-reserve-table-footer">
-              <button className="sidebar-reserve-table-reserve-btn" onClick={handleReserve}>
-                Reserve Table
+              <button
+                className="sidebar-reserve-table-reserve-btn"
+                onClick={handleReserve}
+                disabled={isCreatingReservation}
+              >
+                {isCreatingReservation ? 'Booking…' : 'Reserve Table'}
               </button>
               <button className="sidebar-reserve-table-cancel-btn" onClick={onClose}>
                 Cancel

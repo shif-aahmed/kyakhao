@@ -292,6 +292,15 @@ export const createOrderFromCart = async (orderPayload) => {
   return handleResponse(response);
 };
 
+export const createReservation = async (reservationData) => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/reservations`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(reservationData)
+  });
+  return handleResponse(response);
+};
+
 export const listUserOrders = async (limit = 20, offset = 0) => {
   const params = new URLSearchParams();
   params.append('limit', limit.toString());
@@ -309,6 +318,17 @@ export const getOrderDetails = async (orderId) => {
   }
 
   const response = await fetch(`${API_BASE_URL}/api/v1/orders/${orderId}`, {
+    headers: getHeaders()
+  });
+  return handleResponse(response);
+};
+
+export const getReservationDetails = async (reservationId) => {
+  if (!reservationId) {
+    throw new Error('Reservation ID is required to fetch reservation details.');
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/reservations/${reservationId}`, {
     headers: getHeaders()
   });
   return handleResponse(response);

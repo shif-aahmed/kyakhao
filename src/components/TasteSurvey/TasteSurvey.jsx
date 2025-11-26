@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getAllergies, submitUserAllergies, updateUserPersonalization, getUserPersonalization, listCuisines, listRestaurants } from '../../api';
+import { getAllergies, submitUserAllergies, updateUserAllergies, updateUserPersonalization, getUserPersonalization, listCuisines, listRestaurants } from '../../api';
 import './TasteSurvey.css';
 import TasteSurveyCompletion from '../TasteSurveyCompletion/TasteSurveyCompletion';
 
@@ -13,6 +13,7 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
   const [allergyOptions, setAllergyOptions] = useState([]);
   const [allergiesLoading, setAllergiesLoading] = useState(false);
   const [allergiesMap, setAllergiesMap] = useState(new Map()); // Map allergy names to IDs
+  const [allergiesNameToIdentifierMap, setAllergiesNameToIdentifierMap] = useState(new Map()); // Map allergy names to identifiers
   const [cuisinesMap, setCuisinesMap] = useState(new Map()); // Map cuisine names to IDs
   const [cuisinesIdToNameMap, setCuisinesIdToNameMap] = useState(new Map()); // Map cuisine IDs to names
   const [restaurantsMap, setRestaurantsMap] = useState(new Map()); // Map restaurant names to IDs
@@ -71,12 +72,17 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
         
         // Create a map from allergy name to ID for later submission
         const nameToIdMap = new Map();
+        const nameToIdentifierMap = new Map();
         mappedAllergies.forEach(allergy => {
           if (allergy.name && allergy.id) {
             nameToIdMap.set(allergy.name, allergy.id);
           }
+          if (allergy.name && allergy.identifier) {
+            nameToIdentifierMap.set(allergy.name, allergy.identifier);
+          }
         });
         setAllergiesMap(nameToIdMap);
+        setAllergiesNameToIdentifierMap(nameToIdentifierMap);
         
         // Extract names for the options array (component uses names for selection)
         const allergyNames = mappedAllergies.map(a => a.name).filter(Boolean);
@@ -234,23 +240,33 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
   }, [isOpen, cuisinesIdToNameMap]);
 
   const submitAllergiesToAPI = async (allergyNames) => {
-    if (!allergyNames || allergyNames.length === 0) {
-      // Submit empty array if no allergies selected
-      try {
-        await submitUserAllergies([]);
-      } catch (err) {
-        console.error('Error submitting allergies:', err);
-      }
-      return;
-    }
-
-    // Map allergy names to UUIDs
-    const allergyIds = allergyNames
-      .map(name => allergiesMap.get(name))
-      .filter(id => id); // Filter out any undefined IDs
-
     try {
-      await submitUserAllergies(allergyIds);
+      // Get user ID from sessionStorage
+      const userDataStr = sessionStorage.getItem('userData');
+      const userId = sessionStorage.getItem('userId');
+      
+      let actualUserId = userId;
+      if (!actualUserId && userDataStr) {
+        try {
+          const userData = JSON.parse(userDataStr);
+          actualUserId = userData.id || userData.user_id || userData.userId;
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+        }
+      }
+
+      if (!actualUserId) {
+        console.warn('User ID not found, skipping allergies update');
+        return;
+      }
+
+      // Map allergy names to identifiers (like "wheat", "milk", "nuts")
+      const allergyIdentifiers = allergyNames
+        .map(name => allergiesNameToIdentifierMap.get(name))
+        .filter(identifier => identifier); // Filter out any undefined identifiers
+
+      // Use the new PUT endpoint
+      await updateUserAllergies(actualUserId, allergyIdentifiers);
     } catch (err) {
       console.error('Error submitting allergies:', err);
       // Continue even if submission fails

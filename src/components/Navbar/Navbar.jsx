@@ -11,6 +11,7 @@ const Navbar = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [showPersonalizeModal, setShowPersonalizeModal] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [isSignedIn, setIsSignedIn] = useState(false);
   const navigate = useNavigate();
 
   const toggleMobileMenu = () => {
@@ -52,10 +53,23 @@ const Navbar = () => {
     setShowPersonalizeModal(false);
   };
 
+  // Check sign-in status
+  useEffect(() => {
+    const checkSignInStatus = () => {
+      const signedIn = sessionStorage.getItem('isSignedIn') === '1';
+      setIsSignedIn(signedIn);
+    };
+
+    checkSignInStatus();
+    // Check periodically for sign-in status changes
+    const interval = setInterval(checkSignInStatus, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   // Fetch unread notification count
   useEffect(() => {
     const fetchUnreadCount = async () => {
-      const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
+      const signedIn = sessionStorage.getItem('isSignedIn') === '1';
       
       if (!isSignedIn) {
         setUnreadCount(0);
@@ -139,7 +153,11 @@ const Navbar = () => {
               <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
             )}
           </div>
-          <a href="/signin" className="sign-in-btn" onClick={handleSignInClick}>Sign In</a>
+          {isSignedIn ? (
+            <Link to="/profile" className="sign-in-btn" onClick={closeMobileMenu}>Profile</Link>
+          ) : (
+            <a href="/signin" className="sign-in-btn" onClick={handleSignInClick}>Sign In</a>
+          )}
         </div>
 
         {/* Navigation Links */}

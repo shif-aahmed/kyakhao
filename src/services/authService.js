@@ -10,61 +10,91 @@
 // - Vite: import.meta.env.VITE_API_BASE_URL
 // - CRA: process.env.REACT_APP_API_BASE_URL (guarded)
 // - Fallbacks: window.__ENV__?.API_BASE_URL or hardcoded default
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000/v1';
+const getApiBaseUrl = () => {
+  const envUrl = 
+    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
+    (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
+    (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL);
+  
+  // Validate that the URL starts with http:// or https://
+  if (envUrl && (envUrl.startsWith('http://') || envUrl.startsWith('https://'))) {
+    return envUrl;
+  }
+  
+  return 'https://kyakhao-api.vertexaitec.com';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 /**
  * Sign Up - Register a new user
- * @param {Object} userData - { fullName, email, password }
+ * @param {Object} userData - { fullName, email, password, password_confirm }
  * @returns {Promise<Object>} - { success, message, data }
  */
 export const signUp = async (userData) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        fullName: userData.fullName,
+        name: userData.fullName,
         email: userData.email,
         password: userData.password,
+        password_confirm: userData.password_confirm || userData.password,
       }),
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
 
-    if (!response.ok) {
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 201) {
+      return {
+        success: true,
+        message: data.message || 'Sign up successful!',
+        data: {
+          email: userData.email,
+          otpSent: true,
+        },
+      };
+    }
+
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+
       return {
         success: false,
-        message: data.message || 'Sign up failed. Please try again.',
-        error: data.error || 'Unknown error',
+        message: errorMessages || data.message || 'Validation error while signing up.',
+        error: 'Validation error',
+        validationErrors,
       };
     }
 
     return {
-      success: true,
-      message: data.message || 'Sign up successful!',
-      data: {
-        userId: data.userId,
-        email: data.email,
-        otpSent: data.otpSent || false,
-      },
+      success: false,
+      message: data.message || 'Sign up failed. Please try again.',
+      error: data.error || 'Unknown error',
     };
   } catch (error) {
-    // Mock response when backend is not available
-    console.log('Backend not available, using mock response for signup');
+    console.error('Sign up error:', error);
     return {
-      success: true,
-      message: 'Sign up successful!',
-      data: {
-        userId: 'mock-user-' + Date.now(),
-        email: userData.email,
-        otpSent: true,
-      },
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
     };
   }
 };
@@ -76,7 +106,7 @@ export const signUp = async (userData) => {
  */
 export const signIn = async (credentials) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/signin`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -84,61 +114,88 @@ export const signIn = async (credentials) => {
       body: JSON.stringify({
         email: credentials.email,
         password: credentials.password,
-        rememberMe: credentials.rememberMe || false,
+        remember_me: credentials.rememberMe || false,
       }),
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
 
-    if (!response.ok) {
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200 && data.user && data.tokens) {
+      // Store auth tokens
+      const accessToken = data.tokens.access_token;
+      const refreshToken = data.tokens.refresh_token;
+
+      if (accessToken) {
+        if (credentials.rememberMe) {
+          localStorage.setItem('authToken', accessToken);
+          if (refreshToken) {
+            localStorage.setItem('refreshToken', refreshToken);
+          }
+        } else {
+          sessionStorage.setItem('authToken', accessToken);
+          if (refreshToken) {
+            sessionStorage.setItem('refreshToken', refreshToken);
+          }
+        }
+      }
+
+      // Store user data
+      if (data.user) {
+        sessionStorage.setItem('userData', JSON.stringify(data.user));
+        sessionStorage.setItem('isSignedIn', '1');
+        // Store user ID for personalization API
+        if (data.user.id) {
+          sessionStorage.setItem('userId', data.user.id);
+        }
+      }
+
       return {
-        success: false,
-        message: data.message || 'Invalid email or password.',
-        error: data.error || 'Authentication failed',
+        success: true,
+        message: 'Sign in successful!',
+        data: {
+          user: data.user,
+          token: accessToken,
+          refreshToken: refreshToken,
+        },
       };
     }
 
-    // Store auth token if provided
-    if (data.token) {
-      if (credentials.rememberMe) {
-        localStorage.setItem('authToken', data.token);
-      } else {
-        sessionStorage.setItem('authToken', data.token);
-      }
-    }
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
 
-    // Store user data
-    if (data.user) {
-      sessionStorage.setItem('userData', JSON.stringify(data.user));
+      return {
+        success: false,
+        message: errorMessages || data.message || 'Validation error while signing in.',
+        error: 'Validation error',
+        validationErrors,
+      };
     }
 
     return {
-      success: true,
-      message: data.message || 'Sign in successful!',
-      data: {
-        user: data.user,
-        token: data.token,
-      },
+      success: false,
+      message: data.message || 'Invalid email or password.',
+      error: data.error || 'Authentication failed',
     };
   } catch (error) {
-    // Mock response when backend is not available
-    console.log('Backend not available, using mock response for signin');
-    const mockToken = 'mock-token-' + Date.now();
-    const mockUser = { email: credentials.email, fullName: 'User' };
-    if (credentials.rememberMe) {
-      localStorage.setItem('authToken', mockToken);
-    } else {
-      sessionStorage.setItem('authToken', mockToken);
-    }
-    sessionStorage.setItem('userData', JSON.stringify(mockUser));
-    sessionStorage.setItem('isSignedIn', '1');
+    console.error('Sign in error:', error);
     return {
-      success: true,
-      message: 'Sign in successful! (Development mode)',
-      data: {
-        user: mockUser,
-        token: mockToken,
-      },
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
     };
   }
 };
@@ -197,82 +254,73 @@ export const sendOTP = async (email, type = 'signup') => {
 };
 
 /**
- * Verify OTP - Verify OTP code
+ * Verify OTP - Verify email address using OTP code
  * @param {string} email - User email
- * @param {string} otp - OTP code entered by user
- * @param {string} type - 'signup' or 'forgot-password'
- * @returns {Promise<Object>} - { success, message, data }
+ * @param {string} otpCode - OTP code entered by user
+ * @returns {Promise<Object>} - { success, message }
  */
-export const verifyOTP = async (email, otp, type = 'signup') => {
+export const verifyOTP = async (email, otpCode) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/verify-otp`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         email,
-        otp,
-        type,
+        otp_code: otpCode,
       }),
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
 
-    if (!response.ok) {
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200) {
       return {
-        success: false,
-        message: data.message || 'Invalid OTP. Please try again.',
-        error: data.error || 'OTP verification failed',
+        success: true,
+        message: data.message || 'OTP verified successfully!',
+        data: {
+          verified: true,
+        },
       };
     }
 
-    // Store auth token if provided (for signup verification)
-    if (data.token) {
-      sessionStorage.setItem('authToken', data.token);
-    }
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
 
-    // Store user data if provided
-    if (data.user) {
-      sessionStorage.setItem('userData', JSON.stringify(data.user));
-      sessionStorage.setItem('isSignedIn', '1');
+      return {
+        success: false,
+        message: errorMessages || data.message || 'Validation error while verifying OTP.',
+        error: 'Validation error',
+        validationErrors,
+      };
     }
 
     return {
-      success: true,
-      message: data.message || 'OTP verified successfully!',
-      data: {
-        verified: true,
-        user: data.user,
-        token: data.token,
-      },
+      success: false,
+      message: data.message || 'Invalid OTP. Please try again.',
+      error: data.error || 'OTP verification failed',
     };
   } catch (error) {
-    // Mock response when backend is not available
-    console.log('Backend not available, using mock response for OTP verification');
-    const mockOTP = sessionStorage.getItem('mockOTP') || '123456';
-    if (otp === mockOTP || otp === '123456') {
-      const mockToken = 'mock-token-' + Date.now();
-      const mockUser = { email, fullName: 'User' };
-      sessionStorage.setItem('authToken', mockToken);
-      sessionStorage.setItem('userData', JSON.stringify(mockUser));
-      sessionStorage.setItem('isSignedIn', '1');
-      return {
-        success: true,
-        message: 'OTP verified successfully!',
-        data: {
-          verified: true,
-          user: mockUser,
-          token: mockToken,
-        },
-      };
-    } else {
-      return {
-        success: false,
-        message: 'Invalid OTP. Please try again. (Development mode - use 123456)',
-        error: 'Invalid OTP',
-      };
-    }
+    console.error('Verify OTP error:', error);
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
+    };
   }
 };
 
@@ -283,7 +331,7 @@ export const verifyOTP = async (email, otp, type = 'signup') => {
  */
 export const forgotPassword = async (email) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/password/reset`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -291,86 +339,627 @@ export const forgotPassword = async (email) => {
       body: JSON.stringify({ email }),
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
 
-    if (!response.ok) {
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200) {
+      return {
+        success: true,
+        message: data.message || 'Password reset email sent successfully!',
+        data: {
+          emailSent: true,
+        },
+      };
+    }
+
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+
       return {
         success: false,
-        message: data.message || 'Failed to send password reset email.',
-        error: data.error || 'Password reset failed',
+        message: errorMessages || data.message || 'Validation error while requesting password reset.',
+        error: 'Validation error',
+        validationErrors,
       };
     }
 
     return {
-      success: true,
-      message: data.message || 'Password reset email sent successfully!',
-      data: {
-        emailSent: true,
-      },
+      success: false,
+      message: data.message || 'Failed to send password reset email.',
+      error: data.error || 'Password reset failed',
     };
   } catch (error) {
-    // Mock response when backend is not available
-    console.log('Backend not available, using mock response for forgot password');
-    sessionStorage.setItem('mockOTP', '123456');
+    console.error('Forgot password error:', error);
     return {
-      success: true,
-      message: 'Password reset email sent successfully! (Development mode - use OTP 123456)',
-      data: {
-        emailSent: true,
-      },
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
     };
   }
 };
 
 /**
- * Reset Password - Reset password with OTP
- * @param {Object} resetData - { email, otp, newPassword }
+ * Reset Password - Confirm password reset with OTP
+ * @param {Object} resetData - { email, otp_code, new_password, new_password_confirm, logout_all_devices }
  * @returns {Promise<Object>} - { success, message }
  */
 export const resetPassword = async (resetData) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/password/reset/confirm`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         email: resetData.email,
-        otp: resetData.otp,
-        newPassword: resetData.newPassword,
+        otp_code: resetData.otp_code || resetData.otp,
+        new_password: resetData.new_password || resetData.newPassword,
+        new_password_confirm: resetData.new_password_confirm || resetData.newPasswordConfirm || resetData.new_password || resetData.newPassword,
+        logout_all_devices: resetData.logout_all_devices !== undefined ? resetData.logout_all_devices : true,
       }),
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
 
-    if (!response.ok) {
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200) {
+      return {
+        success: true,
+        message: data.message || 'Password reset successfully!',
+      };
+    }
+
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+
       return {
         success: false,
-        message: data.message || 'Failed to reset password.',
-        error: data.error || 'Password reset failed',
+        message: errorMessages || data.message || 'Validation error while resetting password.',
+        error: 'Validation error',
+        validationErrors,
       };
     }
 
     return {
-      success: true,
-      message: data.message || 'Password reset successfully!',
+      success: false,
+      message: data.message || 'Failed to reset password.',
+      error: data.error || 'Password reset failed',
     };
   } catch (error) {
-    // Mock response when backend is not available
-    console.log('Backend not available, using mock response for reset password');
-    const mockOTP = sessionStorage.getItem('mockOTP') || '123456';
-    if (resetData.otp === mockOTP || resetData.otp === '123456') {
+    console.error('Reset password error:', error);
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
+    };
+  }
+};
+
+/**
+ * Refresh Access Token - Refresh access token using refresh token
+ * @param {string} refreshToken - Refresh token
+ * @returns {Promise<Object>} - { success, message, data }
+ */
+export const refreshAccessToken = async (refreshToken) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        refresh_token: refreshToken,
+      }),
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200 && data.access_token) {
+      // Store new tokens
+      const accessToken = data.access_token;
+      const newRefreshToken = data.refresh_token;
+
+      // Determine storage location based on where refresh token was stored
+      const storedInLocal = localStorage.getItem('refreshToken');
+      if (storedInLocal) {
+        localStorage.setItem('authToken', accessToken);
+        if (newRefreshToken) {
+          localStorage.setItem('refreshToken', newRefreshToken);
+        }
+      } else {
+        sessionStorage.setItem('authToken', accessToken);
+        if (newRefreshToken) {
+          sessionStorage.setItem('refreshToken', newRefreshToken);
+        }
+      }
+
       return {
         success: true,
-        message: 'Password reset successfully! (Development mode)',
-      };
-    } else {
-      return {
-        success: false,
-        message: 'Invalid OTP. Please try again. (Development mode - use 123456)',
-        error: 'Invalid OTP',
+        message: 'Token refreshed successfully',
+        data: {
+          access_token: accessToken,
+          refresh_token: newRefreshToken,
+          token_type: data.token_type,
+          expires_in: data.expires_in,
+          refresh_expires_in: data.refresh_expires_in,
+        },
       };
     }
+
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+
+      return {
+        success: false,
+        message: errorMessages || data.message || 'Validation error while refreshing token.',
+        error: 'Validation error',
+        validationErrors,
+      };
+    }
+
+    return {
+      success: false,
+      message: data.message || 'Failed to refresh token.',
+      error: data.error || 'Token refresh failed',
+    };
+  } catch (error) {
+    console.error('Refresh token error:', error);
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
+    };
+  }
+};
+
+/**
+ * Logout - Logout user and revoke authentication tokens
+ * @param {Object} options - { refresh_token, logout_all_devices }
+ * @returns {Promise<Object>} - { success, message, data }
+ */
+export const logout = async (options = {}) => {
+  try {
+    // Get refresh token from storage
+    const refreshToken = options.refresh_token || 
+      sessionStorage.getItem('refreshToken') || 
+      localStorage.getItem('refreshToken');
+
+    if (!refreshToken) {
+      // If no refresh token, just clear local auth data
+      clearAuth();
+      return {
+        success: true,
+        message: 'Logged out successfully',
+        data: {
+          logged_out_devices: 0,
+        },
+      };
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        refresh_token: refreshToken,
+        logout_all_devices: options.logout_all_devices || false,
+      }),
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    // Clear auth data regardless of response status
+    clearAuth();
+
+    if (response.status === 200) {
+      return {
+        success: true,
+        message: data.message || 'Logged out successfully',
+        data: {
+          logged_out_devices: data.logged_out_devices || 0,
+        },
+      };
+    }
+
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+
+      return {
+        success: false,
+        message: errorMessages || data.message || 'Validation error while logging out.',
+        error: 'Validation error',
+        validationErrors,
+      };
+    }
+
+    // Even if API call fails, we've cleared local data, so consider it successful
+    return {
+      success: true,
+      message: data.message || 'Logged out successfully',
+      data: {
+        logged_out_devices: 0,
+      },
+    };
+  } catch (error) {
+    console.error('Logout error:', error);
+    // Clear auth data even if network error
+    clearAuth();
+    return {
+      success: true,
+      message: 'Logged out successfully',
+      data: {
+        logged_out_devices: 0,
+      },
+    };
+  }
+};
+
+/**
+ * Google OAuth Auth - Google OAuth authentication
+ * @param {string} accessToken - Google access token
+ * @returns {Promise<Object>} - { success, message, data }
+ */
+export const googleOAuth = async (accessToken) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/social/google`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        access_token: accessToken,
+      }),
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200 && data.user && data.tokens) {
+      // Store auth tokens
+      const accessTokenValue = data.tokens.access_token;
+      const refreshToken = data.tokens.refresh_token;
+
+      if (accessTokenValue) {
+        sessionStorage.setItem('authToken', accessTokenValue);
+        if (refreshToken) {
+          sessionStorage.setItem('refreshToken', refreshToken);
+        }
+      }
+
+      // Store user data
+      if (data.user) {
+        sessionStorage.setItem('userData', JSON.stringify(data.user));
+        sessionStorage.setItem('isSignedIn', '1');
+        // Store user ID for personalization API
+        if (data.user.id) {
+          sessionStorage.setItem('userId', data.user.id);
+        }
+      }
+
+      return {
+        success: true,
+        message: data.is_new_user ? 'Account created successfully!' : 'Sign in successful!',
+        data: {
+          user: data.user,
+          tokens: data.tokens,
+          is_new_user: data.is_new_user || false,
+        },
+      };
+    }
+
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+
+      return {
+        success: false,
+        message: errorMessages || data.message || 'Validation error while authenticating with Google.',
+        error: 'Validation error',
+        validationErrors,
+      };
+    }
+
+    return {
+      success: false,
+      message: data.message || 'Google authentication failed.',
+      error: data.error || 'Authentication failed',
+    };
+  } catch (error) {
+    console.error('Google OAuth error:', error);
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
+    };
+  }
+};
+
+/**
+ * Get Token Info - Get information about current authentication token
+ * @returns {Promise<Object>} - { success, message, data }
+ */
+export const getTokenInfo = async () => {
+  try {
+    const token = getAuthToken();
+    if (!token) {
+      return {
+        success: false,
+        message: 'No authentication token found',
+        error: 'Not authenticated',
+      };
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/token-info`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200) {
+      return {
+        success: true,
+        message: 'Token info retrieved successfully',
+        data: data,
+      };
+    }
+
+    if (response.status === 401) {
+      return {
+        success: false,
+        message: 'Authentication failed. Please sign in again.',
+        error: 'Unauthorized',
+      };
+    }
+
+    return {
+      success: false,
+      message: data.message || 'Failed to retrieve token info.',
+      error: data.error || 'Unknown error',
+    };
+  } catch (error) {
+    console.error('Get token info error:', error);
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
+    };
+  }
+};
+
+/**
+ * Get Current User Info - Get user profile data from JWT token
+ * @returns {Promise<Object>} - { success, message, data }
+ */
+export const getCurrentUser = async () => {
+  try {
+    const token = getAuthToken();
+    if (!token) {
+      return {
+        success: false,
+        message: 'No authentication token found',
+        error: 'Not authenticated',
+      };
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200) {
+      // Update stored user data if available
+      if (data) {
+        sessionStorage.setItem('userData', JSON.stringify(data));
+        if (data.id) {
+          sessionStorage.setItem('userId', data.id);
+        }
+      }
+
+      return {
+        success: true,
+        message: 'User info retrieved successfully',
+        data: data,
+      };
+    }
+
+    if (response.status === 401) {
+      return {
+        success: false,
+        message: 'Authentication failed. Please sign in again.',
+        error: 'Unauthorized',
+      };
+    }
+
+    return {
+      success: false,
+      message: data.message || 'Failed to retrieve user info.',
+      error: data.error || 'Unknown error',
+    };
+  } catch (error) {
+    console.error('Get current user error:', error);
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
+    };
+  }
+};
+
+/**
+ * Change Password - Change user password with current password verification
+ * @param {Object} passwordData - { current_password, new_password, new_password_confirm }
+ * @returns {Promise<Object>} - { success, message }
+ */
+export const changePassword = async (passwordData) => {
+  try {
+    const token = getAuthToken();
+    if (!token) {
+      return {
+        success: false,
+        message: 'No authentication token found',
+        error: 'Not authenticated',
+      };
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        current_password: passwordData.current_password,
+        new_password: passwordData.new_password,
+        new_password_confirm: passwordData.new_password_confirm || passwordData.new_password,
+      }),
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : {};
+    }
+
+    if (response.status === 200) {
+      return {
+        success: true,
+        message: data.message || 'Password changed successfully!',
+      };
+    }
+
+    if (response.status === 422 && Array.isArray(data?.detail)) {
+      const validationErrors = data.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+
+      return {
+        success: false,
+        message: errorMessages || data.message || 'Validation error while changing password.',
+        error: 'Validation error',
+        validationErrors,
+      };
+    }
+
+    if (response.status === 401) {
+      return {
+        success: false,
+        message: 'Authentication failed. Please sign in again.',
+        error: 'Unauthorized',
+      };
+    }
+
+    return {
+      success: false,
+      message: data.message || 'Failed to change password.',
+      error: data.error || 'Unknown error',
+    };
+  } catch (error) {
+    console.error('Change password error:', error);
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+      error: error.message,
+    };
   }
 };
 
@@ -383,12 +972,23 @@ export const getAuthToken = () => {
 };
 
 /**
+ * Get Refresh Token - Retrieve stored refresh token
+ * @returns {string|null} - Refresh token or null
+ */
+export const getRefreshToken = () => {
+  return sessionStorage.getItem('refreshToken') || localStorage.getItem('refreshToken') || null;
+};
+
+/**
  * Clear Auth - Clear all auth data
  */
 export const clearAuth = () => {
   sessionStorage.removeItem('authToken');
   localStorage.removeItem('authToken');
+  sessionStorage.removeItem('refreshToken');
+  localStorage.removeItem('refreshToken');
   sessionStorage.removeItem('userData');
   sessionStorage.removeItem('isSignedIn');
+  sessionStorage.removeItem('userId');
 };
 

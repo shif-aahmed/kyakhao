@@ -127,7 +127,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
 
     try {
       // Verify OTP with backend
-      const result = await verifyOTP(userEmail.trim(), otpString, otpType);
+      const result = await verifyOTP(userEmail.trim(), otpString);
 
       if (!result.success) {
         const newAttempts = attempts + 1;
@@ -170,7 +170,7 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
         } catch {}
         navigate('/pricing', { replace: true });
       } else if (otpType === 'forgot-password') {
-        navigate('/reset-password', { replace: true, state: { email: userEmail } });
+        navigate('/reset-password', { replace: true, state: { email: userEmail, otp: otpString } });
       } else if (redirectTo) {
         navigate(redirectTo, { replace: true });
       } else {

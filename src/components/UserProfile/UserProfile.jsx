@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getCurrentUser, changePassword, logout, getTokenInfo } from '../../services/authService';
 import './UserProfile.css';
 
 // Determine API base URL
@@ -9,6 +11,10 @@ const API_BASE_URL =
   'http://localhost:5000';
 
 const UserProfile = () => {
+  const navigate = useNavigate();
+  const [userData, setUserData] = useState(null);
+  const [userLoading, setUserLoading] = useState(false);
+  const [userError, setUserError] = useState(null);
   const [couponCode, setCouponCode] = useState('');
   const [subscriptions, setSubscriptions] = useState([]);
   const [subscriptionsLoading, setSubscriptionsLoading] = useState(false);
@@ -26,6 +32,78 @@ const UserProfile = () => {
   const [notificationsError, setNotificationsError] = useState(null);
   const [markingAllRead, setMarkingAllRead] = useState(false);
   const [markingReadId, setMarkingReadId] = useState(null);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [tokenInfo, setTokenInfo] = useState(null);
+  const [tokenInfoLoading, setTokenInfoLoading] = useState(false);
+  const [tokenInfoError, setTokenInfoError] = useState(null);
+
+  // Fetch current user info
+  useEffect(() => {
+    const fetchUserInfo = async () => {
+      const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
+      
+      if (!isSignedIn) {
+        return;
+      }
+
+      try {
+        setUserLoading(true);
+        setUserError(null);
+        
+        const result = await getCurrentUser();
+        
+        if (result.success && result.data) {
+          setUserData(result.data);
+        } else {
+          setUserError(result.message || 'Failed to load user info');
+        }
+      } catch (err) {
+        console.error('Error fetching user info:', err);
+        setUserError(err.message || 'Failed to load user info');
+      } finally {
+        setUserLoading(false);
+      }
+    };
+
+    fetchUserInfo();
+  }, []);
+
+  // Fetch token info
+  useEffect(() => {
+    const fetchTokenInfo = async () => {
+      const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
+      
+      if (!isSignedIn) {
+        return;
+      }
+
+      try {
+        setTokenInfoLoading(true);
+        setTokenInfoError(null);
+        
+        const result = await getTokenInfo();
+        
+        if (result.success && result.data) {
+          setTokenInfo(result.data);
+        } else {
+          setTokenInfoError(result.message || 'Failed to load token info');
+        }
+      } catch (err) {
+        console.error('Error fetching token info:', err);
+        setTokenInfoError(err.message || 'Failed to load token info');
+      } finally {
+        setTokenInfoLoading(false);
+      }
+    };
+
+    fetchTokenInfo();
+  }, []);
 
   // Fetch all user subscriptions
   useEffect(() => {
@@ -208,6 +286,80 @@ const UserProfile = () => {
 
   const handleViewRewards = () => {
     alert('Opening your rewards dashboard...');
+  };
+
+  const handleLogout = async () => {
+    const confirmed = window.confirm('Are you sure you want to logout?');
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const result = await logout();
+      if (result.success) {
+        // Redirect to home page after logout
+        navigate('/', { replace: true });
+        // Optionally show a success message
+        window.location.reload(); // Reload to clear any cached state
+      } else {
+        // Even if API call fails, clear local data and redirect
+        navigate('/', { replace: true });
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Even on error, clear local data and redirect
+      navigate('/', { replace: true });
+      window.location.reload();
+    }
+  };
+
+  const handleChangePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess('');
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError('Please fill in all fields');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New passwords do not match');
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setPasswordError('New password must be at least 6 characters long');
+      return;
+    }
+
+    try {
+      setChangingPassword(true);
+      const result = await changePassword({
+        current_password: currentPassword,
+        new_password: newPassword,
+        new_password_confirm: confirmPassword,
+      });
+
+      if (result.success) {
+        setPasswordSuccess(result.message || 'Password changed successfully!');
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        setTimeout(() => {
+          setShowChangePassword(false);
+          setPasswordSuccess('');
+        }, 2000);
+      } else {
+        setPasswordError(result.message || 'Failed to change password');
+      }
+    } catch (error) {
+      console.error('Change password error:', error);
+      setPasswordError('An unexpected error occurred. Please try again.');
+    } finally {
+      setChangingPassword(false);
+    }
   };
 
   const handleViewInvoice = async (paymentId) => {
@@ -630,27 +782,204 @@ const UserProfile = () => {
 
           {/* User Profile Card */}
           <div className="profile-card">
-            <div className="profile-header">
-              <div className="user-avatar">
-                <img 
-                  src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" 
-                  alt="Alice Johnson" 
-                />
-              </div>
-              <div className="user-info">
-                <h4 className="user-name">Alice Johnson</h4>
-                <span className="member-badge">Gold Member</span>
-              </div>
-            </div>
-            
-            <div className="points-section">
-              <p className="points-text">Total Points: 1250</p>
-            </div>
-            
-            <button className="view-rewards-btn" onClick={handleViewRewards}>
-              View My Rewards
-            </button>
+            {userLoading && (
+              <div className="user-loading">Loading user info...</div>
+            )}
+            {userError && (
+              <div className="user-error">Error: {userError}</div>
+            )}
+            {!userLoading && !userError && (
+              <>
+                <div className="profile-header">
+                  <div className="user-avatar">
+                    <img 
+                      src={userData?.avatar_url || "https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80"} 
+                      alt={userData?.first_name && userData?.last_name ? `${userData.first_name} ${userData.last_name}` : userData?.email || 'User'} 
+                    />
+                  </div>
+                  <div className="user-info">
+                    <h4 className="user-name">
+                      {userData?.first_name && userData?.last_name 
+                        ? `${userData.first_name} ${userData.last_name}` 
+                        : userData?.name || userData?.email || 'User'}
+                    </h4>
+                    <span className="member-badge">{userData?.role || 'Member'}</span>
+                  </div>
+                </div>
+                
+                <div className="points-section">
+                  <p className="points-text">Email: {userData?.email || 'N/A'}</p>
+                </div>
+                
+                <button className="view-rewards-btn" onClick={handleViewRewards}>
+                  View My Rewards
+                </button>
+                <button 
+                  className="change-password-btn" 
+                  onClick={() => setShowChangePassword(!showChangePassword)}
+                  style={{ marginTop: '10px', width: '100%' }}
+                >
+                  {showChangePassword ? 'Cancel' : 'Change Password'}
+                </button>
+                <button 
+                  className="logout-btn" 
+                  onClick={handleLogout}
+                  style={{ marginTop: '10px', width: '100%' }}
+                >
+                  Logout
+                </button>
+              </>
+            )}
           </div>
+
+          {/* Token Info Card */}
+          <div className="token-info-card">
+            <h3 className="token-info-title">Session Information</h3>
+            {tokenInfoLoading && (
+              <div className="token-info-loading">Loading session info...</div>
+            )}
+            {tokenInfoError && (
+              <div className="token-info-error">Error: {tokenInfoError}</div>
+            )}
+            {!tokenInfoLoading && !tokenInfoError && tokenInfo && (
+              <div className="token-info-content">
+                <div className="token-info-item">
+                  <span className="token-info-label">Token Type:</span>
+                  <span className="token-info-value">{tokenInfo.token_type || 'Bearer'}</span>
+                </div>
+                <div className="token-info-item">
+                  <span className="token-info-label">Status:</span>
+                  <span className={`token-info-value ${tokenInfo.is_valid ? 'valid' : 'invalid'}`}>
+                    {tokenInfo.is_valid ? '✓ Valid' : '✗ Invalid'}
+                  </span>
+                </div>
+                {tokenInfo.expires_at && (
+                  <div className="token-info-item">
+                    <span className="token-info-label">Expires At:</span>
+                    <span className="token-info-value">
+                      {new Date(tokenInfo.expires_at).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+                {tokenInfo.user_id && (
+                  <div className="token-info-item">
+                    <span className="token-info-label">User ID:</span>
+                    <span className="token-info-value token-info-user-id">{tokenInfo.user_id}</span>
+                  </div>
+                )}
+                {tokenInfo.scope && (
+                  <div className="token-info-item">
+                    <span className="token-info-label">Scope:</span>
+                    <span className="token-info-value">{tokenInfo.scope}</span>
+                  </div>
+                )}
+              </div>
+            )}
+            {!tokenInfoLoading && !tokenInfoError && !tokenInfo && (
+              <div className="token-info-empty">No session information available.</div>
+            )}
+          </div>
+
+          {/* Change Password Card */}
+          {showChangePassword && (
+            <div className="change-password-card">
+              <h3 className="change-password-title">Change Password</h3>
+              <p className="change-password-description">
+                Enter your current password and choose a new password to update your account security.
+              </p>
+              <form onSubmit={handleChangePasswordSubmit} className="change-password-form">
+                <div className="form-group">
+                  <label htmlFor="currentPassword" className="form-label">
+                    Current Password <span className="required-asterisk">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    id="currentPassword"
+                    className="form-input"
+                    placeholder="Enter your current password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="newPassword" className="form-label">
+                    New Password <span className="required-asterisk">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    id="newPassword"
+                    className="form-input"
+                    placeholder="Enter your new password (min. 6 characters)"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    required
+                    autoComplete="new-password"
+                    minLength={6}
+                  />
+                  <small className="form-help-text">Password must be at least 6 characters long</small>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="confirmPassword" className="form-label">
+                    Confirm New Password <span className="required-asterisk">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    className="form-input"
+                    placeholder="Re-enter your new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    autoComplete="new-password"
+                    minLength={6}
+                  />
+                  <small className="form-help-text">Re-enter your new password to confirm</small>
+                </div>
+                {passwordError && (
+                  <div className="password-error-message" role="alert">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: '8px', flexShrink: 0 }}>
+                      <path d="M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm-1-9h2v2H7V5zm0 4h2v4H7V9z" fill="currentColor"/>
+                    </svg>
+                    {passwordError}
+                  </div>
+                )}
+                {passwordSuccess && (
+                  <div className="password-success-message" role="alert">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: '8px', flexShrink: 0 }}>
+                      <path d="M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm4.5 6.5L7 11 3.5 7.5l1.41-1.41L7 8.17l4.09-4.08L12.5 6.5z" fill="currentColor"/>
+                    </svg>
+                    {passwordSuccess}
+                  </div>
+                )}
+                <div className="form-actions">
+                  <button 
+                    type="button"
+                    className="change-password-cancel-btn"
+                    onClick={() => {
+                      setShowChangePassword(false);
+                      setCurrentPassword('');
+                      setNewPassword('');
+                      setConfirmPassword('');
+                      setPasswordError('');
+                      setPasswordSuccess('');
+                    }}
+                    disabled={changingPassword}
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="change-password-submit-btn"
+                    disabled={changingPassword}
+                  >
+                    {changingPassword ? 'Changing Password...' : 'Change Password'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
 
           {/* Subscriptions History Card */}
           <div className="subscriptions-card">

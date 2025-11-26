@@ -20,6 +20,11 @@ const getAuthToken = () => {
   return sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
 };
 
+// Helper function to get refresh token
+const getRefreshToken = () => {
+  return sessionStorage.getItem('refreshToken') || localStorage.getItem('refreshToken');
+};
+
 // Helper function to get headers
 const getHeaders = (includeAuth = true) => {
   const headers = {
@@ -36,8 +41,84 @@ const getHeaders = (includeAuth = true) => {
   return headers;
 };
 
-// Helper function to handle response
-const handleResponse = async (response) => {
+// Helper function to refresh access token
+const refreshToken = async () => {
+  const refreshTokenValue = getRefreshToken();
+  if (!refreshTokenValue) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        refresh_token: refreshTokenValue,
+      }),
+    });
+
+    if (response.status === 200) {
+      const data = await response.json();
+      const accessToken = data.access_token;
+      const newRefreshToken = data.refresh_token;
+
+      // Store new tokens in the same location as before
+      const storedInLocal = localStorage.getItem('refreshToken');
+      if (storedInLocal) {
+        localStorage.setItem('authToken', accessToken);
+        if (newRefreshToken) {
+          localStorage.setItem('refreshToken', newRefreshToken);
+        }
+      } else {
+        sessionStorage.setItem('authToken', accessToken);
+        if (newRefreshToken) {
+          sessionStorage.setItem('refreshToken', newRefreshToken);
+        }
+      }
+
+      return accessToken;
+    }
+  } catch (error) {
+    console.error('Token refresh error:', error);
+  }
+
+  return null;
+};
+
+// Helper function to handle response with automatic token refresh
+const handleResponse = async (response, originalRequest = null, isRetry = false) => {
+  // If 401 Unauthorized, try to refresh token and retry (only once)
+  if (response.status === 401 && originalRequest && !isRetry) {
+    const newToken = await refreshToken();
+    
+    if (newToken) {
+      // Retry the original request with new token
+      const retryHeaders = {
+        ...originalRequest.headers,
+        'Authorization': `Bearer ${newToken}`,
+      };
+      
+      const retryResponse = await fetch(originalRequest.url, {
+        ...originalRequest,
+        headers: retryHeaders,
+      });
+      
+      // Pass isRetry=true to prevent infinite loops
+      return handleResponse(retryResponse, null, true);
+    } else {
+      // Refresh failed, clear auth data
+      sessionStorage.removeItem('authToken');
+      localStorage.removeItem('authToken');
+      sessionStorage.removeItem('refreshToken');
+      localStorage.removeItem('refreshToken');
+      sessionStorage.removeItem('userData');
+      sessionStorage.removeItem('isSignedIn');
+      sessionStorage.removeItem('userId');
+    }
+  }
+
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
     throw new Error(errorData.detail || errorData.message || `Request failed: ${response.statusText}`);
@@ -55,6 +136,28 @@ const handleResponse = async (response) => {
   }
   
   return data;
+};
+
+// Wrapper function for fetch with automatic token refresh
+const fetchWithAuth = async (url, options = {}) => {
+  const headers = getHeaders(options.includeAuth !== false);
+  const requestOptions = {
+    ...options,
+    headers: {
+      ...headers,
+      ...options.headers,
+    },
+  };
+
+  const response = await fetch(url, requestOptions);
+  
+  // Store original request for retry
+  const originalRequest = {
+    url,
+    ...requestOptions,
+  };
+
+  return handleResponse(response, originalRequest);
 };
 
 // ==================== FAQs ====================
@@ -92,12 +195,10 @@ export const getActivePromotions = async () => {
 };
 
 export const applyPromoCode = async (promoData) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/promotions/apply`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/promotions/apply`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify(promoData)
   });
-  return handleResponse(response);
 };
 
 // ==================== Allergies ====================
@@ -107,29 +208,29 @@ export const getAllergies = async () => {
 };
 
 export const submitUserAllergies = async (allergies) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/user/allergies`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/user/allergies`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify({ allergies })
   });
-  return handleResponse(response);
+};
+
+export const updateUserAllergies = async (userId, allergies) => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/users/${userId}/allergies`, {
+    method: 'PUT',
+    body: JSON.stringify({ allergies })
+  });
 };
 
 // ==================== User Personalization ====================
 export const getUserPersonalization = async (userId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/users/${userId}/personalization`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/users/${userId}/personalization`);
 };
 
 export const updateUserPersonalization = async (userId, personalizationData) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/users/${userId}/personalization`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/users/${userId}/personalization`, {
     method: 'PUT',
-    headers: getHeaders(),
     body: JSON.stringify(personalizationData)
   });
-  return handleResponse(response);
 };
 
 // ==================== Membership ====================
@@ -139,20 +240,15 @@ export const getActivePlan = async () => {
 };
 
 export const subscribeToMembership = async (subscriptionData) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/membership/subscribe`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/membership/subscribe`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify(subscriptionData)
   });
-  return handleResponse(response);
 };
 
 // ==================== Subscriptions ====================
 export const getUserSubscription = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/me`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/me`);
 };
 
 export const getAllSubscriptions = async (skip = 0, limit = 100) => {
@@ -160,10 +256,7 @@ export const getAllSubscriptions = async (skip = 0, limit = 100) => {
   params.append('skip', skip.toString());
   params.append('limit', limit.toString());
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/all?${params.toString()}`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/all?${params.toString()}`);
 };
 
 export const getPaymentHistory = async (skip = 0, limit = 100) => {
@@ -171,93 +264,68 @@ export const getPaymentHistory = async (skip = 0, limit = 100) => {
   params.append('skip', skip.toString());
   params.append('limit', limit.toString());
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/payments?${params.toString()}`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/payments?${params.toString()}`);
 };
 
 export const getPaymentInvoice = async (paymentId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/payments/${paymentId}/invoice`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/payments/${paymentId}/invoice`);
 };
 
 export const retryPayment = async (paymentId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/payments/${paymentId}/retry`, {
-    method: 'POST',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/payments/${paymentId}/retry`, {
+    method: 'POST'
   });
-  return handleResponse(response);
 };
 
 export const changeSubscriptionPlan = async (planData) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/change-plan`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/change-plan`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify(planData)
   });
-  return handleResponse(response);
 };
 
 export const reactivateSubscription = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/reactivate`, {
-    method: 'POST',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/reactivate`, {
+    method: 'POST'
   });
-  return handleResponse(response);
 };
 
 export const cancelSubscription = async (subscriptionId = null) => {
   const params = subscriptionId ? `?subscription_id=${subscriptionId}` : '';
-  const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/cancel${params}`, {
-    method: 'POST',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/subscriptions/cancel${params}`, {
+    method: 'POST'
   });
-  return handleResponse(response);
 };
 
 // ==================== Cart ====================
 export const getCart = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/cart`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/cart`);
 };
 
 export const addItemToCart = async (itemData) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/cart/items`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/cart/items`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify(itemData)
   });
-  return handleResponse(response);
 };
 
 export const updateCartItem = async (itemId, itemData) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/cart/items/${itemId}`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/cart/items/${itemId}`, {
     method: 'PUT',
-    headers: getHeaders(),
     body: JSON.stringify(itemData)
   });
-  return handleResponse(response);
 };
 
 export const removeCartItem = async (itemId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/cart/items/${itemId}`, {
-    method: 'DELETE',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/cart/items/${itemId}`, {
+    method: 'DELETE'
   });
-  return handleResponse(response);
 };
 
 export const clearCart = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/cart`, {
-    method: 'DELETE',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/cart`, {
+    method: 'DELETE'
   });
-  return handleResponse(response);
 };
 
 // ==================== Cuisines ====================
@@ -399,27 +467,20 @@ export const getDish = async (dishId) => {
 
 // ==================== Favorites ====================
 export const addFavorite = async (dishId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/favorites/`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/favorites/`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify({ dish_id: dishId })
   });
-  return handleResponse(response);
 };
 
 export const removeFavorite = async (dishId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/favorites/${dishId}`, {
-    method: 'DELETE',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/favorites/${dishId}`, {
+    method: 'DELETE'
   });
-  return handleResponse(response);
 };
 
 export const checkFavorite = async (dishId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/favorites/check/${dishId}`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/favorites/check/${dishId}`);
 };
 
 // ==================== Notifications ====================
@@ -431,32 +492,66 @@ export const getNotifications = async (limit = 20, offset = 0, sort = null) => {
     params.append('sort', sort);
   }
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/notifications/?${params.toString()}`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/?${params.toString()}`);
 };
 
 export const getUnreadCount = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/notifications/unread-count`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/unread-count`);
 };
 
 export const markAllNotificationsRead = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/notifications/mark-all-read`, {
-    method: 'PUT',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/mark-all-read`, {
+    method: 'PUT'
   });
-  return handleResponse(response);
 };
 
 export const markNotificationRead = async (notificationId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/notifications/${notificationId}/read`, {
-    method: 'PUT',
-    headers: getHeaders()
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/${notificationId}/read`, {
+    method: 'PUT'
   });
-  return handleResponse(response);
+};
+
+// ==================== Dish Reviews ====================
+export const getDishReviews = async (dishId) => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/${dishId}/reviews`, {
+    includeAuth: false
+  });
+};
+
+export const createDishReview = async (dishId, reviewData) => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/${dishId}/reviews`, {
+    method: 'POST',
+    body: JSON.stringify(reviewData)
+  });
+};
+
+export const updateReview = async (reviewId, reviewData) => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/reviews/${reviewId}`, {
+    method: 'PUT',
+    body: JSON.stringify(reviewData)
+  });
+};
+
+export const deleteReview = async (reviewId) => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/reviews/${reviewId}`, {
+    method: 'DELETE'
+  });
+};
+
+// ==================== Global Search ====================
+export const globalSearch = async (query, limit = 10) => {
+  if (!query || query.trim().length < 2) {
+    return { results: [] };
+  }
+  
+  const params = new URLSearchParams();
+  params.append('q', query.trim());
+  if (limit) {
+    params.append('limit', limit.toString());
+  }
+  
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/search/?${params.toString()}`, {
+    includeAuth: false
+  });
 };
 

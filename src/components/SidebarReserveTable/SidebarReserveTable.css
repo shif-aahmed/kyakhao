@@ -361,6 +361,15 @@
   text-align: center;
 }
 
+.reservation-error-message {
+  margin: 0 !important;
+  padding: 0.4rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #dc2626;
+  text-align: center;
+}
+
 .sidebar-reserve-table-promo-message.success {
   background-color: #d1fae5;
   color: #065f46;

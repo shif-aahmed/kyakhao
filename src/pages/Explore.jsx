@@ -4,6 +4,7 @@ import ExploreHeroBanner from '../components/ExploreHeroBanner/ExploreHeroBanner
 import BannerNewFilter from '../components/BannerNewFilter/BannerNewFilter'
 import FoodGrid from '../components/FoodGrid/FoodGrid'
 import DishesCategoryFilter from '../components/DishesCategoryFilter/DishesCategoryFilter'
+import MenuSummary from '../components/MenuSummary/MenuSummary'
 import MenuOverview from '../components/MenuOverview/MenuOverview'
 import { getMenuCategoryDetails } from '../api'
 import TasteSurveyModal from '../components/TasteSurveyModal/TasteSurveyModal'
@@ -97,6 +98,7 @@ function Explore() {
           onCategoryChange={(category) => setMenuCategory(category)}
           onUploadClick={() => {}}
         />
+        <MenuSummary />
 
         {menuCategory && menuCategory !== 'All' && (
           <div className="explore-category-preview">

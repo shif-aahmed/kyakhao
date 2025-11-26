@@ -16,6 +16,13 @@ export default defineConfig({
   },
   server: {
     historyApiFallback: true,
+    proxy: {
+      '/api': {
+        target: 'https://kyakhao-api.vertexaitec.com',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
   preview: {
     historyApiFallback: true,

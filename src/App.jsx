@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import Navbar from './components/Navbar/Navbar'
 import Footer from './components/Footer/Footer'
 import ScrollToTop from './components/ScrollToTop'
-import AskAIButton from './components/AskAIButton/AskAIButton'
 import Home from './pages/Home'
 import Explore from './pages/Explore'
 import AIPicks from './pages/AIPicks'
@@ -57,7 +56,6 @@ function AppContent() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Footer />}
-      {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <AskAIButton />}
     </div>
   );
 }

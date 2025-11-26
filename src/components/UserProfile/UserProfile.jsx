@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { listUserOrders, getOrderDetails } from '../../api';
 import './UserProfile.css';
 
 // Determine API base URL
@@ -26,6 +27,45 @@ const UserProfile = () => {
   const [notificationsError, setNotificationsError] = useState(null);
   const [markingAllRead, setMarkingAllRead] = useState(false);
   const [markingReadId, setMarkingReadId] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState(null);
+  const [orderDetailsCache, setOrderDetailsCache] = useState({});
+  const [trackingLoadingId, setTrackingLoadingId] = useState(null);
+  const [orderDetailErrors, setOrderDetailErrors] = useState({});
+
+  const formatTimestamp = (value) => {
+    if (!value) {
+      return '—';
+    }
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+      return '—';
+    }
+    return parsed.toLocaleString();
+  };
+
+  const handleTrackOrder = async (orderId) => {
+    if (!orderId) {
+      return;
+    }
+
+    try {
+      setTrackingLoadingId(orderId);
+      setOrderDetailErrors((prev) => ({ ...prev, [orderId]: null }));
+
+      const data = await getOrderDetails(orderId);
+      setOrderDetailsCache((prev) => ({ ...prev, [orderId]: data }));
+    } catch (err) {
+      console.error('Error fetching order details:', err);
+      setOrderDetailErrors((prev) => ({
+        ...prev,
+        [orderId]: err.message || 'Failed to load order details'
+      }));
+    } finally {
+      setTrackingLoadingId(null);
+    }
+  };
 
   // Fetch all user subscriptions
   useEffect(() => {
@@ -80,6 +120,47 @@ const UserProfile = () => {
     };
 
     fetchAllSubscriptions();
+  }, []);
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
+      
+      if (!isSignedIn) {
+        return;
+      }
+
+      try {
+        setOrdersLoading(true);
+        setOrdersError(null);
+
+        const data = await listUserOrders(5, 0);
+
+        let ordersData = [];
+
+        if (Array.isArray(data)) {
+          ordersData = data;
+        } else if (data && Array.isArray(data.items)) {
+          ordersData = data.items;
+        } else if (data && Array.isArray(data.orders)) {
+          ordersData = data.orders;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          ordersData = data.data;
+        } else {
+          ordersData = [];
+        }
+
+        setOrders(ordersData);
+      } catch (err) {
+        console.error('Error fetching orders:', err);
+        setOrdersError(err.message || 'Failed to load orders');
+        setOrders([]);
+      } finally {
+        setOrdersLoading(false);
+      }
+    };
+
+    fetchOrders();
   }, []);
 
   // Fetch payment history
@@ -780,6 +861,124 @@ const UserProfile = () => {
                           </button>
                         )}
                       </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Orders History Card */}
+          <div className="orders-card">
+            <h3 className="orders-title">Order History</h3>
+            {ordersLoading && (
+              <div className="orders-loading">Loading orders...</div>
+            )}
+            {ordersError && (
+              <div className="orders-error">Error: {ordersError}</div>
+            )}
+            {!ordersLoading && !ordersError && orders.length === 0 && (
+              <div className="orders-empty">No orders found yet.</div>
+            )}
+            {!ordersLoading && !ordersError && orders.length > 0 && (
+              <div className="orders-list">
+                {orders.map((order, index) => {
+                  const orderNumber = order.order_number || order.id || `#${index + 1}`;
+                  const status = (order.status || 'pending').toLowerCase();
+                  const rawTotal =
+                    order.total_amount ??
+                    order.total ??
+                    order.subtotal ??
+                    order.amount ??
+                    0;
+                  const totalValue =
+                    typeof rawTotal === 'string'
+                      ? parseFloat(rawTotal) || 0
+                      : rawTotal || 0;
+                  const formattedTotal = totalValue.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  });
+                  const itemsCount = Array.isArray(order.items) ? order.items.length : null;
+                  const dateValue =
+                    order.created_at ||
+                    order.confirmed_at ||
+                    order.prepared_at ||
+                    order.updated_at;
+                  const parsedDate = dateValue ? new Date(dateValue) : null;
+                  const dateLabel =
+                    parsedDate && !isNaN(parsedDate.getTime())
+                      ? parsedDate.toLocaleDateString()
+                      : '—';
+                  const deliveryInfo =
+                    order.delivery_city ||
+                    order.delivery_address ||
+                    'Delivery details unavailable';
+                  const orderIdentifier = order.id || order.order_id;
+                  const trackingDetails = orderIdentifier ? orderDetailsCache[orderIdentifier] : null;
+                  const trackingError = orderIdentifier ? orderDetailErrors[orderIdentifier] : null;
+                  const isTrackingLoading = orderIdentifier ? trackingLoadingId === orderIdentifier : false;
+                  const statusSteps = trackingDetails
+                    ? [
+                        { label: 'Confirmed', value: trackingDetails.confirmed_at },
+                        { label: 'Prepared', value: trackingDetails.prepared_at },
+                        { label: 'Delivered', value: trackingDetails.delivered_at },
+                        { label: 'Cancelled', value: trackingDetails.cancelled_at }
+                      ].filter((step) => step.value)
+                    : [];
+
+                  return (
+                    <div key={order.id || orderNumber || index} className="order-item">
+                      <div className="order-header">
+                        <div>
+                          <span className="order-number">Order {orderNumber}</span>
+                          <span className="order-date">{dateLabel}</span>
+                        </div>
+                        <span className={`order-status ${status}`}>{status}</span>
+                      </div>
+                      <div className="order-summary">
+                        <span>
+                          {itemsCount !== null
+                            ? `${itemsCount} item${itemsCount === 1 ? '' : 's'}`
+                            : 'Items info unavailable'}
+                        </span>
+                        <span className="order-total">${formattedTotal}</span>
+                      </div>
+                      <div className="order-delivery">{deliveryInfo}</div>
+                      <div className="order-actions">
+                        <button
+                          className="order-tracking-button"
+                          onClick={() => handleTrackOrder(orderIdentifier)}
+                          disabled={!orderIdentifier || isTrackingLoading}
+                        >
+                          {trackingDetails ? 'Refresh Status' : 'Track Status'}
+                        </button>
+                        {!orderIdentifier && (
+                          <span className="order-tracking-note">Tracking requires an order ID.</span>
+                        )}
+                        {isTrackingLoading && (
+                          <span className="order-tracking-loading">Loading latest status…</span>
+                        )}
+                      </div>
+                      {trackingError && (
+                        <div className="order-detail-error">{trackingError}</div>
+                      )}
+                      {trackingDetails && (
+                        <div className="order-status-details">
+                          {statusSteps.length > 0 ? (
+                            statusSteps.map((step) => (
+                              <div key={step.label} className="order-status-step">
+                                <span className="order-status-label">{step.label}</span>
+                                <span className="order-status-time">{formatTimestamp(step.value)}</span>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="order-status-placeholder">
+                              No detailed status updates are available yet.
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

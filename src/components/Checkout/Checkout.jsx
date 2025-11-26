@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getCart, updateCartItem, removeCartItem, clearCart, applyPromoCode } from '../../api';
+import { getCart, updateCartItem, removeCartItem, clearCart, applyPromoCode, createOrderFromCart } from '../../api';
 import logoImage from '../../assets/logo.png';
 import './Checkout.css';
 
@@ -11,6 +11,15 @@ const Checkout = () => {
   const [promoCode, setPromoCode] = useState('');
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [promoMessage, setPromoMessage] = useState({ message: '', type: '' });
+  const [orderForm, setOrderForm] = useState({
+    customer_name: '',
+    customer_email: '',
+    customer_phone: '',
+    delivery_address: '',
+    delivery_city: '',
+    delivery_notes: ''
+  });
+  const [orderStatus, setOrderStatus] = useState({ loading: false, message: '', type: '' });
 
   // Fetch cart items from API
   useEffect(() => {
@@ -159,7 +168,7 @@ const Checkout = () => {
   };
 
   // Function to clear cart
-  const clearCart = async () => {
+  const handleClearCart = async () => {
     const confirmed = confirm('Are you sure you want to clear all items from your cart?');
     if (!confirmed) {
       return;
@@ -209,10 +218,58 @@ const Checkout = () => {
     }
   };
 
+  const handleOrderInputChange = (e) => {
+    const { name, value } = e.target;
+    setOrderForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handlePlaceOrder = async () => {
+    if (cartItems.length === 0) {
+      setOrderStatus({ loading: false, type: 'error', message: 'Add items to your cart before placing an order.' });
+      return;
+    }
+
+    if (!orderForm.customer_name.trim() || !orderForm.customer_email.trim()) {
+      setOrderStatus({ loading: false, type: 'error', message: 'Please provide at least your name and email.' });
+      return;
+    }
+
+    setOrderStatus({ loading: true, type: '', message: '' });
+
+    const cartItemIds = cartItems.map(item => item.id).filter(Boolean);
+    const payload = {
+      ...orderForm,
+      delivery_fee: deliveryFee,
+      tax_amount: parseFloat(taxAmount.toFixed(2)),
+      discount_amount: 0,
+      cart_item_ids: cartItemIds.length ? cartItemIds : null
+    };
+
+    try {
+      const result = await createOrderFromCart(payload);
+      setOrderStatus({
+        loading: false,
+        type: 'success',
+        message: `Order ${result.order_number || result.id} created successfully!`
+      });
+    } catch (err) {
+      console.error('Error creating order:', err);
+      setOrderStatus({
+        loading: false,
+        type: 'error',
+        message: err.message || 'Failed to place order.'
+      });
+    }
+  };
+
   // Calculate totals
   const subtotal = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
-  const tax = subtotal * 0.1; // 10% tax
-  const total = subtotal + tax;
+  const taxAmount = subtotal * 0.1; // 10% tax
+  const deliveryFee = 2.0;
+  const total = subtotal + taxAmount + deliveryFee;
   return (
     <div className="checkout-page">
       {/* Header */}
@@ -325,7 +382,7 @@ const Checkout = () => {
               {!cartLoading && !cartError && cartItems.length > 0 && (
                 <div className="cart-actions">
                   <a href="#" className="back-link">Back</a>
-                  <button className="cancel-order-btn" onClick={clearCart}>Cancel Order</button>
+                  <button className="cancel-order-btn" onClick={handleClearCart}>Cancel Order</button>
                 </div>
               )}
             </div>
@@ -365,16 +422,100 @@ const Checkout = () => {
                 </div>
                 <div className="summary-item">
                   <span>Delivery</span>
-                  <span>$2.00</span>
+                  <span>${deliveryFee.toFixed(2)}</span>
                 </div>
                 <div className="summary-item">
                   <span>Tax</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>${taxAmount.toFixed(2)}</span>
                 </div>
                 <div className="summary-item total-row">
                   <span>Total</span>
-                  <span>${(total + 2.00).toFixed(2)}</span>
+                  <span>${total.toFixed(2)}</span>
                 </div>
+              </div>
+              
+              <div className="order-form-section">
+                <h3 className="order-form-title">Delivery & Contact</h3>
+                <div className="form-grid">
+                  <label className="form-field">
+                    <span className="form-label">Full Name*</span>
+                    <input
+                      type="text"
+                      name="customer_name"
+                      className="form-input"
+                      value={orderForm.customer_name}
+                      onChange={handleOrderInputChange}
+                      placeholder="Jane Doe"
+                    />
+                  </label>
+                  <label className="form-field">
+                    <span className="form-label">Email*</span>
+                    <input
+                      type="email"
+                      name="customer_email"
+                      className="form-input"
+                      value={orderForm.customer_email}
+                      onChange={handleOrderInputChange}
+                      placeholder="you@example.com"
+                    />
+                  </label>
+                  <label className="form-field">
+                    <span className="form-label">Phone</span>
+                    <input
+                      type="tel"
+                      name="customer_phone"
+                      className="form-input"
+                      value={orderForm.customer_phone}
+                      onChange={handleOrderInputChange}
+                      placeholder="+1 (555) 123-4567"
+                    />
+                  </label>
+                  <label className="form-field">
+                    <span className="form-label">City</span>
+                    <input
+                      type="text"
+                      name="delivery_city"
+                      className="form-input"
+                      value={orderForm.delivery_city}
+                      onChange={handleOrderInputChange}
+                      placeholder="New York"
+                    />
+                  </label>
+                  <label className="form-field full-width-field">
+                    <span className="form-label">Address</span>
+                    <input
+                      type="text"
+                      name="delivery_address"
+                      className="form-input"
+                      value={orderForm.delivery_address}
+                      onChange={handleOrderInputChange}
+                      placeholder="123 Main Street, Apt 4B"
+                    />
+                  </label>
+                  <label className="form-field full-width-field">
+                    <span className="form-label">Delivery Notes</span>
+                    <textarea
+                      name="delivery_notes"
+                      className="form-input form-textarea"
+                      rows="2"
+                      value={orderForm.delivery_notes}
+                      onChange={handleOrderInputChange}
+                      placeholder="Leave it at the door if nobody answers"
+                    />
+                  </label>
+                </div>
+                <button
+                  className="place-order-btn"
+                  onClick={handlePlaceOrder}
+                  disabled={orderStatus.loading}
+                >
+                  {orderStatus.loading ? 'Placing Order…' : 'Place Order from Cart'}
+                </button>
+                {orderStatus.message && (
+                  <p className={`order-status ${orderStatus.type}`}>
+                    {orderStatus.message}
+                  </p>
+                )}
               </div>
               
               {/* Payment Method */}

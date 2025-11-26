@@ -239,3 +239,97 @@
 .top-rated-dishes-empty {
   color: #999;
 }
+
+.mood-error-text {
+  color: #c2410c;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+.mood-recommendations {
+  margin-top: 32px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 24px;
+}
+
+.mood-recommendations-header h3 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.mood-recommendations-header p {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.mood-loading-text,
+.mood-empty-text {
+  margin-top: 12px;
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.mood-dish-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.mood-dish-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 260px;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+}
+
+.mood-dish-image {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.mood-dish-info h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #111827;
+}
+
+.mood-dish-info p {
+  margin: 8px 0;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+.mood-dish-meta {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.mood-dish-restaurant {
+  font-weight: 600;
+  color: #111827;
+}
+
+.mood-dish-price {
+  background: #f97316;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}

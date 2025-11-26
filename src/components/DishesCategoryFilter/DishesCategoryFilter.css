@@ -63,6 +63,18 @@
   box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
 }
 
+.category-loading,
+.category-error {
+  margin-right: 1rem;
+  font-size: 0.9rem;
+  color: #555;
+  align-self: center;
+}
+
+.category-error {
+  color: #dc2626;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .dishes-category-filter-container {

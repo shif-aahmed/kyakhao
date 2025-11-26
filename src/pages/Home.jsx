@@ -111,6 +111,7 @@ function Home() {
       return (
         <div>
           <DishesCategoryFilter 
+            activeCategory={selectedCategory}
             onCategoryChange={setSelectedCategory}
             onUploadClick={() => setIsUploadModalOpen(true)}
           />

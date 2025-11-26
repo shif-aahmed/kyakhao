@@ -1,19 +1,42 @@
 // Determine API base URL in a way that works in Vite and CRA
 const getApiBaseUrl = () => {
-  const envUrl = 
+  const envUrl =
     (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
     (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
     (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL);
-  
-  // Validate that the URL starts with http:// or https://
+
+  // Use explicit URLs when provided
   if (envUrl && (envUrl.startsWith('http://') || envUrl.startsWith('https://'))) {
     return envUrl;
   }
-  
+
+  // During local development, route through Vite's proxy to avoid CORS
+  const isDev =
+    typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    import.meta.env.DEV;
+
+  if (isDev) {
+    return '';
+  }
+
   return 'https://kyakhao-api.vertexaitec.com';
 };
 
-const API_BASE_URL = getApiBaseUrl();
+const normalizeBaseUrl = (url) => {
+  if (!url) {
+    return '';
+  }
+
+  const trimmed = url.replace(/\/$/, '');
+  if (trimmed === '/api') {
+    return '';
+  }
+
+  return trimmed;
+};
+
+const API_BASE_URL = normalizeBaseUrl(getApiBaseUrl());
 
 // Helper function to get auth token
 const getAuthToken = () => {
@@ -328,6 +351,37 @@ export const clearCart = async () => {
   });
 };
 
+export const createOrderFromCart = async (orderPayload) => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/orders/from-cart`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(orderPayload)
+  });
+  return handleResponse(response);
+};
+
+export const listUserOrders = async (limit = 20, offset = 0) => {
+  const params = new URLSearchParams();
+  params.append('limit', limit.toString());
+  params.append('offset', offset.toString());
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/orders?${params.toString()}`, {
+    headers: getHeaders()
+  });
+  return handleResponse(response);
+};
+
+export const getOrderDetails = async (orderId) => {
+  if (!orderId) {
+    throw new Error('Order ID is required to fetch order details.');
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/orders/${orderId}`, {
+    headers: getHeaders()
+  });
+  return handleResponse(response);
+};
+
 // ==================== Cuisines ====================
 export const listCuisines = async (limit = 20, offset = 0, sort = null) => {
   const params = new URLSearchParams();
@@ -362,10 +416,21 @@ export const listRestaurants = async (params = {}) => {
   return handleResponse(response);
 };
 
-export const getTopRatedRestaurants = async (limit = 10) => {
+export const getTopRatedRestaurants = async ({ limit = 10, offset = 0, sort = null } = {}) => {
   const params = new URLSearchParams();
-  params.append('limit', limit.toString());
   
+  if (limit !== null && limit !== undefined) {
+    params.append('limit', limit.toString());
+  }
+
+  if (offset !== null && offset !== undefined) {
+    params.append('offset', offset.toString());
+  }
+
+  if (sort) {
+    params.append('sort', sort);
+  }
+
   const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/top-rated?${params.toString()}`);
   return handleResponse(response);
 };
@@ -392,6 +457,11 @@ export const getRestaurant = async (restaurantId) => {
 };
 
 // ==================== Dishes ====================
+export const listMoods = async () => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/moods`);
+  return handleResponse(response);
+};
+
 export const listDishes = async (params = {}) => {
   const queryParams = new URLSearchParams();
   
@@ -408,6 +478,65 @@ export const listDishes = async (params = {}) => {
   }
   
   const response = await fetch(`${API_BASE_URL}/api/v1/dishes/?${queryParams.toString()}`);
+  return handleResponse(response);
+};
+
+export const listMenuCategories = async () => {
+  const response = await fetch(`${API_BASE_URL}/api/v1/menu/categories`);
+  return handleResponse(response);
+};
+
+export const getCompleteMenuWithCategories = async (includeDishes = true) => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('include_dishes', includeDishes ? 'true' : 'false');
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/menu/categories?${queryParams.toString()}`);
+  return handleResponse(response);
+};
+
+export const getMenuSummary = () => getCompleteMenuWithCategories(false);
+
+export const getMenuCategoryDetails = async (categoryName, params = {}) => {
+  const queryParams = new URLSearchParams();
+
+  if (params.limit) queryParams.append('limit', params.limit.toString());
+  if (params.offset) queryParams.append('offset', params.offset.toString());
+  if (params.sort) queryParams.append('sort', params.sort);
+  if (params.cuisine_id) queryParams.append('cuisine_id', params.cuisine_id);
+  if (params.restaurant_id) queryParams.append('restaurant_id', params.restaurant_id);
+  if (params.mood_id) queryParams.append('mood_id', params.mood_id);
+  if (params.min_rating) queryParams.append('min_rating', params.min_rating.toString());
+  if (params.max_price) queryParams.append('max_price', params.max_price.toString());
+  if (params.is_featured !== undefined && params.is_featured !== null) {
+    queryParams.append('is_featured', params.is_featured.toString());
+  }
+
+  const encodedCategory = encodeURIComponent(categoryName);
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}?${queryParams.toString()}`
+  );
+  return handleResponse(response);
+};
+
+export const listDishesByMenuCategory = async (categoryName, params = {}) => {
+  const queryParams = new URLSearchParams();
+
+  if (params.limit) queryParams.append('limit', params.limit.toString());
+  if (params.offset) queryParams.append('offset', params.offset.toString());
+  if (params.sort) queryParams.append('sort', params.sort);
+  if (params.cuisine_id) queryParams.append('cuisine_id', params.cuisine_id);
+  if (params.restaurant_id) queryParams.append('restaurant_id', params.restaurant_id);
+  if (params.mood_id) queryParams.append('mood_id', params.mood_id);
+  if (params.min_rating) queryParams.append('min_rating', params.min_rating.toString());
+  if (params.max_price) queryParams.append('max_price', params.max_price.toString());
+  if (params.is_featured !== undefined && params.is_featured !== null) {
+    queryParams.append('is_featured', params.is_featured.toString());
+  }
+
+  const encodedCategory = encodeURIComponent(categoryName);
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes?${queryParams.toString()}`
+  );
   return handleResponse(response);
 };
 

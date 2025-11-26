@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser, changePassword, logout, getTokenInfo } from '../../services/authService';
+import { listReservations, getReservationDetails, listUserOrders, getOrderDetails } from '../../api';
 import './UserProfile.css';
 
 // Determine API base URL
@@ -42,6 +43,14 @@ const UserProfile = () => {
   const [tokenInfo, setTokenInfo] = useState(null);
   const [tokenInfoLoading, setTokenInfoLoading] = useState(false);
   const [tokenInfoError, setTokenInfoError] = useState(null);
+  const [reservations, setReservations] = useState([]);
+  const [reservationsLoading, setReservationsLoading] = useState(false);
+  const [reservationsError, setReservationsError] = useState(null);
+  const [viewingReservationId, setViewingReservationId] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState(null);
+  const [viewingOrderId, setViewingOrderId] = useState(null);
 
   // Fetch current user info
   useEffect(() => {
@@ -273,6 +282,172 @@ const UserProfile = () => {
 
     fetchNotifications();
   }, []);
+
+  // Fetch reservations
+  useEffect(() => {
+    const fetchReservations = async () => {
+      const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
+      
+      if (!isSignedIn) {
+        return;
+      }
+
+      try {
+        setReservationsLoading(true);
+        setReservationsError(null);
+        
+        const data = await listReservations({ limit: 100, offset: 0 });
+        
+        // Handle different response formats
+        let reservationsData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            reservationsData = JSON.parse(data);
+          } catch (e) {
+            reservationsData = [];
+          }
+        } else if (Array.isArray(data)) {
+          reservationsData = data;
+        } else if (data && Array.isArray(data.items)) {
+          reservationsData = data.items;
+        } else if (data && Array.isArray(data.reservations)) {
+          reservationsData = data.reservations;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          reservationsData = data.data;
+        } else {
+          reservationsData = [];
+        }
+        
+        setReservations(reservationsData);
+      } catch (err) {
+        console.error('Error fetching reservations:', err);
+        setReservationsError(err.message || 'Failed to load reservations');
+        setReservations([]);
+      } finally {
+        setReservationsLoading(false);
+      }
+    };
+
+    fetchReservations();
+  }, []);
+
+  // Fetch orders
+  useEffect(() => {
+    const fetchOrders = async () => {
+      const isSignedIn = sessionStorage.getItem('isSignedIn') === '1';
+      
+      if (!isSignedIn) {
+        return;
+      }
+
+      try {
+        setOrdersLoading(true);
+        setOrdersError(null);
+        
+        const data = await listUserOrders(100, 0);
+        
+        // Handle different response formats
+        let ordersData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            ordersData = JSON.parse(data);
+          } catch (e) {
+            ordersData = [];
+          }
+        } else if (Array.isArray(data)) {
+          ordersData = data;
+        } else if (data && Array.isArray(data.items)) {
+          ordersData = data.items;
+        } else if (data && Array.isArray(data.orders)) {
+          ordersData = data.orders;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          ordersData = data.data;
+        } else {
+          ordersData = [];
+        }
+        
+        setOrders(ordersData);
+      } catch (err) {
+        console.error('Error fetching orders:', err);
+        setOrdersError(err.message || 'Failed to load orders');
+        setOrders([]);
+      } finally {
+        setOrdersLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, []);
+
+  const handleViewReservation = async (reservationId) => {
+    if (!reservationId) return;
+    
+    try {
+      setViewingReservationId(reservationId);
+      const data = await getReservationDetails(reservationId);
+      
+      // Handle different response formats
+      let reservationData = null;
+      
+      if (typeof data === 'string') {
+        try {
+          reservationData = JSON.parse(data);
+        } catch (e) {
+          reservationData = null;
+        }
+      } else if (data && data.data) {
+        reservationData = data.data;
+      } else if (data && data.reservation) {
+        reservationData = data.reservation;
+      } else {
+        reservationData = data;
+      }
+      
+      // Display reservation details
+      alert(`Reservation Details:\n\n${JSON.stringify(reservationData, null, 2)}`);
+    } catch (err) {
+      console.error('Error fetching reservation details:', err);
+      alert(`Failed to load reservation details: ${err.message}`);
+    } finally {
+      setViewingReservationId(null);
+    }
+  };
+
+  const handleViewOrder = async (orderId) => {
+    if (!orderId) return;
+    
+    try {
+      setViewingOrderId(orderId);
+      const data = await getOrderDetails(orderId);
+      
+      // Handle different response formats
+      let orderData = null;
+      
+      if (typeof data === 'string') {
+        try {
+          orderData = JSON.parse(data);
+        } catch (e) {
+          orderData = null;
+        }
+      } else if (data && data.data) {
+        orderData = data.data;
+      } else if (data && data.order) {
+        orderData = data.order;
+      } else {
+        orderData = data;
+      }
+      
+      // Display order details
+      alert(`Order Details:\n\n${JSON.stringify(orderData, null, 2)}`);
+    } catch (err) {
+      console.error('Error fetching order details:', err);
+      alert(`Failed to load order details: ${err.message}`);
+    } finally {
+      setViewingOrderId(null);
+    }
+  };
 
   const handleCouponSubmit = (e) => {
     e.preventDefault();
@@ -1106,6 +1281,133 @@ const UserProfile = () => {
                             disabled={retryingPaymentId === paymentId}
                           >
                             {retryingPaymentId === paymentId ? 'Retrying...' : 'Retry Payment'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Orders Card */}
+          <div className="orders-card">
+            <h3 className="orders-title">My Orders</h3>
+            {ordersLoading && (
+              <div className="orders-loading">Loading orders...</div>
+            )}
+            {ordersError && (
+              <div className="orders-error">Error: {ordersError}</div>
+            )}
+            {!ordersLoading && !ordersError && orders.length === 0 && (
+              <div className="orders-empty">No orders found.</div>
+            )}
+            {!ordersLoading && !ordersError && orders.length > 0 && (
+              <div className="orders-list">
+                {orders.map((order, index) => {
+                  const orderId = order.id || order.order_id;
+                  const orderNumber = order.order_number || order.orderNumber || orderId;
+                  const status = order.status || order.order_status || 'pending';
+                  const totalAmount = order.total_amount || order.total || order.totalAmount || 0;
+                  const currency = order.currency || 'PKR';
+                  const createdAt = order.created_at || order.createdAt || order.date;
+                  const customerName = order.customer_name || order.customer?.name || 'Guest';
+                  const deliveryAddress = order.delivery_address || order.deliveryAddress || '';
+                  
+                  return (
+                    <div key={orderId || index} className="order-item">
+                      <div className="order-header">
+                        <div className="order-info">
+                          <span className="order-number">Order #{orderNumber}</span>
+                          <span className="order-customer">{customerName}</span>
+                        </div>
+                        <span className={`order-status ${status.toLowerCase()}`}>
+                          {status}
+                        </span>
+                      </div>
+                      {createdAt && (
+                        <div className="order-date">
+                          {new Date(createdAt).toLocaleString()}
+                        </div>
+                      )}
+                      <div className="order-details">
+                        <span className="order-total">Total: {currency} {totalAmount.toLocaleString()}</span>
+                        {deliveryAddress && (
+                          <span className="order-address">Address: {deliveryAddress}</span>
+                        )}
+                      </div>
+                      <div className="order-actions">
+                        {orderId && (
+                          <button 
+                            className="order-view-btn"
+                            onClick={() => handleViewOrder(orderId)}
+                            disabled={viewingOrderId === orderId}
+                          >
+                            {viewingOrderId === orderId ? 'Loading...' : 'View Details'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Reservations Card */}
+          <div className="reservations-card">
+            <h3 className="reservations-title">My Reservations</h3>
+            {reservationsLoading && (
+              <div className="reservations-loading">Loading reservations...</div>
+            )}
+            {reservationsError && (
+              <div className="reservations-error">Error: {reservationsError}</div>
+            )}
+            {!reservationsLoading && !reservationsError && reservations.length === 0 && (
+              <div className="reservations-empty">No reservations found.</div>
+            )}
+            {!reservationsLoading && !reservationsError && reservations.length > 0 && (
+              <div className="reservations-list">
+                {reservations.map((reservation, index) => {
+                  const reservationId = reservation.id || reservation.reservation_id;
+                  const restaurantName = reservation.restaurant_name || reservation.restaurant?.name || 'Restaurant';
+                  const customerName = reservation.customer_name || reservation.customer?.name || 'Guest';
+                  const reservationTime = reservation.reservation_time || reservation.time || reservation.date;
+                  const partySize = reservation.party_size || reservation.guests || reservation.partySize || 1;
+                  const specialRequests = reservation.special_requests || reservation.specialRequests || '';
+                  const status = reservation.status || reservation.reservation_status || 'confirmed';
+                  
+                  return (
+                    <div key={reservationId || index} className="reservation-item">
+                      <div className="reservation-header">
+                        <div className="reservation-info">
+                          <span className="reservation-restaurant">{restaurantName}</span>
+                          <span className="reservation-customer">{customerName}</span>
+                        </div>
+                        <span className={`reservation-status ${status.toLowerCase()}`}>
+                          {status}
+                        </span>
+                      </div>
+                      {reservationTime && (
+                        <div className="reservation-time">
+                          {new Date(reservationTime).toLocaleString()}
+                        </div>
+                      )}
+                      <div className="reservation-details">
+                        <span className="reservation-party-size">Party Size: {partySize}</span>
+                        {specialRequests && (
+                          <span className="reservation-requests">Requests: {specialRequests}</span>
+                        )}
+                      </div>
+                      <div className="reservation-actions">
+                        {reservationId && (
+                          <button 
+                            className="reservation-view-btn"
+                            onClick={() => handleViewReservation(reservationId)}
+                            disabled={viewingReservationId === reservationId}
+                          >
+                            {viewingReservationId === reservationId ? 'Loading...' : 'View Details'}
                           </button>
                         )}
                       </div>

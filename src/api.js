@@ -351,6 +351,13 @@ export const clearCart = async () => {
   });
 };
 
+export const createOrder = async (orderData) => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/orders`, {
+    method: 'POST',
+    body: JSON.stringify(orderData)
+  });
+};
+
 export const createOrderFromCart = async (orderPayload) => {
   const response = await fetch(`${API_BASE_URL}/api/v1/orders/from-cart`, {
     method: 'POST',
@@ -361,12 +368,10 @@ export const createOrderFromCart = async (orderPayload) => {
 };
 
 export const createReservation = async (reservationData) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/reservations`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/reservations/`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify(reservationData)
   });
-  return handleResponse(response);
 };
 
 export const listUserOrders = async (limit = 20, offset = 0) => {
@@ -374,10 +379,7 @@ export const listUserOrders = async (limit = 20, offset = 0) => {
   params.append('limit', limit.toString());
   params.append('offset', offset.toString());
 
-  const response = await fetch(`${API_BASE_URL}/api/v1/orders?${params.toString()}`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/orders?${params.toString()}`);
 };
 
 export const getOrderDetails = async (orderId) => {
@@ -385,10 +387,26 @@ export const getOrderDetails = async (orderId) => {
     throw new Error('Order ID is required to fetch order details.');
   }
 
-  const response = await fetch(`${API_BASE_URL}/api/v1/orders/${orderId}`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/orders/${orderId}`);
+};
+
+export const listReservations = async (params = {}) => {
+  const queryParams = new URLSearchParams();
+  
+  if (params.restaurant_id) {
+    queryParams.append('restaurant_id', params.restaurant_id);
+  }
+  if (params.limit) {
+    queryParams.append('limit', params.limit.toString());
+  }
+  if (params.offset) {
+    queryParams.append('offset', params.offset.toString());
+  }
+  if (params.sort) {
+    queryParams.append('sort', params.sort);
+  }
+
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/reservations/?${queryParams.toString()}`);
 };
 
 export const getReservationDetails = async (reservationId) => {
@@ -396,10 +414,7 @@ export const getReservationDetails = async (reservationId) => {
     throw new Error('Reservation ID is required to fetch reservation details.');
   }
 
-  const response = await fetch(`${API_BASE_URL}/api/v1/reservations/${reservationId}`, {
-    headers: getHeaders()
-  });
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/reservations/${reservationId}`);
 };
 
 // ==================== Cuisines ====================
@@ -477,9 +492,31 @@ export const getRestaurant = async (restaurantId) => {
 };
 
 // ==================== Dishes ====================
-export const listMoods = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/moods`);
-  return handleResponse(response);
+export const listMoods = async (params = {}) => {
+  const queryParams = new URLSearchParams();
+  
+  if (params.limit !== undefined && params.limit !== null) {
+    queryParams.append('limit', params.limit.toString());
+  }
+  if (params.offset !== undefined && params.offset !== null) {
+    queryParams.append('offset', params.offset.toString());
+  }
+  if (params.sort) {
+    queryParams.append('sort', params.sort);
+  }
+  
+  const queryString = queryParams.toString();
+  const url = `${API_BASE_URL}/api/v1/moods/${queryString ? `?${queryString}` : ''}`;
+  
+  return fetchWithAuth(url, { includeAuth: false });
+};
+
+export const getMood = async (moodId) => {
+  if (!moodId) {
+    throw new Error('Mood ID is required to fetch mood details.');
+  }
+  
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/moods/${moodId}`, { includeAuth: false });
 };
 
 export const listDishes = async (params = {}) => {
@@ -502,62 +539,108 @@ export const listDishes = async (params = {}) => {
 };
 
 export const listMenuCategories = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/menu/categories`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/categories`, { includeAuth: false });
+};
+
+export const getCompleteMenu = async (includeDishes = true) => {
+  const queryParams = new URLSearchParams();
+  if (includeDishes !== undefined && includeDishes !== null) {
+    queryParams.append('include_dishes', includeDishes.toString());
+  }
+  
+  const queryString = queryParams.toString();
+  const url = `${API_BASE_URL}/api/v1/menu${queryString ? `?${queryString}` : ''}`;
+  
+  return fetchWithAuth(url, { includeAuth: false });
 };
 
 export const getCompleteMenuWithCategories = async (includeDishes = true) => {
-  const queryParams = new URLSearchParams();
-  queryParams.append('include_dishes', includeDishes ? 'true' : 'false');
-
-  const response = await fetch(`${API_BASE_URL}/api/v1/menu/categories?${queryParams.toString()}`);
-  return handleResponse(response);
+  // Backward compatibility: use the new endpoint
+  return getCompleteMenu(includeDishes);
 };
 
-export const getMenuSummary = () => getCompleteMenuWithCategories(false);
+export const getMenuSummary = async () => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/summary`, { includeAuth: false });
+};
+
+export const getMenuStructure = async () => {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/structure`, { includeAuth: false });
+};
 
 export const getMenuCategoryDetails = async (categoryName, params = {}) => {
   const queryParams = new URLSearchParams();
 
-  if (params.limit) queryParams.append('limit', params.limit.toString());
-  if (params.offset) queryParams.append('offset', params.offset.toString());
-  if (params.sort) queryParams.append('sort', params.sort);
-  if (params.cuisine_id) queryParams.append('cuisine_id', params.cuisine_id);
-  if (params.restaurant_id) queryParams.append('restaurant_id', params.restaurant_id);
-  if (params.mood_id) queryParams.append('mood_id', params.mood_id);
-  if (params.min_rating) queryParams.append('min_rating', params.min_rating.toString());
-  if (params.max_price) queryParams.append('max_price', params.max_price.toString());
+  if (params.limit !== undefined && params.limit !== null) {
+    queryParams.append('limit', params.limit.toString());
+  }
+  if (params.offset !== undefined && params.offset !== null) {
+    queryParams.append('offset', params.offset.toString());
+  }
+  if (params.sort) {
+    queryParams.append('sort', params.sort);
+  }
+  if (params.cuisine_id) {
+    queryParams.append('cuisine_id', params.cuisine_id);
+  }
+  if (params.restaurant_id) {
+    queryParams.append('restaurant_id', params.restaurant_id);
+  }
+  if (params.mood_id) {
+    queryParams.append('mood_id', params.mood_id);
+  }
+  if (params.min_rating !== undefined && params.min_rating !== null) {
+    queryParams.append('min_rating', params.min_rating.toString());
+  }
+  if (params.max_price !== undefined && params.max_price !== null) {
+    queryParams.append('max_price', params.max_price.toString());
+  }
   if (params.is_featured !== undefined && params.is_featured !== null) {
     queryParams.append('is_featured', params.is_featured.toString());
   }
 
   const encodedCategory = encodeURIComponent(categoryName);
-  const response = await fetch(
-    `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}?${queryParams.toString()}`
-  );
-  return handleResponse(response);
+  const queryString = queryParams.toString();
+  const url = `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}${queryString ? `?${queryString}` : ''}`;
+  
+  return fetchWithAuth(url, { includeAuth: false });
 };
 
 export const listDishesByMenuCategory = async (categoryName, params = {}) => {
   const queryParams = new URLSearchParams();
 
-  if (params.limit) queryParams.append('limit', params.limit.toString());
-  if (params.offset) queryParams.append('offset', params.offset.toString());
-  if (params.sort) queryParams.append('sort', params.sort);
-  if (params.cuisine_id) queryParams.append('cuisine_id', params.cuisine_id);
-  if (params.restaurant_id) queryParams.append('restaurant_id', params.restaurant_id);
-  if (params.mood_id) queryParams.append('mood_id', params.mood_id);
-  if (params.min_rating) queryParams.append('min_rating', params.min_rating.toString());
-  if (params.max_price) queryParams.append('max_price', params.max_price.toString());
+  if (params.limit !== undefined && params.limit !== null) {
+    queryParams.append('limit', params.limit.toString());
+  }
+  if (params.offset !== undefined && params.offset !== null) {
+    queryParams.append('offset', params.offset.toString());
+  }
+  if (params.sort) {
+    queryParams.append('sort', params.sort);
+  }
+  if (params.cuisine_id) {
+    queryParams.append('cuisine_id', params.cuisine_id);
+  }
+  if (params.restaurant_id) {
+    queryParams.append('restaurant_id', params.restaurant_id);
+  }
+  if (params.mood_id) {
+    queryParams.append('mood_id', params.mood_id);
+  }
+  if (params.min_rating !== undefined && params.min_rating !== null) {
+    queryParams.append('min_rating', params.min_rating.toString());
+  }
+  if (params.max_price !== undefined && params.max_price !== null) {
+    queryParams.append('max_price', params.max_price.toString());
+  }
   if (params.is_featured !== undefined && params.is_featured !== null) {
     queryParams.append('is_featured', params.is_featured.toString());
   }
 
   const encodedCategory = encodeURIComponent(categoryName);
-  const response = await fetch(
-    `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes?${queryParams.toString()}`
-  );
-  return handleResponse(response);
+  const queryString = queryParams.toString();
+  const url = `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes${queryString ? `?${queryString}` : ''}`;
+  
+  return fetchWithAuth(url, { includeAuth: false });
 };
 
 export const getFeaturedDishes = async (limit = 10) => {

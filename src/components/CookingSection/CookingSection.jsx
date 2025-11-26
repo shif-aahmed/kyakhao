@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import UniversalDropdown from '../UniversalDropdown/UniversalDropdown';
+import { listMoods } from '../../api';
 import './CookingSection.css';
 
 const CookingSection = () => {
@@ -9,16 +10,63 @@ const CookingSection = () => {
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [moods, setMoods] = useState([
+    'Adventurous', 'Comforting', 'Spicy', 'Light & Fresh', 'Rich & Indulgent',
+    'Healthy', 'Quick & Easy', 'Elegant', 'Street Food', 'Traditional'
+  ]);
+  const [moodsLoading, setMoodsLoading] = useState(false);
 
   const cuisines = [
     'Italian', 'Mexican', 'Indian', 'Chinese', 'Japanese', 'Korean',
     'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern'
   ];
 
-  const moods = [
-    'Adventurous', 'Comforting', 'Spicy', 'Light & Fresh', 'Rich & Indulgent',
-    'Healthy', 'Quick & Easy', 'Elegant', 'Street Food', 'Traditional'
-  ];
+  // Fetch moods from API
+  useEffect(() => {
+    const fetchMoods = async () => {
+      try {
+        setMoodsLoading(true);
+        const data = await listMoods({ limit: 100 });
+        
+        // Handle different response formats
+        let moodsData = [];
+        
+        if (typeof data === 'string') {
+          try {
+            moodsData = JSON.parse(data);
+          } catch (e) {
+            moodsData = [];
+          }
+        } else if (Array.isArray(data)) {
+          moodsData = data;
+        } else if (data && Array.isArray(data.items)) {
+          moodsData = data.items;
+        } else if (data && Array.isArray(data.moods)) {
+          moodsData = data.moods;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          moodsData = data.data;
+        }
+        
+        // Extract mood names from the data
+        if (moodsData.length > 0) {
+          const moodNames = moodsData
+            .map(mood => mood.name || mood.title || mood.label || mood)
+            .filter(Boolean);
+          
+          if (moodNames.length > 0) {
+            setMoods(moodNames);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching moods:', err);
+        // Keep fallback moods on error
+      } finally {
+        setMoodsLoading(false);
+      }
+    };
+
+    fetchMoods();
+  }, []);
 
   const apiKey = '35b1e2a92ccf414f9cea47f95f4b4879'; // replace with your key
 

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
-import { getFeaturedDishOfTheWeek } from "../../api";
+import { getFeaturedDishes } from "../../api";
 import "../ExploreOurFood/ExploreOurFood.css";
 
 const FeaturedDishes = () => {
@@ -7,14 +7,14 @@ const FeaturedDishes = () => {
   const [dishesLoading, setDishesLoading] = useState(true);
   const [dishesError, setDishesError] = useState(null);
 
-  // Fetch featured dish of the week from API
+  // Fetch featured dishes from API
   useEffect(() => {
     const fetchFeaturedDishes = async () => {
       try {
         setDishesLoading(true);
         setDishesError(null);
         
-        const data = await getFeaturedDishOfTheWeek(null, 10);
+        const data = await getFeaturedDishes(10);
         
         // Handle different response formats
         let dishesData = [];

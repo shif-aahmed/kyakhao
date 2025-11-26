@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getCart, updateCartItem, removeCartItem, clearCart, applyPromoCode, createOrderFromCart } from '../../api';
+import { getCart, updateCartItem, removeCartItem, clearCart, applyPromoCode, createOrder } from '../../api';
 import logoImage from '../../assets/logo.png';
 import './Checkout.css';
 
@@ -249,7 +249,7 @@ const Checkout = () => {
     };
 
     try {
-      const result = await createOrderFromCart(payload);
+      const result = await createOrder(payload);
       setOrderStatus({
         loading: false,
         type: 'success',

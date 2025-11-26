@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { getCuisine } from '../../api';
 import './FilterSection.css';
 
 // Determine API base URL
@@ -93,31 +94,27 @@ const FilterSection = () => {
       const cuisineId = cuisinesMap.get(cuisine);
       if (cuisineId) {
         try {
-          const response = await fetch(`${API_BASE_URL}/api/v1/cuisines/${cuisineId}`);
+          const data = await getCuisine(cuisineId);
           
-          if (response.ok) {
-            const data = await response.json();
-            
-            // Handle different response formats
-            let cuisineData = null;
-            
-            if (typeof data === 'string') {
-              try {
-                cuisineData = JSON.parse(data);
-              } catch (e) {
-                cuisineData = null;
-              }
-            } else if (data && data.data) {
-              cuisineData = data.data;
-            } else if (data && data.cuisine) {
-              cuisineData = data.cuisine;
-            } else {
-              cuisineData = data;
+          // Handle different response formats
+          let cuisineData = null;
+          
+          if (typeof data === 'string') {
+            try {
+              cuisineData = JSON.parse(data);
+            } catch (e) {
+              cuisineData = null;
             }
-            
-            // Cuisine details fetched - can be used for additional functionality if needed
-            console.log('Cuisine details:', cuisineData);
+          } else if (data && data.data) {
+            cuisineData = data.data;
+          } else if (data && data.cuisine) {
+            cuisineData = data.cuisine;
+          } else {
+            cuisineData = data;
           }
+          
+          // Cuisine details fetched - can be used for additional functionality if needed
+          console.log('Cuisine details:', cuisineData);
         } catch (err) {
           console.error('Error fetching cuisine details:', err);
         }

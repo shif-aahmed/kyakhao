@@ -241,7 +241,19 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
 
   const submitAllergiesToAPI = async (allergyNames) => {
     try {
-      // Get user ID from sessionStorage
+      // Map allergy names to identifiers (like "wheat", "milk", "nuts")
+      const allergyIdentifiers = allergyNames
+        .map(name => allergiesNameToIdentifierMap.get(name))
+        .filter(identifier => identifier); // Filter out any undefined identifiers
+
+      if (allergyIdentifiers.length === 0) {
+        return;
+      }
+
+      // Use POST endpoint for submitting user allergies
+      await submitUserAllergies(allergyIdentifiers);
+
+      // Also update using PUT endpoint if user ID is available (for existing users)
       const userDataStr = sessionStorage.getItem('userData');
       const userId = sessionStorage.getItem('userId');
       
@@ -255,18 +267,10 @@ const TasteSurvey = ({ isOpen, onClose, onComplete }) => {
         }
       }
 
-      if (!actualUserId) {
-        console.warn('User ID not found, skipping allergies update');
-        return;
+      if (actualUserId) {
+        // Also update using PUT endpoint for consistency
+        await updateUserAllergies(actualUserId, allergyIdentifiers);
       }
-
-      // Map allergy names to identifiers (like "wheat", "milk", "nuts")
-      const allergyIdentifiers = allergyNames
-        .map(name => allergiesNameToIdentifierMap.get(name))
-        .filter(identifier => identifier); // Filter out any undefined identifiers
-
-      // Use the new PUT endpoint
-      await updateUserAllergies(actualUserId, allergyIdentifiers);
     } catch (err) {
       console.error('Error submitting allergies:', err);
       // Continue even if submission fails

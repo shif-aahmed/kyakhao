@@ -730,8 +730,14 @@
 .order-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .order-number {
@@ -739,7 +745,11 @@
   font-weight: 600;
   color: #2d3748;
   font-family: 'Inter', sans-serif;
-  display: block;
+}
+
+.order-customer {
+  font-size: 0.875rem;
+  color: #6B7280;
 }
 
 .order-date {
@@ -777,6 +787,21 @@
   color: white;
 }
 
+.order-status.confirmed {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.order-status.delivered {
+  background: #10b981;
+  color: white;
+}
+
+.order-status.preparing {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
 .order-summary {
   display: flex;
   justify-content: space-between;
@@ -796,6 +821,41 @@
   font-size: 0.9rem;
   color: #6b7280;
   font-family: 'Inter', sans-serif;
+}
+
+.order-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: #6B7280;
+}
+
+.order-address {
+  font-style: italic;
+}
+
+.order-view-btn {
+  padding: 0.5rem 1rem;
+  background: #D42814;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.order-view-btn:hover:not(:disabled) {
+  background: #750e02;
+  transform: translateY(-1px);
+}
+
+.order-view-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .order-actions {
@@ -1028,6 +1088,169 @@
   border-color: #911608;
 }
 
+/* Reservations Card Styles */
+.reservations-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.reservations-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.reservations-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0 0 1.5rem 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.reservations-loading,
+.reservations-error,
+.reservations-empty {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+  font-family: 'Inter', sans-serif;
+  color: #6B7280;
+}
+
+.reservations-error {
+  color: #DC2626;
+  background: #FEE2E2;
+  border-radius: 8px;
+  border: 1px solid #FCA5A5;
+}
+
+.reservations-empty {
+  color: #9CA3AF;
+  font-style: italic;
+}
+
+.reservations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.reservation-item {
+  padding: 1rem;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.reservation-item:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.reservation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.reservation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.reservation-restaurant {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.reservation-customer {
+  font-size: 0.875rem;
+  color: #6B7280;
+}
+
+.reservation-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.reservation-status.confirmed {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.reservation-status.pending {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.reservation-status.cancelled {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.reservation-time {
+  font-size: 0.875rem;
+  color: #4B5563;
+  margin-bottom: 0.5rem;
+}
+
+.reservation-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: #6B7280;
+}
+
+.reservation-party-size {
+  font-weight: 500;
+}
+
+.reservation-requests {
+  font-style: italic;
+}
+
+.reservation-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.reservation-view-btn {
+  padding: 0.5rem 1rem;
+  background: #D42814;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.reservation-view-btn:hover:not(:disabled) {
+  background: #750e02;
+  transform: translateY(-1px);
+}
+
+.reservation-view-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Notifications Card Styles */
 .notifications-card {
   background: white;
@@ -1191,6 +1414,8 @@
   .token-info-card,
   .subscriptions-card,
   .payments-card,
+  .orders-card,
+  .reservations-card,
   .notifications-card {
     padding: 1.5rem;
   }

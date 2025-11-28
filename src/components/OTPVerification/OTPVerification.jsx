@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './OTPVerification.css';
 import logoImage from '../../assets/logo.png';
-import { verifyOTP } from '../../services/authService';
+import { verifyOTP, signIn } from '../../services/authService';
 
 const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", redirectTo = '/', otpType = 'signup' }) => {
   const navigate = useNavigate();
@@ -148,33 +148,69 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
         return;
       }
 
-      // Success path
-      if (result.data?.user) {
-        try {
-          sessionStorage.setItem('isSignedIn', '1');
-          sessionStorage.setItem('userData', JSON.stringify(result.data.user));
-        } catch (err) {
-          console.error('Error storing session data:', err);
-        }
-      }
-
-      onClose();
-
-      // Navigate based on OTP type or explicit redirect
+      // Success path - OTP verified
+      // For signup flow, automatically login the user after OTP verification
       if (otpType === 'signup') {
-        // After signup, always go to pricing
-        try {
-          if (redirectTo === '/ai-picks') {
-            sessionStorage.setItem('tasteOriginPath', '/ai-picks');
+        const storedPassword = sessionStorage.getItem('pendingLoginPassword');
+        
+        if (storedPassword) {
+          // Auto-login after successful OTP verification
+          try {
+            const loginResult = await signIn({
+              email: userEmail.trim(),
+              password: storedPassword,
+              rememberMe: false
+            });
+
+            // Clear stored password
+            sessionStorage.removeItem('pendingLoginPassword');
+
+            if (loginResult.success) {
+              // User is now authenticated with tokens
+              onClose();
+              
+              // Navigate to pricing page
+              try {
+                if (redirectTo === '/ai-picks') {
+                  sessionStorage.setItem('tasteOriginPath', '/ai-picks');
+                }
+              } catch {}
+              navigate('/pricing', { replace: true });
+            } else {
+              // Login failed, show error but OTP is verified
+              setErrorMessage('OTP verified but login failed. Please sign in manually.');
+              setIsVerifying(false);
+              return;
+            }
+          } catch (loginError) {
+            console.error('Auto-login error:', loginError);
+            // Clear stored password even on error
+            sessionStorage.removeItem('pendingLoginPassword');
+            setErrorMessage('OTP verified but login failed. Please sign in manually.');
+            setIsVerifying(false);
+            return;
           }
-        } catch {}
-        navigate('/pricing', { replace: true });
-      } else if (otpType === 'forgot-password') {
-        navigate('/reset-password', { replace: true, state: { email: userEmail, otp: otpString } });
-      } else if (redirectTo) {
-        navigate(redirectTo, { replace: true });
+        } else {
+          // No stored password, just navigate (OTP is verified)
+          sessionStorage.removeItem('pendingLoginPassword');
+          onClose();
+          try {
+            if (redirectTo === '/ai-picks') {
+              sessionStorage.setItem('tasteOriginPath', '/ai-picks');
+            }
+          } catch {}
+          navigate('/pricing', { replace: true });
+        }
       } else {
-        navigate('/', { replace: true });
+        // For forgot-password flow, just navigate
+        onClose();
+        if (otpType === 'forgot-password') {
+          navigate('/reset-password', { replace: true, state: { email: userEmail, otp: otpString } });
+        } else if (redirectTo) {
+          navigate(redirectTo, { replace: true });
+        } else {
+          navigate('/', { replace: true });
+        }
       }
     } catch (error) {
       console.error('OTP verification error:', error);

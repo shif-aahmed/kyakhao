@@ -164,6 +164,9 @@ function JoinNow() {
         return
       }
 
+      // Store password temporarily for auto-login after OTP verification
+      sessionStorage.setItem('pendingLoginPassword', password)
+      
       // Registration automatically sends OTP - show OTP verification modal
       setShowOTPVerification(true)
     } catch (error) {

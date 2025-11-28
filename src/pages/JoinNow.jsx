@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import logoImage from '../assets/logo.png'
 import OTPVerification from '../components/OTPVerification/OTPVerification'
 import background from '../assets/signup.png'
-import { signUp, sendOTP, googleOAuth } from '../services/authService'
+import { signUp, googleOAuth } from '../services/authService'
 
 import './JoinNow.css'
 
@@ -164,16 +164,7 @@ function JoinNow() {
         return
       }
 
-      // Step 2: Send OTP for email verification
-      const otpResult = await sendOTP(email.trim(), 'signup')
-
-      if (!otpResult.success) {
-        setSubmitError(otpResult.message || 'Failed to send OTP. Please try again.')
-        setIsSubmitting(false)
-        return
-      }
-
-      // Success - show OTP verification modal
+      // Registration automatically sends OTP - show OTP verification modal
       setShowOTPVerification(true)
     } catch (error) {
       console.error('Sign up error:', error)

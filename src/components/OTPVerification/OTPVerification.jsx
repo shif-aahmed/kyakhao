@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './OTPVerification.css';
 import logoImage from '../../assets/logo.png';
-import { verifyOTP, sendOTP } from '../../services/authService';
+import { verifyOTP } from '../../services/authService';
 
 const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", redirectTo = '/', otpType = 'signup' }) => {
   const navigate = useNavigate();
@@ -184,47 +184,8 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
   };
 
   const handleResend = async () => {
-    if (isBlocked) {
-      setErrorMessage(`Please wait ${blockTime} seconds before requesting a new OTP.`);
-      return;
-    }
-    if (resendCooldown > 0) {
-      setErrorMessage(`Please wait ${resendCooldown} seconds before resending.`);
-      return;
-    }
-
-    if (!userEmail || !userEmail.trim()) {
-      setErrorMessage('Email address is required');
-      return;
-    }
-
-    setIsResending(true);
-    setErrorMessage('');
-
-    try {
-      const result = await sendOTP(userEmail.trim(), otpType);
-
-      if (!result.success) {
-        setErrorMessage(result.message || 'Failed to send OTP. Please try again.');
-        setIsResending(false);
-        return;
-      }
-
-      // Reset attempts on successful resend
-      setAttempts(0);
-      setResendCooldown(30); // Start 30s cooldown
-      setErrorMessage(''); // Clear any previous errors
-      
-      // Optionally show success message
-      // You can replace this with a toast notification
-      console.log('OTP resent successfully');
-    } catch (error) {
-      console.error('Resend OTP error:', error);
-      setErrorMessage('An unexpected error occurred. Please try again.');
-      setIsResending(false);
-    } finally {
-      setIsResending(false);
-    }
+    // Resend OTP is not available - OTP is sent automatically during registration
+    setErrorMessage('OTP was sent automatically during registration. Please check your email.');
   };
 
   if (!isOpen) return null;

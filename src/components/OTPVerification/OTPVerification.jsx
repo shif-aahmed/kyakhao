@@ -169,37 +169,29 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
               // User is now authenticated with tokens
               onClose();
               
-              // Navigate to pricing page
-              try {
-                if (redirectTo === '/ai-picks') {
-                  sessionStorage.setItem('tasteOriginPath', '/ai-picks');
-                }
-              } catch {}
-              navigate('/pricing', { replace: true });
+              // Navigate to home page
+              navigate('/', { replace: true });
             } else {
-              // Login failed, show error but OTP is verified
-              setErrorMessage('OTP verified but login failed. Please sign in manually.');
-              setIsVerifying(false);
+              // Login failed, redirect to sign-in page with email pre-filled
+              sessionStorage.removeItem('pendingLoginPassword');
+              onClose();
+              navigate('/signin', { replace: true, state: { email: userEmail.trim() } });
               return;
             }
           } catch (loginError) {
             console.error('Auto-login error:', loginError);
             // Clear stored password even on error
             sessionStorage.removeItem('pendingLoginPassword');
-            setErrorMessage('OTP verified but login failed. Please sign in manually.');
-            setIsVerifying(false);
+            // Redirect to sign-in page with email pre-filled
+            onClose();
+            navigate('/signin', { replace: true, state: { email: userEmail.trim() } });
             return;
           }
         } else {
-          // No stored password, just navigate (OTP is verified)
+          // No stored password, redirect to sign-in page with email pre-filled
           sessionStorage.removeItem('pendingLoginPassword');
           onClose();
-          try {
-            if (redirectTo === '/ai-picks') {
-              sessionStorage.setItem('tasteOriginPath', '/ai-picks');
-            }
-          } catch {}
-          navigate('/pricing', { replace: true });
+          navigate('/signin', { replace: true, state: { email: userEmail.trim() } });
         }
       } else {
         // For forgot-password flow, just navigate

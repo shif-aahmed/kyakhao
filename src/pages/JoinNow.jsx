@@ -93,14 +93,8 @@ function JoinNow() {
               return
             }
 
-            // Success - navigate based on whether it's a new user
-            if (result.data?.is_new_user) {
-              // New user - redirect to pricing or home
-              navigate('/', { replace: true, state: { showTasteSurvey: true } })
-            } else {
-              // Existing user - redirect to home
-              navigate('/', { replace: true, state: { showTasteSurvey: true } })
-            }
+            // Success - redirect to home page
+            navigate('/', { replace: true })
           } catch (error) {
             console.error('Google OAuth callback error:', error)
             setSubmitError('An error occurred during Google sign in. Please try again.')

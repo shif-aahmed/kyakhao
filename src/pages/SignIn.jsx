@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import logoImage from '../assets/logo.png'
 import background from '../assets/signup.png'
@@ -18,6 +18,13 @@ function SignIn() {
   const location = useLocation()
   const from = location.state?.from || '/'
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+
+  // Pre-fill email from location state (e.g., when redirected from OTP verification)
+  useEffect(() => {
+    if (location.state?.email) {
+      setEmail(location.state.email)
+    }
+  }, [location.state])
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true)
@@ -92,14 +99,8 @@ function SignIn() {
             }
 
             // Success - user is signed in
-            // Navigate based on whether it's a new user
-            if (result.data?.is_new_user) {
-              // New user - redirect to pricing or home
-              navigate('/', { replace: true, state: { showTasteSurvey: true } })
-            } else {
-              // Existing user - redirect to home
-              navigate('/', { replace: true, state: { showTasteSurvey: true } })
-            }
+            // Redirect to home page
+            navigate('/', { replace: true })
           } catch (error) {
             console.error('Google OAuth callback error:', error)
             setError('An error occurred during Google sign in. Please try again.')
@@ -151,8 +152,8 @@ function SignIn() {
         console.error('Error storing session data:', err)
       }
 
-      // After login, show survey then redirect to home
-      navigate('/', { replace: true, state: { showTasteSurvey: true } })
+      // After login, redirect to home page
+      navigate('/', { replace: true })
     } catch (error) {
       console.error('Sign in error:', error)
       setError('An unexpected error occurred. Please try again.')

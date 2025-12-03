@@ -2,14 +2,8 @@ import React, { useState, useEffect } from 'react';
 import FoodCard from './FoodCard';
 import Pagination from './Pagination';
 import AddToCartModal from '../AddToCartModal/AddToCartModal';
+import { listDishes, listDishesByMenuCategory, getDishesByCuisine, getDishesByMood } from '../../api';
 import './FoodGrid.css';
-
-// Determine API base URL
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000';
 
 const FoodGrid = ({ filters = null }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -28,79 +22,73 @@ const FoodGrid = ({ filters = null }) => {
         setDishesError(null);
         
         // Build query parameters
-        const params = new URLSearchParams();
-        params.append('limit', itemsPerPage.toString());
-        params.append('offset', ((currentPage - 1) * itemsPerPage).toString());
+        const queryParams = {
+          limit: itemsPerPage,
+          offset: (currentPage - 1) * itemsPerPage,
+        };
         
         // Determine API endpoint based on filters
         const menuCategoryFilter = filters?.menuCategory;
         const isMenuCategory = !!(menuCategoryFilter && menuCategoryFilter !== 'All');
-        let apiUrl = `${API_BASE_URL}/api/v1/dishes/`;
+        let data;
         
         if (isMenuCategory) {
-          const encodedCategory = encodeURIComponent(menuCategoryFilter);
-          apiUrl = `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes`;
-
+          // Add filter parameters for menu category endpoint
           if (filters.sort) {
-            params.append('sort', filters.sort);
+            queryParams.sort = filters.sort;
           }
           if (filters.restaurant_id) {
-            params.append('restaurant_id', filters.restaurant_id);
+            queryParams.restaurant_id = filters.restaurant_id;
           }
           if (filters.price && filters.price.length >= 2) {
-            params.append('max_price', filters.price[1].toString());
+            queryParams.max_price = filters.price[1];
           } else if (filters.max_price) {
-            params.append('max_price', filters.max_price.toString());
+            queryParams.max_price = filters.max_price;
           }
           if (filters.minRating) {
-            params.append('min_rating', filters.minRating.toString());
+            queryParams.min_rating = filters.minRating;
           }
           if (filters.is_featured !== undefined && filters.is_featured !== null) {
-            params.append('is_featured', filters.is_featured.toString());
+            queryParams.is_featured = filters.is_featured;
           }
+          
+          data = await listDishesByMenuCategory(menuCategoryFilter, queryParams);
         } else if (filters && filters.cuisine_id) {
-          apiUrl = `${API_BASE_URL}/api/v1/dishes/by-cuisine/${filters.cuisine_id}`;
-          
           // Add sort parameter if available
           if (filters.sort) {
-            params.append('sort', filters.sort);
+            queryParams.sort = filters.sort;
           }
+          
+          data = await getDishesByCuisine(filters.cuisine_id, queryParams);
         } else if (filters && filters.mood_id) {
-          // If mood_id is provided (and no cuisine_id), use the by-mood endpoint
-          apiUrl = `${API_BASE_URL}/api/v1/dishes/by-mood/${filters.mood_id}`;
-          
           // Add sort parameter if available
           if (filters.sort) {
-            params.append('sort', filters.sort);
+            queryParams.sort = filters.sort;
           }
+          
+          data = await getDishesByMood(filters.mood_id, queryParams);
         } else {
           // Add filter parameters for general dishes endpoint
           if (filters) {
             if (filters.restaurant_id) {
-              params.append('restaurant_id', filters.restaurant_id);
+              queryParams.restaurant_id = filters.restaurant_id;
             }
             if (filters.price && filters.price.length >= 2) {
-              params.append('max_price', filters.price[1].toString());
+              queryParams.max_price = filters.price[1];
             }
             if (filters.minRating) {
-              params.append('min_rating', filters.minRating.toString());
+              queryParams.min_rating = filters.minRating;
             }
             if (filters.is_featured !== undefined && filters.is_featured !== null) {
-              params.append('is_featured', filters.is_featured.toString());
+              queryParams.is_featured = filters.is_featured;
             }
             if (filters.sort) {
-              params.append('sort', filters.sort);
+              queryParams.sort = filters.sort;
             }
           }
+          
+          data = await listDishes(queryParams);
         }
-        
-        const response = await fetch(`${apiUrl}?${params.toString()}`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch dishes: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
         
         // Handle different response formats
         let dishesData = [];

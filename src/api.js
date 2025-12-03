@@ -84,24 +84,32 @@ const refreshToken = async () => {
 
     if (response.status === 200) {
       const data = await response.json();
-      const accessToken = data.access_token;
-      const newRefreshToken = data.refresh_token;
+      const accessToken = data.access_token || data.accessToken || data.token;
+      const newRefreshToken = data.refresh_token || data.refreshToken;
 
       // Store new tokens in the same location as before
       const storedInLocal = localStorage.getItem('refreshToken');
       if (storedInLocal) {
-        localStorage.setItem('authToken', accessToken);
+        if (accessToken) {
+          localStorage.setItem('authToken', accessToken);
+        }
         if (newRefreshToken) {
           localStorage.setItem('refreshToken', newRefreshToken);
         }
       } else {
-        sessionStorage.setItem('authToken', accessToken);
+        if (accessToken) {
+          sessionStorage.setItem('authToken', accessToken);
+        }
         if (newRefreshToken) {
           sessionStorage.setItem('refreshToken', newRefreshToken);
         }
       }
 
       return accessToken;
+    } else {
+      // Handle non-200 responses
+      const errorData = await response.json().catch(() => ({}));
+      console.error('Token refresh failed:', response.status, errorData);
     }
   } catch (error) {
     console.error('Token refresh error:', error);
@@ -139,12 +147,30 @@ const handleResponse = async (response, originalRequest = null, isRetry = false)
       sessionStorage.removeItem('userData');
       sessionStorage.removeItem('isSignedIn');
       sessionStorage.removeItem('userId');
+      
+      // Don't throw error here, let it fall through to handle the 401 normally
+      // This prevents "Invalid token" errors when refresh fails
     }
   }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || errorData.message || `Request failed: ${response.statusText}`);
+    
+    // Handle 422 validation errors with detailed messages
+    if (response.status === 422 && Array.isArray(errorData.detail)) {
+      const validationErrors = errorData.detail || [];
+      const errorMessages = validationErrors
+        .map((err) => {
+          const field = err.loc && err.loc.length > 1 ? err.loc[err.loc.length - 1] : 'field';
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+      
+      throw new Error(errorMessages || errorData.message || 'Request validation failed');
+    }
+    
+    const errorMessage = errorData.detail || errorData.message || `Request failed: ${response.statusText}`;
+    throw new Error(errorMessage);
   }
   
   const data = await response.json();
@@ -192,13 +218,11 @@ export const getFAQs = async (skip = 0, limit = 100, category = null) => {
     params.append('category', category);
   }
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/faqs/?${params.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/faqs/?${params.toString()}`);
 };
 
 export const getFAQ = async (faqId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/faqs/${faqId}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/faqs/${faqId}`);
 };
 
 // ==================== Contact ====================
@@ -213,8 +237,7 @@ export const createContactMessage = async (contactData) => {
 
 // ==================== Promotions ====================
 export const getActivePromotions = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/promotions/active`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/promotions/active`);
 };
 
 export const applyPromoCode = async (promoData) => {
@@ -226,8 +249,7 @@ export const applyPromoCode = async (promoData) => {
 
 // ==================== Allergies ====================
 export const getAllergies = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/allergies`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/allergies`);
 };
 
 export const submitUserAllergies = async (allergies) => {
@@ -258,8 +280,7 @@ export const updateUserPersonalization = async (userId, personalizationData) => 
 
 // ==================== Membership ====================
 export const getActivePlan = async () => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/membership/plan`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/membership/plan`);
 };
 
 export const subscribeToMembership = async (subscriptionData) => {
@@ -359,12 +380,10 @@ export const createOrder = async (orderData) => {
 };
 
 export const createOrderFromCart = async (orderPayload) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/orders/from-cart`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/orders/from-cart`, {
     method: 'POST',
-    headers: getHeaders(),
     body: JSON.stringify(orderPayload)
   });
-  return handleResponse(response);
 };
 
 export const createReservation = async (reservationData) => {
@@ -426,13 +445,11 @@ export const listCuisines = async (limit = 20, offset = 0, sort = null) => {
     params.append('sort', sort);
   }
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/cuisines/?${params.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/cuisines/?${params.toString()}`);
 };
 
 export const getCuisine = async (cuisineId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/cuisines/${cuisineId}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/cuisines/${cuisineId}`);
 };
 
 // ==================== Restaurants ====================
@@ -447,8 +464,7 @@ export const listRestaurants = async (params = {}) => {
   if (params.offset) queryParams.append('offset', params.offset.toString());
   if (params.sort) queryParams.append('sort', params.sort);
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/?${queryParams.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/restaurants/?${queryParams.toString()}`);
 };
 
 export const getTopRatedRestaurants = async ({ limit = 10, offset = 0, sort = null } = {}) => {
@@ -466,8 +482,7 @@ export const getTopRatedRestaurants = async ({ limit = 10, offset = 0, sort = nu
     params.append('sort', sort);
   }
 
-  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/top-rated?${params.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/restaurants/top-rated?${params.toString()}`);
 };
 
 export const getNearbyRestaurants = async (latitude, longitude, params = {}) => {
@@ -482,13 +497,11 @@ export const getNearbyRestaurants = async (latitude, longitude, params = {}) => 
     queryParams.append('limit', params.limit.toString());
   }
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/nearby?${queryParams.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/restaurants/nearby?${queryParams.toString()}`);
 };
 
 export const getRestaurant = async (restaurantId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/restaurants/${restaurantId}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/restaurants/${restaurantId}`);
 };
 
 // ==================== Dishes ====================
@@ -508,7 +521,7 @@ export const listMoods = async (params = {}) => {
   const queryString = queryParams.toString();
   const url = `${API_BASE_URL}/api/v1/moods/${queryString ? `?${queryString}` : ''}`;
   
-  return fetchWithAuth(url, { includeAuth: false });
+  return fetchWithAuth(url);
 };
 
 export const getMood = async (moodId) => {
@@ -516,7 +529,7 @@ export const getMood = async (moodId) => {
     throw new Error('Mood ID is required to fetch mood details.');
   }
   
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/moods/${moodId}`, { includeAuth: false });
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/moods/${moodId}`);
 };
 
 export const listDishes = async (params = {}) => {
@@ -534,12 +547,11 @@ export const listDishes = async (params = {}) => {
     queryParams.append('is_featured', params.is_featured.toString());
   }
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/dishes/?${queryParams.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/?${queryParams.toString()}`);
 };
 
 export const listMenuCategories = async () => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/categories`, { includeAuth: false });
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/categories`);
 };
 
 export const getCompleteMenu = async (includeDishes = true) => {
@@ -551,7 +563,7 @@ export const getCompleteMenu = async (includeDishes = true) => {
   const queryString = queryParams.toString();
   const url = `${API_BASE_URL}/api/v1/menu${queryString ? `?${queryString}` : ''}`;
   
-  return fetchWithAuth(url, { includeAuth: false });
+  return fetchWithAuth(url);
 };
 
 export const getCompleteMenuWithCategories = async (includeDishes = true) => {
@@ -560,11 +572,11 @@ export const getCompleteMenuWithCategories = async (includeDishes = true) => {
 };
 
 export const getMenuSummary = async () => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/summary`, { includeAuth: false });
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/summary`);
 };
 
 export const getMenuStructure = async () => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/structure`, { includeAuth: false });
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/menu/structure`);
 };
 
 export const getMenuCategoryDetails = async (categoryName, params = {}) => {
@@ -602,7 +614,7 @@ export const getMenuCategoryDetails = async (categoryName, params = {}) => {
   const queryString = queryParams.toString();
   const url = `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}${queryString ? `?${queryString}` : ''}`;
   
-  return fetchWithAuth(url, { includeAuth: false });
+  return fetchWithAuth(url);
 };
 
 export const listDishesByMenuCategory = async (categoryName, params = {}) => {
@@ -640,15 +652,14 @@ export const listDishesByMenuCategory = async (categoryName, params = {}) => {
   const queryString = queryParams.toString();
   const url = `${API_BASE_URL}/api/v1/menu/categories/${encodedCategory}/dishes${queryString ? `?${queryString}` : ''}`;
   
-  return fetchWithAuth(url, { includeAuth: false });
+  return fetchWithAuth(url);
 };
 
 export const getFeaturedDishes = async (limit = 10) => {
   const params = new URLSearchParams();
   params.append('limit', limit.toString());
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/dishes/featured?${params.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/featured?${params.toString()}`);
 };
 
 export const getFeaturedDishOfTheWeek = async (week = null, limit = 10) => {
@@ -658,16 +669,14 @@ export const getFeaturedDishOfTheWeek = async (week = null, limit = 10) => {
   }
   params.append('limit', limit.toString());
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/featured/?${params.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/featured/?${params.toString()}`);
 };
 
 export const getTopRatedDishes = async (limit = 10) => {
   const params = new URLSearchParams();
   params.append('limit', limit.toString());
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/dishes/top-rated?${params.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/top-rated?${params.toString()}`);
 };
 
 export const getDishesByCuisine = async (cuisineId, params = {}) => {
@@ -677,8 +686,7 @@ export const getDishesByCuisine = async (cuisineId, params = {}) => {
   if (params.offset) queryParams.append('offset', params.offset.toString());
   if (params.sort) queryParams.append('sort', params.sort);
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/dishes/by-cuisine/${cuisineId}?${queryParams.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/by-cuisine/${cuisineId}?${queryParams.toString()}`);
 };
 
 export const getDishesByMood = async (moodId, params = {}) => {
@@ -688,13 +696,11 @@ export const getDishesByMood = async (moodId, params = {}) => {
   if (params.offset) queryParams.append('offset', params.offset.toString());
   if (params.sort) queryParams.append('sort', params.sort);
   
-  const response = await fetch(`${API_BASE_URL}/api/v1/dishes/by-mood/${moodId}?${queryParams.toString()}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/by-mood/${moodId}?${queryParams.toString()}`);
 };
 
 export const getDish = async (dishId) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/dishes/${dishId}`);
-  return handleResponse(response);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/${dishId}`);
 };
 
 // ==================== Favorites ====================
@@ -724,7 +730,7 @@ export const getNotifications = async (limit = 20, offset = 0, sort = null) => {
     params.append('sort', sort);
   }
   
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/?${params.toString()}`);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications?${params.toString()}`);
 };
 
 export const getUnreadCount = async () => {
@@ -745,9 +751,7 @@ export const markNotificationRead = async (notificationId) => {
 
 // ==================== Dish Reviews ====================
 export const getDishReviews = async (dishId) => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/${dishId}/reviews`, {
-    includeAuth: false
-  });
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/dishes/${dishId}/reviews`);
 };
 
 export const createDishReview = async (dishId, reviewData) => {
@@ -782,8 +786,6 @@ export const globalSearch = async (query, limit = 10) => {
     params.append('limit', limit.toString());
   }
   
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/search/?${params.toString()}`, {
-    includeAuth: false
-  });
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/search/?${params.toString()}`);
 };
 

@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
-import { createReservation } from '../../api';
+import { createReservation, getCart, applyPromoCode } from '../../api';
 import './SidebarReserveTable.css';
 
-// Determine API base URL
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000';
-
 const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
-  const [selectedDate, setSelectedDate] = useState('October 24th, 2025');
+  // Initialize with today's date in YYYY-MM-DD format for date input
+  const today = new Date();
+  const todayFormatted = today.toISOString().split('T')[0];
+  const [selectedDate, setSelectedDate] = useState(todayFormatted);
   const [selectedTime, setSelectedTime] = useState('7:00 PM');
   const [guestCount, setGuestCount] = useState(2);
   const [selectedOccasion, setSelectedOccasion] = useState('');
@@ -42,9 +38,23 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
   };
 
   const buildReservationTimeIso = () => {
+    // Use selectedDate if it's a valid date string (YYYY-MM-DD), otherwise use today
     const todayIso = new Date().toISOString().split('T')[0];
     const baseDate = selectedDate || todayIso;
-    const parsedDate = new Date(baseDate);
+    
+    // Ensure the date is in YYYY-MM-DD format
+    let dateToUse = baseDate;
+    if (baseDate && !baseDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+      // If not in YYYY-MM-DD format, try to parse it
+      const parsed = new Date(baseDate);
+      if (!isNaN(parsed.getTime())) {
+        dateToUse = parsed.toISOString().split('T')[0];
+      } else {
+        dateToUse = todayIso;
+      }
+    }
+    
+    const parsedDate = new Date(dateToUse + 'T00:00:00');
     const [timePart, meridiem] = (selectedTime || '7:00 PM').split(' ');
     const [hourPart, minutePart] = (timePart || '7:00').split(':');
     let hour = parseInt(hourPart, 10);
@@ -170,9 +180,8 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
       let dishIds = [];
 
       try {
-        const cartResponse = await fetch(`${API_BASE_URL}/api/v1/cart`);
-        if (cartResponse.ok) {
-          const cartData = await cartResponse.json();
+        const cartData = await getCart();
+        if (cartData) {
           let cartItems = [];
           
           if (typeof cartData === 'string') {
@@ -209,24 +218,11 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
         console.log('Could not fetch cart, using default values');
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/v1/promotions/apply`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          promo_code: couponCode.trim(),
-          order_amount: orderAmount,
-          dish_ids: dishIds
-        })
+      const data = await applyPromoCode({
+        promo_code: couponCode.trim(),
+        order_amount: orderAmount,
+        dish_ids: dishIds
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to apply promo code: ${response.statusText}`);
-      }
-
-      const data = await response.json();
       setPromoMessage({ message: 'Promo code applied successfully!', type: 'success' });
       setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
     } catch (err) {

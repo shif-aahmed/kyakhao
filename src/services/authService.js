@@ -128,44 +128,119 @@ export const signIn = async (credentials) => {
       data = text ? { message: text } : {};
     }
 
-    if (response.status === 200 && data.user && data.tokens) {
-      // Store auth tokens
-      const accessToken = data.tokens.access_token;
-      const refreshToken = data.tokens.refresh_token;
+    // Log the actual response structure for debugging
+    console.log('Login API Response:', data);
 
-      if (accessToken) {
+    if (response.status === 200) {
+      // Handle different backend response structures
+      // Structure 1: { data: { tokens: { access_token, refresh_token }, user: {...} } }
+      // Structure 2: { tokens: { access_token, refresh_token }, user: {...} }
+      // Structure 3: { access_token, refresh_token, user: {...} }
+      // Structure 4: { access_token, refresh_token, ...user fields directly }
+      
+      let accessToken = null;
+      let refreshToken = null;
+      let userData = null;
+
+      // Try to extract tokens from different structures
+      if (data.data && data.data.tokens) {
+        // Structure 1: nested in data.data.tokens
+        const tokens = data.data.tokens;
+        accessToken = tokens.access_token || tokens.accessToken || tokens.token;
+        refreshToken = tokens.refresh_token || tokens.refreshToken;
+        // If still no token, try to get first string value from tokens object
+        if (!accessToken && typeof tokens === 'object') {
+          const tokenValues = Object.values(tokens).filter(v => typeof v === 'string' && v.length > 0);
+          if (tokenValues.length > 0) {
+            accessToken = tokenValues[0];
+            if (tokenValues.length > 1) {
+              refreshToken = tokenValues[1];
+            }
+          }
+        }
+      } else if (data.data && (data.data.access_token || data.data.accessToken)) {
+        // Structure 1 variant: tokens directly in data.data
+        accessToken = data.data.access_token || data.data.accessToken || data.data.token;
+        refreshToken = data.data.refresh_token || data.data.refreshToken;
+      } else if (data.tokens) {
+        // Structure 2: tokens object at root
+        const tokens = data.tokens;
+        accessToken = tokens.access_token || tokens.accessToken || tokens.token;
+        refreshToken = tokens.refresh_token || tokens.refreshToken;
+        // If still no token, try to get first string value from tokens object
+        if (!accessToken && typeof tokens === 'object') {
+          const tokenValues = Object.values(tokens).filter(v => typeof v === 'string' && v.length > 0);
+          if (tokenValues.length > 0) {
+            accessToken = tokenValues[0];
+            if (tokenValues.length > 1) {
+              refreshToken = tokenValues[1];
+            }
+          }
+        }
+      } else if (data.access_token || data.accessToken) {
+        // Structure 3 or 4: tokens at root level
+        accessToken = data.access_token || data.accessToken || data.token;
+        refreshToken = data.refresh_token || data.refreshToken;
+      }
+
+      // Try to extract user data from different structures
+      if (data.data && data.data.user) {
+        // Structure 1: nested in data.data.user
+        userData = data.data.user;
+      } else if (data.user) {
+        // Structure 2 or 3: user object at root
+        userData = data.user;
+      } else if (data.id || data.email || data.name) {
+        // Structure 4: user fields at root level
+        userData = {
+          id: data.id,
+          email: data.email,
+          name: data.name || data.fullName || data.full_name,
+          ...data
+        };
+      }
+
+      // If we have at least an access token, consider login successful
+      if (accessToken && typeof accessToken === 'string' && accessToken.trim().length > 0) {
+        // Store auth tokens
         if (credentials.rememberMe) {
-          localStorage.setItem('authToken', accessToken);
-          if (refreshToken) {
-            localStorage.setItem('refreshToken', refreshToken);
+          localStorage.setItem('authToken', accessToken.trim());
+          if (refreshToken && typeof refreshToken === 'string' && refreshToken.trim().length > 0) {
+            localStorage.setItem('refreshToken', refreshToken.trim());
           }
         } else {
-          sessionStorage.setItem('authToken', accessToken);
-          if (refreshToken) {
-            sessionStorage.setItem('refreshToken', refreshToken);
+          sessionStorage.setItem('authToken', accessToken.trim());
+          if (refreshToken && typeof refreshToken === 'string' && refreshToken.trim().length > 0) {
+            sessionStorage.setItem('refreshToken', refreshToken.trim());
           }
         }
-      }
 
-      // Store user data
-      if (data.user) {
-        sessionStorage.setItem('userData', JSON.stringify(data.user));
-        sessionStorage.setItem('isSignedIn', '1');
-        // Store user ID for personalization API
-        if (data.user.id) {
-          sessionStorage.setItem('userId', data.user.id);
+        // Store user data if available
+        if (userData) {
+          sessionStorage.setItem('userData', JSON.stringify(userData));
+          sessionStorage.setItem('isSignedIn', '1');
+          // Store user ID for personalization API
+          if (userData.id) {
+            sessionStorage.setItem('userId', userData.id);
+          }
+        } else {
+          // Even without user data, mark as signed in if we have a token
+          sessionStorage.setItem('isSignedIn', '1');
         }
-      }
 
-      return {
-        success: true,
-        message: 'Sign in successful!',
-        data: {
-          user: data.user,
-          token: accessToken,
-          refreshToken: refreshToken,
-        },
-      };
+        // Dispatch event to trigger re-render
+        window.dispatchEvent(new Event('auth-change'));
+
+        return {
+          success: true,
+          message: data.message || 'Sign in successful!',
+          data: {
+            user: userData,
+            token: accessToken,
+            refreshToken: refreshToken,
+          },
+        };
+      }
     }
 
     if (response.status === 422 && Array.isArray(data?.detail)) {
@@ -696,6 +771,8 @@ export const googleOAuth = async (accessToken) => {
         if (data.user.id) {
           sessionStorage.setItem('userId', data.user.id);
         }
+        // Dispatch event to trigger re-render
+        window.dispatchEvent(new Event('auth-change'));
       }
 
       return {

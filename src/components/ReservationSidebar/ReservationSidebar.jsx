@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
+import { getCart, applyPromoCode } from '../../api';
 import './ReservationSidebar.css';
-
-// Determine API base URL
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000';
 
 const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
   const [date, setDate] = useState('October 24th, 2025');
@@ -58,9 +52,8 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
       let dishIds = [];
 
       try {
-        const cartResponse = await fetch(`${API_BASE_URL}/api/v1/cart`);
-        if (cartResponse.ok) {
-          const cartData = await cartResponse.json();
+        const cartData = await getCart();
+        if (cartData) {
           let cartItems = [];
           
           if (typeof cartData === 'string') {
@@ -97,24 +90,11 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
         console.log('Could not fetch cart, using default values');
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/v1/promotions/apply`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          promo_code: coupon.trim(),
-          order_amount: orderAmount,
-          dish_ids: dishIds
-        })
+      const data = await applyPromoCode({
+        promo_code: coupon.trim(),
+        order_amount: orderAmount,
+        dish_ids: dishIds
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to apply promo code: ${response.statusText}`);
-      }
-
-      const data = await response.json();
       setPromoMessage({ message: 'Promo code applied successfully!', type: 'success' });
       setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
     } catch (err) {

@@ -15,6 +15,7 @@ import FAQs from './pages/FAQs'
 import Checkout from './pages/Checkout'
 import NewCheckout from './pages/NewCheckout'
 import SignIn from './pages/SignIn'
+import Login from './pages/Login'
 import JoinNow from './pages/JoinNow'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -29,13 +30,14 @@ import './App.css'
 function AppContent() {
   const location = useLocation();
   const isSignInPage = location.pathname === '/signin';
+  const isLoginPage = location.pathname === '/login';
   const isJoinNowPage = location.pathname === '/join-now';
   const isPaymentSetupPage = location.pathname === '/payment-setup';
   const isForgotPasswordPage = location.pathname === '/forgot-password';
   
   return (
     <div className="App">
-      {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Navbar />}
+      {!isSignInPage && !isLoginPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
@@ -50,6 +52,7 @@ function AppContent() {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/new-checkout" element={<NewCheckout />} />
         <Route path="/signin" element={<SignIn />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/join-now" element={<JoinNow />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -59,7 +62,7 @@ function AppContent() {
         <Route path="/profile" element={<UserProfile />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      {!isSignInPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Footer />}
+      {!isSignInPage && !isLoginPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && <Footer />}
     </div>
   );
 }

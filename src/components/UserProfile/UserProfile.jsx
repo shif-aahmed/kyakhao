@@ -1,15 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser, changePassword, logout, getTokenInfo } from '../../services/authService';
-import { listReservations, getReservationDetails, listUserOrders, getOrderDetails } from '../../api';
+import { 
+  listReservations, 
+  getReservationDetails, 
+  listUserOrders, 
+  getOrderDetails,
+  getAllSubscriptions,
+  getPaymentHistory,
+  getPaymentInvoice,
+  retryPayment,
+  changeSubscriptionPlan,
+  reactivateSubscription,
+  cancelSubscription,
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead
+} from '../../api';
+import LogoutConfirmModal from '../LogoutConfirmModal/LogoutConfirmModal';
 import './UserProfile.css';
-
-// Determine API base URL
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000';
 
 const UserProfile = () => {
   const navigate = useNavigate();
@@ -42,6 +51,7 @@ const UserProfile = () => {
   const [changingPassword, setChangingPassword] = useState(false);
   const [tokenInfo, setTokenInfo] = useState(null);
   const [tokenInfoLoading, setTokenInfoLoading] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [tokenInfoError, setTokenInfoError] = useState(null);
   const [reservations, setReservations] = useState([]);
   const [reservationsLoading, setReservationsLoading] = useState(false);
@@ -127,13 +137,7 @@ const UserProfile = () => {
         setSubscriptionsLoading(true);
         setSubscriptionsError(null);
         
-        const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/all?skip=0&limit=100`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch subscriptions: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
+        const data = await getAllSubscriptions(0, 100);
         
         // Handle different response formats
         let subscriptionsData = [];
@@ -182,13 +186,7 @@ const UserProfile = () => {
         setPaymentsLoading(true);
         setPaymentsError(null);
         
-        const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/payments?skip=0&limit=100`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch payment history: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
+        const data = await getPaymentHistory(0, 100);
         
         // Handle different response formats
         let paymentsData = [];
@@ -237,17 +235,7 @@ const UserProfile = () => {
         setNotificationsLoading(true);
         setNotificationsError(null);
         
-        const params = new URLSearchParams();
-        params.append('limit', '20');
-        params.append('offset', '0');
-        
-        const response = await fetch(`${API_BASE_URL}/api/v1/notifications/?${params.toString()}`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch notifications: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
+        const data = await getNotifications(20, 0);
         
         // Handle different response formats
         let notificationsData = [];
@@ -463,12 +451,11 @@ const UserProfile = () => {
     alert('Opening your rewards dashboard...');
   };
 
-  const handleLogout = async () => {
-    const confirmed = window.confirm('Are you sure you want to logout?');
-    if (!confirmed) {
-      return;
-    }
+  const handleLogoutClick = () => {
+    setShowLogoutConfirm(true);
+  };
 
+  const handleLogout = async () => {
     try {
       const result = await logout();
       if (result.success) {
@@ -542,13 +529,7 @@ const UserProfile = () => {
     
     try {
       setLoadingInvoiceId(paymentId);
-      const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/payments/${paymentId}/invoice`);
-      
-      if (!response.ok) {
-        throw new Error(`Failed to fetch invoice: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
+      const data = await getPaymentInvoice(paymentId);
       
       // Handle different response formats
       let invoiceData = null;
@@ -598,19 +579,7 @@ const UserProfile = () => {
     
     try {
       setRetryingPaymentId(paymentId);
-      const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/payments/${paymentId}/retry`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to retry payment: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
+      const data = await retryPayment(paymentId);
       
       // Handle different response formats
       let updatedPayment = null;
@@ -669,23 +638,10 @@ const UserProfile = () => {
     
     try {
       setChangingPlanId(subscriptionId);
-      const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/change-plan`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          new_plan_id: newPlanId.trim(),
-          terms_accepted: true
-        })
+      const data = await changeSubscriptionPlan({
+        new_plan_id: newPlanId.trim(),
+        terms_accepted: true
       });
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to change plan: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
       
       // Handle different response formats
       let updatedSubscription = null;
@@ -730,19 +686,7 @@ const UserProfile = () => {
   const handleReactivateSubscription = async () => {
     try {
       setReactivatingSubscriptionId('current');
-      const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/reactivate`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to reactivate subscription: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
+      const data = await reactivateSubscription();
       
       // Handle different response formats
       let reactivatedSubscription = null;
@@ -796,19 +740,7 @@ const UserProfile = () => {
     
     try {
       setCancellingSubscriptionId(subscriptionId);
-      const response = await fetch(`${API_BASE_URL}/api/v1/subscriptions/cancel?subscription_id=${subscriptionId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to cancel subscription: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
+      const data = await cancelSubscription(subscriptionId);
       
       // Handle different response formats
       let cancelledSubscription = null;
@@ -860,16 +792,7 @@ const UserProfile = () => {
     try {
       setMarkingAllRead(true);
       
-      const response = await fetch(`${API_BASE_URL}/api/v1/notifications/mark-all-read`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error(`Failed to mark all as read: ${response.statusText}`);
-      }
+      await markAllNotificationsRead();
       
       // Update all notifications to read
       setNotifications(prevNotifications =>
@@ -900,16 +823,7 @@ const UserProfile = () => {
     try {
       setMarkingReadId(notificationId);
       
-      const response = await fetch(`${API_BASE_URL}/api/v1/notifications/${notificationId}/read`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error(`Failed to mark notification as read: ${response.statusText}`);
-      }
+      await markNotificationRead(notificationId);
       
       // Update the specific notification to read
       setNotifications(prevNotifications =>
@@ -998,7 +912,7 @@ const UserProfile = () => {
                 </button>
                 <button 
                   className="logout-btn" 
-                  onClick={handleLogout}
+                  onClick={handleLogoutClick}
                   style={{ marginTop: '10px', width: '100%' }}
                 >
                   Logout
@@ -1475,6 +1389,12 @@ const UserProfile = () => {
           </div>
         </div>
       </div>
+      
+      <LogoutConfirmModal
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        onConfirm={handleLogout}
+      />
     </div>
   );
 };

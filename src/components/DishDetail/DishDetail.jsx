@@ -18,15 +18,8 @@ import {
   faPinterest
 } from '@fortawesome/free-brands-svg-icons';
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
-import { createDishReview, getDishReviews, updateReview, deleteReview } from '../../api';
+import { createDishReview, getDishReviews, updateReview, deleteReview, getDish, checkFavorite, addFavorite, removeFavorite } from '../../api';
 import './DishDetail.css';
-
-// Determine API base URL
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000';
 
 const DishDetail = () => {
   const { id } = useParams();
@@ -318,13 +311,7 @@ const DishDetail = () => {
         setDishLoading(true);
         setDishError(null);
         
-        const response = await fetch(`${API_BASE_URL}/api/v1/dishes/${id}`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch dish: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
+        const data = await getDish(id);
         
         // Handle different response formats
         let dishData = null;
@@ -493,15 +480,13 @@ const DishDetail = () => {
       if (!dish || !dish.id) return;
       
       try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/check/${dish.id}`);
+        const data = await checkFavorite(dish.id);
         
-        if (!response.ok) {
+        if (!data) {
           // If check fails, assume not in favorites
           setIsWishlisted(false);
           return;
         }
-        
-        const data = await response.json();
         
         // Handle different response formats
         let isFavorite = false;
@@ -808,36 +793,13 @@ const DishDetail = () => {
       
       if (isWishlisted) {
         // Remove from favorites via API
-        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/${dish.id}`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Failed to remove favorite: ${response.statusText}`);
-        }
+        await removeFavorite(dish.id);
         
         // Successfully removed from favorites
         setIsWishlisted(false);
       } else {
         // Add to favorites via API
-        const response = await fetch(`${API_BASE_URL}/api/v1/favorites/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            dish_id: dish.id
-          })
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Failed to add favorite: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
+        await addFavorite(dish.id);
         
         // Successfully added to favorites
         setIsWishlisted(true);

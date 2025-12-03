@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { addItemToCart, updateCartItem } from '../../api';
 import './AddToCartModal.css';
-
-// Determine API base URL
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000';
 
 const AddToCartModal = ({ isOpen, onClose, dish }) => {
   const navigate = useNavigate();
@@ -35,24 +29,11 @@ const AddToCartModal = ({ isOpen, onClose, dish }) => {
       setIsAddingToCart(true);
       setAddToCartError('');
       
-      const response = await fetch(`${API_BASE_URL}/api/v1/cart/items`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          dish_id: dish.id,
-          quantity: quantity,
-          special_instructions: specialInstructions.trim() || undefined
-        })
+      const data = await addItemToCart({
+        dish_id: dish.id,
+        quantity: quantity,
+        special_instructions: specialInstructions.trim() || undefined
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to add item to cart: ${response.statusText}`);
-      }
-
-      const data = await response.json();
       
       // Handle different response formats
       let cartItem = null;
@@ -92,24 +73,11 @@ const AddToCartModal = ({ isOpen, onClose, dish }) => {
       setIsAddingToCart(true);
       setAddToCartError('');
       
-      const response = await fetch(`${API_BASE_URL}/api/v1/cart/items`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          dish_id: dish.id,
-          quantity: quantity,
-          special_instructions: specialInstructions.trim() || undefined
-        })
+      const data = await addItemToCart({
+        dish_id: dish.id,
+        quantity: quantity,
+        special_instructions: specialInstructions.trim() || undefined
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Failed to add item to cart: ${response.statusText}`);
-      }
-
-      const data = await response.json();
       
       // Close modal and navigate to checkout
       onClose();

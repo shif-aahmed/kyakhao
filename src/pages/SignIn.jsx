@@ -142,18 +142,9 @@ function SignIn() {
         return
       }
 
-      // Store sign-in status
-      try {
-        sessionStorage.setItem('isSignedIn', '1')
-        if (result.data?.user) {
-          sessionStorage.setItem('userData', JSON.stringify(result.data.user))
-        }
-      } catch (err) {
-        console.error('Error storing session data:', err)
-      }
-
-      // After login, redirect to home page
-      navigate('/', { replace: true })
+      // Login successful - tokens and session data stored by authService.js
+      // Redirect to home page - use window.location for guaranteed redirect
+      window.location.replace('/')
     } catch (error) {
       console.error('Sign in error:', error)
       setError('An unexpected error occurred. Please try again.')

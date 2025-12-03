@@ -61,9 +61,9 @@ const Navbar = () => {
     };
 
     checkSignInStatus();
-    // Check periodically for sign-in status changes
-    const interval = setInterval(checkSignInStatus, 1000);
-    return () => clearInterval(interval);
+    // Listen for auth changes
+    window.addEventListener('auth-change', checkSignInStatus);
+    return () => window.removeEventListener('auth-change', checkSignInStatus);
   }, []);
 
   // Fetch unread notification count

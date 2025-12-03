@@ -1,15 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
-import { getCuisine } from '../../api';
+import { getCuisine, listCuisines } from '../../api';
 import './FilterSection.css';
-
-// Determine API base URL
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL) ||
-  (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.API_BASE_URL) ||
-  'http://localhost:5000';
 
 const FilterSection = () => {
   const [selectedCuisine, setSelectedCuisine] = useState('All Cuisines');
@@ -24,13 +17,7 @@ const FilterSection = () => {
   useEffect(() => {
     const fetchCuisines = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/cuisines/?limit=100&offset=0`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch cuisines: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
+        const data = await listCuisines(100, 0);
         
         // Handle different response formats
         let cuisinesData = [];

@@ -58,8 +58,8 @@ const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
     const apiKey = '35b1e2a92ccf414f9cea47f95f4b4879'; // your Spoonacular key
 
     // Build query dynamically
-    let query = selectedCuisines.join(',');
-    if (selectedSpicyLevel === 'Spicy' || selectedSpicyLevel === 'Extra Spicy') query += ',spicy';
+    let query = selectedCuisine;
+    if (spicyLevel === 'Spicy' || spicyLevel === 'Extra Spicy') query += ',spicy';
 
     let diet = '';
 

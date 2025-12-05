@@ -98,11 +98,8 @@ function Home() {
     
     if (activeTab === 'Deals') {
       return (
-        <div>
-          <Deals />
-          <Benefits />
-          <LoyaltyTiers />
-          <UserProfile />
+        <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1f2937' }}>Coming Soon</h2>
         </div>
       )
     }

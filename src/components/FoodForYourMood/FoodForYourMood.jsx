@@ -114,12 +114,11 @@ const parseDishCard = (item) => {
 
 const FoodForYourMood = () => {
   const sliderRef = useRef(null);
-  const [moodCards, setMoodCards] = useState(fallbackMoods);
-  const [selectedMoodId, setSelectedMoodId] = useState(
-    fallbackMoods[0]?.id || null
-  );
+  const [moodCards, setMoodCards] = useState([]);
+  const [selectedMoodId, setSelectedMoodId] = useState(null);
   const [useApiMoods, setUseApiMoods] = useState(false);
   const [moodError, setMoodError] = useState("");
+  const [moodLoading, setMoodLoading] = useState(true);
   const [recommendedDishes, setRecommendedDishes] = useState([]);
   const [dishesLoading, setDishesLoading] = useState(false);
   const [dishesError, setDishesError] = useState("");
@@ -148,6 +147,9 @@ const FoodForYourMood = () => {
 
     const loadMoods = async () => {
       try {
+        setMoodLoading(true);
+        setMoodError("");
+        
         const data = await listMoods();
         if (isCancelled) return;
 
@@ -157,7 +159,10 @@ const FoodForYourMood = () => {
           .filter((mood) => Boolean(mood.id));
 
         if (normalized.length === 0) {
-          throw new Error("No mood cards returned from the API.");
+          setMoodCards([]);
+          setUseApiMoods(false);
+          setMoodError("");
+          return;
         }
 
         setMoodCards(normalized);
@@ -167,8 +172,13 @@ const FoodForYourMood = () => {
       } catch (err) {
         if (isCancelled) return;
         console.warn("FoodForYourMood:", err);
+        setMoodCards([]);
         setUseApiMoods(false);
-        setMoodError("Showing curated mood picks while personalized data loads.");
+        setMoodError("Failed to load moods.");
+      } finally {
+        if (!isCancelled) {
+          setMoodLoading(false);
+        }
       }
     };
 
@@ -230,42 +240,51 @@ const FoodForYourMood = () => {
       <div className="explore-food-container">
         <h2 className="explore-food-title">Food for Your Mood</h2>
 
-        {moodError && <p className="mood-error-text">{moodError}</p>}
+        {moodLoading && (
+          <div className="explore-food-loading">Loading moods...</div>
+        )}
+        {moodError && (
+          <div className="explore-food-error">Error: {moodError}</div>
+        )}
+        {!moodLoading && !moodError && moodCards.length === 0 && (
+          <div className="explore-food-empty">No items available</div>
+        )}
+        {!moodLoading && !moodError && moodCards.length > 0 && (
+          <div className="explore-food-slider" ref={sliderRef}>
+            {moodCards.map((mood) => {
+              const isActive = mood.id === selectedMoodId;
+              const cardStyle = isActive
+                ? {
+                    borderColor: "#f97316",
+                    boxShadow: "0 12px 35px rgba(249, 115, 22, 0.25)",
+                  }
+                : undefined;
 
-        <div className="explore-food-slider" ref={sliderRef}>
-          {moodCards.map((mood) => {
-            const isActive = mood.id === selectedMoodId;
-            const cardStyle = isActive
-              ? {
-                  borderColor: "#f97316",
-                  boxShadow: "0 12px 35px rgba(249, 115, 22, 0.25)",
-                }
-              : undefined;
-
-            return (
-              <article
-                key={mood.id}
-                className="explore-food-card"
-                style={cardStyle}
-                onClick={() => handleMoodClick(mood.id)}
-              >
-                <div className="explore-food-image-container">
-                  <img
-                    src={mood.image}
-                    alt={mood.title}
-                    className="explore-food-image"
-                  />
-                </div>
-                <div className="explore-food-content">
-                  <h3 className="explore-food-card-title">{mood.title}</h3>
-                  <p className="explore-food-description">
-                    {mood.description}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+              return (
+                <article
+                  key={mood.id}
+                  className="explore-food-card"
+                  style={cardStyle}
+                  onClick={() => handleMoodClick(mood.id)}
+                >
+                  <div className="explore-food-image-container">
+                    <img
+                      src={mood.image}
+                      alt={mood.title}
+                      className="explore-food-image"
+                    />
+                  </div>
+                  <div className="explore-food-content">
+                    <h3 className="explore-food-card-title">{mood.title}</h3>
+                    <p className="explore-food-description">
+                      {mood.description}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
 
         {useApiMoods && (
           <div className="mood-recommendations">

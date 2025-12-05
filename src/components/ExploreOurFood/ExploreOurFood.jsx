@@ -1,8 +1,10 @@
 import React, { useRef, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { listCuisines } from "../../api";
 import "./ExploreOurFood.css";
 
 const ExploreOurFood = () => {
+  const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -95,7 +97,12 @@ const ExploreOurFood = () => {
         {!loading && !error && categories.length > 0 && (
           <div className="explore-food-slider" ref={sliderRef}>
             {categories.map((category) => (
-              <div key={category.id} className="explore-food-card">
+              <div 
+                key={category.id} 
+                className="explore-food-card"
+                onClick={() => navigate('/explore', { state: { cuisineId: category.id, cuisineName: category.title } })}
+                style={{ cursor: 'pointer' }}
+              >
                 <div className="explore-food-image-container">
                   <img
                     src={category.image}

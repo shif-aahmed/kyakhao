@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { listMoods, getDishesByMood } from "../../api";
 import "../ExploreOurFood/ExploreOurFood.css";
 
@@ -113,6 +114,7 @@ const parseDishCard = (item) => {
 };
 
 const FoodForYourMood = () => {
+  const navigate = useNavigate();
   const sliderRef = useRef(null);
   const [moodCards, setMoodCards] = useState([]);
   const [selectedMoodId, setSelectedMoodId] = useState(null);
@@ -308,7 +310,12 @@ const FoodForYourMood = () => {
             {!dishesLoading && recommendedDishes.length > 0 && (
               <div className="mood-dish-grid">
                 {recommendedDishes.map((dish) => (
-                  <article key={dish.id} className="mood-dish-card">
+                  <article 
+                    key={dish.id} 
+                    className="mood-dish-card"
+                    onClick={() => navigate(`/dish/${dish.id}`)}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <img
                       src={dish.image}
                       alt={dish.title}

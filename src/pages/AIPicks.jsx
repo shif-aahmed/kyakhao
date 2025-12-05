@@ -6,6 +6,7 @@ import AIPickFilter from '../components/AIPickFilter/AIPickFilter'
 import RecipeSuggestion from '../components/RecipeSuggestion/RecipeSuggestion'
 import RecipeCards from '../components/RecipeCards/RecipeCards'
 import RecipeCardsHorizontal from '../components/RecipeCardsHorizontal/RecipeCardsHorizontal'
+import AISuggestionsProfile from '../components/AISuggestionsProfile/AISuggestionsProfile'
 import TasteSurveyModal from '../components/TasteSurveyModal/TasteSurveyModal'
 import PersonalizeModal from '../components/PersonalizeModal/PersonalizeModal'
 import './AIPicks.css'
@@ -144,13 +145,13 @@ function AIPicks() {
   return (
     <div className="ai-picks-page">
       <AIPicksHeroBanner />
+      <RecipeCards filteredRecipes={filteredRecipes} />
+      <RecipeCardsHorizontal filteredRecipes={filteredRecipes} />
+      <AISuggestionsProfile />
       <AIPickFilter 
         setRecipeSuggestion={setRecipeSuggestion} 
         setFilteredRecipes={setFilteredRecipes} 
       />
-      <RecipeSuggestion recipeSuggestion={recipeSuggestion} />
-      <RecipeCards filteredRecipes={filteredRecipes} />
-      <RecipeCardsHorizontal filteredRecipes={filteredRecipes} />
 
       <TasteSurveyModal
         isOpen={showTasteSurvey}

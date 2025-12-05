@@ -1,8 +1,10 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { listDishes } from '../../api';
 import './NewKyaKhao.css';
 
 const NewKyaKhao = () => {
+  const navigate = useNavigate();
   const [newItems, setNewItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -109,7 +111,12 @@ const NewKyaKhao = () => {
         {!loading && !error && newItems.length > 0 && (
           <div className="items-slider" ref={sliderRef}>
             {newItems.map((item) => (
-              <div key={item.id} className="item-card">
+              <div 
+                key={item.id} 
+                className="item-card"
+                onClick={() => navigate(`/dish/${item.id}`)}
+                style={{ cursor: 'pointer' }}
+              >
                 <div className="item-image">
                   <img src={item.image} alt={item.name} />
                 </div>

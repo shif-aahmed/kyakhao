@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { getTopRatedRestaurants, getNearbyRestaurants } from '../../api';
+import SidebarReserveTable from '../SidebarReserveTable/SidebarReserveTable';
 import './TopRatedRestaurants.css';
 
 const TopRatedRestaurants = () => {
@@ -10,6 +11,8 @@ const TopRatedRestaurants = () => {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedRestaurant, setSelectedRestaurant] = useState(null);
 
   // Fetch nearby restaurants from API (or top-rated as fallback)
   useEffect(() => {
@@ -79,6 +82,29 @@ const TopRatedRestaurants = () => {
 
     fetchRestaurants();
   }, []);
+
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [sidebarOpen]);
+
+  const handleReserveClick = (restaurant, event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setSelectedRestaurant(restaurant);
+    setSidebarOpen(true);
+  };
+
+  const handleCloseSidebar = () => {
+    setSidebarOpen(false);
+    setSelectedRestaurant(null);
+  };
 
   if (loading) {
     return (
@@ -168,7 +194,7 @@ const TopRatedRestaurants = () => {
                     </button>
                     <button 
                       className="reserve-btn"
-                      onClick={() => navigate('/reservation')}
+                      onClick={(e) => handleReserveClick(restaurant, e)}
                       type="button"
                     >
                       Reserve
@@ -180,6 +206,11 @@ const TopRatedRestaurants = () => {
           </div>
         )}
       </div>
+      <SidebarReserveTable
+        isOpen={sidebarOpen}
+        onClose={handleCloseSidebar}
+        restaurant={selectedRestaurant}
+      />
     </section>
   );
 };

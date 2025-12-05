@@ -6,7 +6,7 @@
   position: relative;
   height: 500px;
   overflow: hidden;
-  max-width: 1100px;
+  max-width: 1600px;
   margin: 0 auto;
 }
 
@@ -48,7 +48,7 @@
 }
 
 .recipe-details-container {
-  max-width: 1100px;
+  max-width: 1600px;
   margin: 1.25rem auto 2rem;
   display: grid;
   gap: 1rem;

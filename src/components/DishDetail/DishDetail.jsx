@@ -407,7 +407,7 @@ const DishDetail = () => {
     return {
       id: getRestaurantId(foodItem.restaurant),
       name: foodItem.restaurant,
-      cuisine: dish.cuisine || "International",
+      cuisine: (dish && dish.cuisine) || "International",
       location: "City Center",
       rating: foodItem.rating,
       reviews: foodItem.reviews,
@@ -418,15 +418,18 @@ const DishDetail = () => {
 
   // Find food items that match the current dish name
   // Always show exactly 3 restaurant cards
-  let availableRestaurants = foodItems.filter(item => 
-    item.title.toLowerCase() === dish.name.toLowerCase()
-  );
-  
-  // If no exact matches, show items from the same restaurant
-  if (availableRestaurants.length === 0) {
+  let availableRestaurants = [];
+  if (dish && dish.name) {
     availableRestaurants = foodItems.filter(item => 
-      item.restaurant.toLowerCase() === dish.restaurant.toLowerCase()
+      item.title.toLowerCase() === dish.name.toLowerCase()
     );
+    
+    // If no exact matches, show items from the same restaurant
+    if (availableRestaurants.length === 0 && dish.restaurant) {
+      availableRestaurants = foodItems.filter(item => 
+        item.restaurant.toLowerCase() === dish.restaurant.toLowerCase()
+      );
+    }
   }
   
   // If still no matches, show first 3 items as fallback

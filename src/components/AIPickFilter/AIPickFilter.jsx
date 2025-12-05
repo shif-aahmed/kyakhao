@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import FilteredRecipeCards from '../FilteredRecipeCards/FilteredRecipeCards';
 import './AIPickFilter.css';
 
 const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
   const [spicyLevel, setSpicyLevel] = useState('Mild');
   const [mealTime, setMealTime] = useState('Break Fast');
   const [selectedCuisine, setSelectedCuisine] = useState('Italian');
+  const [budget, setBudget] = useState({ min: 500, max: 2000 });
   const [portionSize, setPortionSize] = useState({
     Small: false,
     Medium: false,
@@ -49,6 +51,19 @@ const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
   const handleSpicyLevelChange = (level) => setSpicyLevel(level);
   const handleMealTimeChange = (time) => setMealTime(time);
   const handleCuisineChange = (cuisine) => setSelectedCuisine(cuisine);
+  const handleBudgetMinChange = (e) => {
+    const min = parseInt(e.target.value);
+    if (min < budget.max) {
+      setBudget({ ...budget, min });
+    }
+  };
+
+  const handleBudgetMaxChange = (e) => {
+    const max = parseInt(e.target.value);
+    if (max > budget.min) {
+      setBudget({ ...budget, max });
+    }
+  };
   const handlePortionSizeChange = (size) => {
     setPortionSize(prev => ({ ...prev, [size]: !prev[size] }));
   };
@@ -175,8 +190,9 @@ const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
             </div>
           </div>
 
-          {/* Portion Size */}
+          {/* Budget and Portion Size */}
           <div className="ai-pick-filter-row">
+            {/* Portion Size */}
             <div className="ai-pick-filter-section">
               <h3 className="ai-pick-filter-section-title">Portion Size</h3>
               <div className="ai-pick-filter-checkboxes">
@@ -193,6 +209,41 @@ const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
                 ))}
               </div>
             </div>
+
+            {/* Budget */}
+            <div className="ai-pick-filter-section">
+              <h3 className="ai-pick-filter-section-title">Budget</h3>
+              <div className="ai-pick-filter-budget-slider">
+                <div className="ai-pick-filter-budget-item">
+                  <div className="ai-pick-filter-budget-label">Min: Rs. {budget.min}</div>
+                  <div className="ai-pick-filter-range-wrapper">
+                    <input
+                      type="range"
+                      min="0"
+                      max="5000"
+                      step="100"
+                      value={budget.min}
+                      onChange={handleBudgetMinChange}
+                      className="ai-pick-filter-range-input"
+                    />
+                  </div>
+                </div>
+                <div className="ai-pick-filter-budget-item">
+                  <div className="ai-pick-filter-budget-label">Max: Rs. {budget.max}</div>
+                  <div className="ai-pick-filter-range-wrapper">
+                    <input
+                      type="range"
+                      min="0"
+                      max="5000"
+                      step="100"
+                      value={budget.max}
+                      onChange={handleBudgetMaxChange}
+                      className="ai-pick-filter-range-input"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -200,6 +251,8 @@ const AIPickFilter = ({ setRecipeSuggestion, setFilteredRecipes }) => {
           {loading ? 'Loading...' : 'Apply Filters & Get Suggestions'}
         </button>
       </div>
+      
+      <FilteredRecipeCards />
     </div>
   );
 };

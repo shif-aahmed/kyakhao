@@ -9,6 +9,7 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
   const [selectedDate, setSelectedDate] = useState(todayFormatted);
   const [selectedTime, setSelectedTime] = useState('7:00 PM');
   const [guestCount, setGuestCount] = useState(2);
+  const [seatingPreference, setSeatingPreference] = useState('Indoor');
   const [selectedOccasion, setSelectedOccasion] = useState('');
   const [tableDecor, setTableDecor] = useState(false);
   const [selectedDecor, setSelectedDecor] = useState('Starter');
@@ -322,6 +323,35 @@ const SidebarReserveTable = ({ isOpen, onClose, restaurant }) => {
                   >
                     +
                   </button>
+                </div>
+              </div>
+
+              {/* Seating Preference */}
+              <div className="sidebar-reserve-table-field">
+                <label className="sidebar-reserve-table-label">Seating Preference</label>
+                <div className="sidebar-reserve-table-seating-options">
+                  <label className="sidebar-reserve-table-seating-option">
+                    <input
+                      type="radio"
+                      name="seating"
+                      value="Indoor"
+                      checked={seatingPreference === 'Indoor'}
+                      onChange={(e) => setSeatingPreference(e.target.value)}
+                      className="sidebar-reserve-table-radio"
+                    />
+                    <span className="sidebar-reserve-table-radio-label">Indoor</span>
+                  </label>
+                  <label className="sidebar-reserve-table-seating-option">
+                    <input
+                      type="radio"
+                      name="seating"
+                      value="Outdoor"
+                      checked={seatingPreference === 'Outdoor'}
+                      onChange={(e) => setSeatingPreference(e.target.value)}
+                      className="sidebar-reserve-table-radio"
+                    />
+                    <span className="sidebar-reserve-table-radio-label">Outdoor</span>
+                  </label>
                 </div>
               </div>
 

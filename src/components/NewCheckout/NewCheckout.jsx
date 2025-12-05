@@ -15,7 +15,6 @@ const NewCheckout = () => {
             <a href="#" className="nav-link">Home</a>
             <a href="#" className="nav-link">Explore</a>
             <a href="#" className="nav-link">AI Pick</a>
-            <a href="#" className="nav-link">Kitchen</a>
             <a href="#" className="nav-link">Reservation</a>
             <a href="#" className="nav-link">Contact</a>
           </nav>

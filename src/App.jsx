@@ -6,7 +6,6 @@ import ScrollToTop from './components/ScrollToTop'
 import Home from './pages/Home'
 import Explore from './pages/Explore'
 import AIPicks from './pages/AIPicks'
-import KitchenDetail from './pages/KitchenDetail'
 import Reservation from './pages/Reservation'
 import Contact from './pages/Contact'
 import RestaurantDetail from './pages/RestaurantDetail'
@@ -21,6 +20,7 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Pricing from './pages/Pricing'
 import AboutUs from './pages/AboutUs'
+import PrivacyPolicy from './pages/PrivacyPolicy'
 import PaymentSetup from './pages/PaymentSetup'
 import RecipeDetails from './pages/RecipeDetails'
 import NotFound from './pages/NotFound'
@@ -42,7 +42,6 @@ function AppContent() {
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/ai-picks" element={<AIPicks />} />
-        <Route path="/kitchen" element={<KitchenDetail />} />
         <Route path="/reservation" element={<Reservation />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/restaurant/:id" element={<RestaurantDetail />} />
@@ -59,6 +58,7 @@ function AppContent() {
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/payment-setup" element={<PaymentSetup />} />
         <Route path="/about" element={<AboutUs />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/profile" element={<UserProfile />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

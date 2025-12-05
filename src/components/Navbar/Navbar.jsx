@@ -165,7 +165,6 @@ const Navbar = () => {
           <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`} onClick={closeMobileMenu}>Home</Link>
           <Link to="/explore" className={`nav-link ${location.pathname === '/explore' ? 'active' : ''}`} onClick={closeMobileMenu}>Explore</Link>
           <button className={`nav-link ${location.pathname === '/ai-picks' ? 'active' : ''}`} onClick={handleAIPickClick}>AI Picks</button>
-          <Link to="/kitchen" className={`nav-link ${location.pathname === '/kitchen' ? 'active' : ''}`} onClick={closeMobileMenu}>Kitchen</Link>
           <Link to="/reservation" className={`nav-link ${location.pathname === '/reservation' ? 'active' : ''}`} onClick={closeMobileMenu}>Reservation</Link>
           <Link to="/contact" className={`nav-link ${location.pathname === '/contact' ? 'active' : ''}`} onClick={closeMobileMenu}>Contact</Link>
         </div>

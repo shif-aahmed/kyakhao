@@ -1,21 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import './DishesCategoryFilter.css';
-import { listMenuCategories } from '../../api';
 
-const defaultCategory = {
-  name: 'All',
-  display_name: 'All',
-  dish_count: 0,
-};
+const staticCategories = [
+  { name: 'All', display_name: 'All', dish_count: 0 },
+  { name: 'Reviews', display_name: 'Reviews', dish_count: 0 },
+  { name: 'Recipes', display_name: 'Recipes', dish_count: 0 },
+  { name: 'Travel', display_name: 'Travel', dish_count: 0 },
+  { name: 'Culture', display_name: 'Culture', dish_count: 0 },
+  { name: 'Trending', display_name: 'Trending', dish_count: 0 },
+];
 
 const DishesCategoryFilter = ({
   onCategoryChange = () => {},
   onUploadClick = () => {},
   activeCategory = 'All',
 }) => {
-  const [categories, setCategories] = useState([defaultCategory]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(activeCategory || 'All');
 
   useEffect(() => {
@@ -23,66 +22,6 @@ const DishesCategoryFilter = ({
       setSelectedCategory(activeCategory);
     }
   }, [activeCategory, selectedCategory]);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadCategories = async () => {
-      setLoading(true);
-      setError('');
-
-      try {
-        const result = await listMenuCategories();
-        if (!isMounted) return;
-
-        const payload = Array.isArray(result)
-          ? result
-          : Array.isArray(result?.items)
-            ? result.items
-            : Array.isArray(result?.data)
-              ? result.data
-              : Array.isArray(result?.categories)
-                ? result.categories
-                : [];
-
-        const normalized = payload
-          .map((category) => {
-            const name = category.name || category.category_name || '';
-            if (!name) return null;
-
-            return {
-              name,
-              display_name: category.display_name || category.label || name,
-              dish_count: typeof category.dish_count === 'number' ? category.dish_count : 0,
-              description: category.description || '',
-            };
-          })
-          .filter(Boolean);
-
-        const totalDishes = normalized.reduce(
-          (sum, cat) => sum + (cat.dish_count || 0),
-          0
-        );
-
-        setCategories([{ ...defaultCategory, dish_count: totalDishes }, ...normalized]);
-      } catch (loadError) {
-        console.error('Unable to load menu categories:', loadError);
-        if (!isMounted) return;
-        setCategories([{ ...defaultCategory, dish_count: 0 }]);
-        setError('Unable to load categories at this time.');
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadCategories();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   const handleCategoryClick = (category) => {
     setSelectedCategory(category);
@@ -93,20 +32,16 @@ const DishesCategoryFilter = ({
     onUploadClick();
   };
 
-  const visibleCategories = categories.length ? categories : [defaultCategory];
-
   return (
     <div className="dishes-category-filter-container">
       <div className="dishes-category-buttons">
-        {loading && <span className="category-loading">Loading categories...</span>}
-        {error && <span className="category-error">{error}</span>}
-        {visibleCategories.map((category) => (
+        {staticCategories.map((category) => (
           <button
             key={category.name}
             className={`dishes-category-button ${selectedCategory === category.name ? 'active' : ''}`}
             onClick={() => handleCategoryClick(category.name)}
           >
-            {category.display_name} ({category.dish_count ?? 0})
+            {category.display_name}
           </button>
         ))}
       </div>

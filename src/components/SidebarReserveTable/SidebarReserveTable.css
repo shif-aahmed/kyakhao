@@ -284,6 +284,63 @@
   font-family: 'Inter', sans-serif !important;
 }
 
+/* Seating Preference */
+.sidebar-reserve-table-seating-options {
+  display: flex !important;
+  gap: 24px !important;
+  align-items: center !important;
+}
+
+.sidebar-reserve-table-seating-option {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.sidebar-reserve-table-radio {
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  appearance: none !important;
+  border: 2px solid #d1d5db !important;
+  border-radius: 50% !important;
+  background: white !important;
+  position: relative !important;
+  transition: all 0.2s ease !important;
+}
+
+.sidebar-reserve-table-radio:checked {
+  border-color: #dc2626 !important;
+  background: white !important;
+}
+
+.sidebar-reserve-table-radio:checked::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: #dc2626 !important;
+}
+
+.sidebar-reserve-table-radio:hover {
+  border-color: #dc2626 !important;
+}
+
+.sidebar-reserve-table-radio-label {
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  color: #374151 !important;
+  font-family: 'Inter', sans-serif !important;
+  cursor: pointer !important;
+}
+
 /* Toggle Switch */
 .sidebar-reserve-table-toggle-section {
   display: flex !important;

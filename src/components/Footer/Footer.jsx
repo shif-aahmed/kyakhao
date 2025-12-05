@@ -65,7 +65,7 @@ const Footer = () => {
               <h3 className="column-title">Product</h3>
               <ul className="column-links">
                 <li><a href="#" className="nav-link">Overview</a></li>
-                <li><a href="#" className="nav-link">Features</a></li>
+                <li><a href="/privacy-policy" className="nav-link">Privacy Policy</a></li>
                 <li><a href="/contact" className="nav-link">Contact Us</a></li>
                 <li><a href="/faqs" className="nav-link">FAQs</a></li>
               </ul>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser, changePassword, logout, getTokenInfo } from '../../services/authService';
+import { getCurrentUser, logout, getTokenInfo } from '../../services/authService';
 import { 
   listReservations, 
   getReservationDetails, 
@@ -42,13 +42,6 @@ const UserProfile = () => {
   const [notificationsError, setNotificationsError] = useState(null);
   const [markingAllRead, setMarkingAllRead] = useState(false);
   const [markingReadId, setMarkingReadId] = useState(null);
-  const [showChangePassword, setShowChangePassword] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordError, setPasswordError] = useState('');
-  const [passwordSuccess, setPasswordSuccess] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
   const [tokenInfo, setTokenInfo] = useState(null);
   const [tokenInfoLoading, setTokenInfoLoading] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -61,6 +54,10 @@ const UserProfile = () => {
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState(null);
   const [viewingOrderId, setViewingOrderId] = useState(null);
+  const [trackReservationId, setTrackReservationId] = useState('');
+  const [trackerResult, setTrackerResult] = useState(null);
+  const [trackerLoading, setTrackerLoading] = useState(false);
+  const [trackerError, setTrackerError] = useState('');
 
   // Fetch current user info
   useEffect(() => {
@@ -476,53 +473,6 @@ const UserProfile = () => {
     }
   };
 
-  const handleChangePasswordSubmit = async (e) => {
-    e.preventDefault();
-    setPasswordError('');
-    setPasswordSuccess('');
-
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError('Please fill in all fields');
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPasswordError('New passwords do not match');
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      setPasswordError('New password must be at least 6 characters long');
-      return;
-    }
-
-    try {
-      setChangingPassword(true);
-      const result = await changePassword({
-        current_password: currentPassword,
-        new_password: newPassword,
-        new_password_confirm: confirmPassword,
-      });
-
-      if (result.success) {
-        setPasswordSuccess(result.message || 'Password changed successfully!');
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-        setTimeout(() => {
-          setShowChangePassword(false);
-          setPasswordSuccess('');
-        }, 2000);
-      } else {
-        setPasswordError(result.message || 'Failed to change password');
-      }
-    } catch (error) {
-      console.error('Change password error:', error);
-      setPasswordError('An unexpected error occurred. Please try again.');
-    } finally {
-      setChangingPassword(false);
-    }
-  };
 
   const handleViewInvoice = async (paymentId) => {
     if (!paymentId) return;
@@ -905,10 +855,10 @@ const UserProfile = () => {
                 </button>
                 <button 
                   className="change-password-btn" 
-                  onClick={() => setShowChangePassword(!showChangePassword)}
+                  onClick={() => navigate('/change-password', { replace: true })}
                   style={{ marginTop: '10px', width: '100%' }}
                 >
-                  {showChangePassword ? 'Cancel' : 'Change Password'}
+                  Change Password
                 </button>
                 <button 
                   className="logout-btn" 
@@ -968,107 +918,6 @@ const UserProfile = () => {
               <div className="token-info-empty">No session information available.</div>
             )}
           </div>
-
-          {/* Change Password Card */}
-          {showChangePassword && (
-            <div className="change-password-card">
-              <h3 className="change-password-title">Change Password</h3>
-              <p className="change-password-description">
-                Enter your current password and choose a new password to update your account security.
-              </p>
-              <form onSubmit={handleChangePasswordSubmit} className="change-password-form">
-                <div className="form-group">
-                  <label htmlFor="currentPassword" className="form-label">
-                    Current Password <span className="required-asterisk">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    id="currentPassword"
-                    className="form-input"
-                    placeholder="Enter your current password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    required
-                    autoComplete="current-password"
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="newPassword" className="form-label">
-                    New Password <span className="required-asterisk">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    id="newPassword"
-                    className="form-input"
-                    placeholder="Enter your new password (min. 6 characters)"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                    autoComplete="new-password"
-                    minLength={6}
-                  />
-                  <small className="form-help-text">Password must be at least 6 characters long</small>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="confirmPassword" className="form-label">
-                    Confirm New Password <span className="required-asterisk">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    id="confirmPassword"
-                    className="form-input"
-                    placeholder="Re-enter your new password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    autoComplete="new-password"
-                    minLength={6}
-                  />
-                  <small className="form-help-text">Re-enter your new password to confirm</small>
-                </div>
-                {passwordError && (
-                  <div className="password-error-message" role="alert">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: '8px', flexShrink: 0 }}>
-                      <path d="M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm-1-9h2v2H7V5zm0 4h2v4H7V9z" fill="currentColor"/>
-                    </svg>
-                    {passwordError}
-                  </div>
-                )}
-                {passwordSuccess && (
-                  <div className="password-success-message" role="alert">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: '8px', flexShrink: 0 }}>
-                      <path d="M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm4.5 6.5L7 11 3.5 7.5l1.41-1.41L7 8.17l4.09-4.08L12.5 6.5z" fill="currentColor"/>
-                    </svg>
-                    {passwordSuccess}
-                  </div>
-                )}
-                <div className="form-actions">
-                  <button 
-                    type="button"
-                    className="change-password-cancel-btn"
-                    onClick={() => {
-                      setShowChangePassword(false);
-                      setCurrentPassword('');
-                      setNewPassword('');
-                      setConfirmPassword('');
-                      setPasswordError('');
-                      setPasswordSuccess('');
-                    }}
-                    disabled={changingPassword}
-                  >
-                    Cancel
-                  </button>
-                  <button 
-                    type="submit" 
-                    className="change-password-submit-btn"
-                    disabled={changingPassword}
-                  >
-                    {changingPassword ? 'Changing Password...' : 'Change Password'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
 
           {/* Subscriptions History Card */}
           <div className="subscriptions-card">
@@ -1328,6 +1177,91 @@ const UserProfile = () => {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+
+          {/* Track Your Reservation Card */}
+          <div className="track-reservation-card">
+            <h3 className="track-reservation-title">Track Your Reservation</h3>
+            <p className="track-reservation-description">
+              Enter the reservation ID you received, and we'll show the latest status from the kitchen.
+            </p>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                placeholder="Reservation ID (UUID)"
+                value={trackReservationId}
+                onChange={(e) => setTrackReservationId(e.target.value)}
+                style={{
+                  flex: 1,
+                  minWidth: '240px',
+                  padding: '0.8rem 1rem',
+                  borderRadius: '8px',
+                  border: '1px solid #d1d5db',
+                  fontSize: '1rem'
+                }}
+              />
+              <button
+                onClick={async () => {
+                  if (!trackReservationId.trim()) {
+                    setTrackerError('Please provide a reservation ID.');
+                    setTrackerResult(null);
+                    return;
+                  }
+                  try {
+                    setTrackerLoading(true);
+                    setTrackerError('');
+                    const data = await getReservationDetails(trackReservationId.trim());
+                    setTrackerResult(data);
+                  } catch (err) {
+                    setTrackerError(err.message || 'Unable to find that reservation.');
+                    setTrackerResult(null);
+                  } finally {
+                    setTrackerLoading(false);
+                  }
+                }}
+                disabled={trackerLoading}
+                style={{
+                  background: '#D42814',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '0 1.5rem',
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  cursor: trackerLoading ? 'not-allowed' : 'pointer'
+                }}
+              >
+                {trackerLoading ? 'Checking…' : 'Track Reservation'}
+              </button>
+            </div>
+            {trackerError && (
+              <p style={{ color: '#dc2626', marginTop: '1rem' }}>{trackerError}</p>
+            )}
+            {trackerResult && (
+              <div
+                style={{
+                  marginTop: '1.25rem',
+                  padding: '1rem',
+                  borderRadius: '10px',
+                  border: '1px solid #d1d5db',
+                  background: '#f8fafc',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
+                <pre
+                  style={{
+                    margin: 0,
+                    fontSize: '0.95rem',
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word'
+                  }}
+                >
+                  {typeof trackerResult === 'string'
+                    ? trackerResult
+                    : JSON.stringify(trackerResult, null, 2)}
+                </pre>
               </div>
             )}
           </div>

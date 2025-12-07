@@ -1,11 +1,63 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { listRestaurants } from '../../api'
 import './RestaurantGrid.css'
 import ReservationSidebar from '../ReservationSidebar/ReservationSidebar'
 
 const RestaurantGrid = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [selectedRestaurant, setSelectedRestaurant] = useState(null)
-  const restaurants = [
+  const [restaurants, setRestaurants] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  // Fetch restaurants from API
+  useEffect(() => {
+    const fetchRestaurants = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        
+        const data = await listRestaurants({ limit: 20, offset: 0 })
+        
+        // Handle different response formats
+        let restaurantsData = []
+        
+        if (Array.isArray(data)) {
+          restaurantsData = data
+        } else if (data && Array.isArray(data.items)) {
+          restaurantsData = data.items
+        } else if (data && Array.isArray(data.restaurants)) {
+          restaurantsData = data.restaurants
+        } else if (data && data.data && Array.isArray(data.data)) {
+          restaurantsData = data.data
+        }
+        
+        // Map API response to component format
+        const mappedRestaurants = restaurantsData.map((restaurant) => ({
+          id: restaurant.id,
+          name: restaurant.name || 'Unknown Restaurant',
+          cuisine: restaurant.cuisine?.name || restaurant.cuisine_name || restaurant.cuisine || 'Unknown',
+          location: restaurant.city || restaurant.address || restaurant.location || 'Unknown',
+          rating: restaurant.rating || restaurant.average_rating || 0,
+          reviews: restaurant.review_count || restaurant.reviews || 0,
+          image: restaurant.image || restaurant.image_url || 'https://images.unsplash.com/photo-1551218808-94e220e084d2?w=300&h=200&fit=crop',
+          times: ['7:30 PM', '8:00 PM', '8:30 PM'] // Default times, can be enhanced with API data
+        }))
+        
+        setRestaurants(mappedRestaurants)
+      } catch (err) {
+        console.error('Error fetching restaurants:', err)
+        setError(err.message || 'Failed to load restaurants')
+        setRestaurants([])
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchRestaurants()
+  }, [])
+
+  const staticRestaurants = [
     {
       id: 1,
       name: 'Sakura Sushi Bar',
@@ -68,11 +120,35 @@ const RestaurantGrid = () => {
     }
   ]
 
+  if (loading) {
+    return (
+      <div className="restaurant-grid-section">
+        <div className="container">
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p>Loading restaurants...</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="restaurant-grid-section">
+        <div className="container">
+          <div style={{ textAlign: 'center', padding: '2rem', color: 'red' }}>
+            <p>Error: {error}</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="restaurant-grid-section">
       <div className="container">
         <div className="restaurant-grid">
-          {restaurants.map(restaurant => (
+          {restaurants.length > 0 ? restaurants.map(restaurant => (
             <div className="restaurant-card" key={restaurant.id}>
               <div className="card-image">
                 <img src={restaurant.image} alt={restaurant.name} />
@@ -105,7 +181,11 @@ const RestaurantGrid = () => {
                 </div>
               </div>
             </div>
-          ))}
+          )) : (
+            <div style={{ textAlign: 'center', padding: '2rem', gridColumn: '1 / -1' }}>
+              <p>No restaurants available at the moment.</p>
+            </div>
+          )}
         </div>
       </div>
       

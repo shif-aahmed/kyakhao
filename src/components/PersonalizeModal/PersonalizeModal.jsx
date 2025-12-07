@@ -8,6 +8,9 @@ const PersonalizeModal = ({ isOpen, onClose }) => {
 
   const handleLoginSignUpClick = () => {
     onClose();
+    try {
+      sessionStorage.setItem('tasteOriginPath', location.pathname);
+    } catch {}
     navigate('/join-now', { replace: true, state: { from: location.pathname } });
   };
 

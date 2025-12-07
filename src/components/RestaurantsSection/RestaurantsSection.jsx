@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
-import { listRestaurants } from '../../api';
+import { listRestaurants, getTopRatedRestaurants } from '../../api';
 import SidebarReserveTable from '../SidebarReserveTable/SidebarReserveTable';
 import './RestaurantsSection.css';
 
@@ -22,11 +22,9 @@ const RestaurantsSection = () => {
       try {
         setLoading(true);
         
-        // Fetch trending restaurants (sorted by rating)
-        const trendingData = await listRestaurants({ 
-          limit: 20, 
-          offset: 0, 
-          sort: '-rating' 
+        // Fetch trending restaurants using top-rated endpoint
+        const trendingData = await getTopRatedRestaurants({ 
+          limit: 20
         });
         
         // Fetch new restaurants (sorted by newest)

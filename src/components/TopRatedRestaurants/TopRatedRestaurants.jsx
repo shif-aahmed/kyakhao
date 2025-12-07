@@ -40,7 +40,7 @@ const TopRatedRestaurants = () => {
         } catch (geoError) {
           // Fallback to top-rated if geolocation fails
           console.log('Geolocation not available, using top-rated restaurants:', geoError);
-        data = await getTopRatedRestaurants({ limit: 12, sort: '-rating' });
+        data = await getTopRatedRestaurants({ limit: 12 });
         }
         
         // Handle different response formats

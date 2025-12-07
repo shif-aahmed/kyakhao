@@ -18,7 +18,7 @@ import {
   faPinterest
 } from '@fortawesome/free-brands-svg-icons';
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
-import { createDishReview, getDishReviews, updateReview, deleteReview, getDish, checkFavorite, addFavorite, removeFavorite } from '../../api';
+import { createDishReview, getDishReviews, updateReview, deleteReview, getDish, checkFavorite, addFavorite, removeFavorite, listDishes } from '../../api';
 import './DishDetail.css';
 
 const DishDetail = () => {
@@ -61,7 +61,75 @@ const DishDetail = () => {
   const [updateReviewSuccess, setUpdateReviewSuccess] = useState(false);
   const [deletingReviewId, setDeletingReviewId] = useState(null);
 
-  // Food items from Explore page - in real app, this would come from API
+  const [relatedDishes, setRelatedDishes] = useState([]);
+  const [relatedDishesLoading, setRelatedDishesLoading] = useState(false);
+
+  // Fetch related dishes from API
+  useEffect(() => {
+    const fetchRelatedDishes = async () => {
+      if (!dish || !dish.id) return;
+      
+      try {
+        setRelatedDishesLoading(true);
+        
+        // Fetch dishes from the same restaurant or similar dishes
+        const params = {
+          limit: 12,
+          offset: 0
+        };
+        
+        if (dish.restaurant_id) {
+          params.restaurant_id = dish.restaurant_id;
+        }
+        if (dish.cuisine_id) {
+          params.cuisine_id = dish.cuisine_id;
+        }
+        
+        const data = await listDishes(params);
+        
+        // Handle different response formats
+        let dishesData = [];
+        
+        if (Array.isArray(data)) {
+          dishesData = data;
+        } else if (data && Array.isArray(data.items)) {
+          dishesData = data.items;
+        } else if (data && Array.isArray(data.dishes)) {
+          dishesData = data.dishes;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          dishesData = data.data;
+        }
+        
+        // Filter out current dish and map to component format
+        const mappedDishes = dishesData
+          .filter(d => d.id !== dish.id)
+          .slice(0, 12)
+          .map((item) => ({
+            id: item.id,
+            image: item.image || item.image_url || item.photo || 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&q=80',
+            title: item.name || item.title || item.dish_name || 'Unknown Dish',
+            description: item.description || item.details || '',
+            restaurant: item.restaurant?.name || item.restaurant_name || 'Unknown Restaurant',
+            rating: item.rating || item.average_rating || 0,
+            reviews: item.review_count || item.reviews || 0,
+            calories: item.calories || 0,
+            price: item.price || 0,
+            tags: item.tags || []
+          }));
+        
+        setRelatedDishes(mappedDishes);
+      } catch (err) {
+        console.error('Error fetching related dishes:', err);
+        setRelatedDishes([]);
+      } finally {
+        setRelatedDishesLoading(false);
+      }
+    };
+
+    fetchRelatedDishes();
+  }, [dish]);
+
+  // Fallback food items (used when API fails or no related dishes)
   const foodItems = [
     {
       id: 1,
@@ -418,15 +486,16 @@ const DishDetail = () => {
 
   // Find food items that match the current dish name
   // Always show exactly 3 restaurant cards
+  const dishesToUse = relatedDishes.length > 0 ? relatedDishes : foodItems;
   let availableRestaurants = [];
   if (dish && dish.name) {
-    availableRestaurants = foodItems.filter(item => 
+    availableRestaurants = dishesToUse.filter(item => 
       item.title.toLowerCase() === dish.name.toLowerCase()
     );
     
     // If no exact matches, show items from the same restaurant
     if (availableRestaurants.length === 0 && dish.restaurant) {
-      availableRestaurants = foodItems.filter(item => 
+      availableRestaurants = dishesToUse.filter(item => 
         item.restaurant.toLowerCase() === dish.restaurant.toLowerCase()
       );
     }
@@ -434,14 +503,14 @@ const DishDetail = () => {
   
   // If still no matches, show first 3 items as fallback
   if (availableRestaurants.length === 0) {
-    availableRestaurants = foodItems.slice(0, 3);
+    availableRestaurants = dishesToUse.slice(0, 3);
   }
   
   // Always show exactly 3 restaurants (duplicate if needed, or take first 3)
   if (availableRestaurants.length < 3) {
     // If we have less than 3, duplicate the last one or add from general list
-    while (availableRestaurants.length < 3 && foodItems.length > 0) {
-      const additionalItem = foodItems.find(item => 
+    while (availableRestaurants.length < 3 && dishesToUse.length > 0) {
+      const additionalItem = dishesToUse.find(item => 
         !availableRestaurants.some(existing => existing.id === item.id)
       );
       if (additionalItem) {
@@ -479,7 +548,7 @@ const DishDetail = () => {
 
   // Check if dish is in favorites
   useEffect(() => {
-    const checkFavorite = async () => {
+    const checkFavoriteStatus = async () => {
       if (!dish || !dish.id) return;
       
       try {
@@ -516,7 +585,7 @@ const DishDetail = () => {
       }
     };
 
-    checkFavorite();
+    checkFavoriteStatus();
   }, [dish]);
 
   if (dishLoading) {
@@ -925,10 +994,11 @@ const DishDetail = () => {
                 className="view-restaurant-btn" 
                 onClick={() => {
                   // Find the food item for this dish to get restaurant data
-                  const dishFoodItem = foodItems.find(item => 
+                  const dishesToUseForNav = relatedDishes.length > 0 ? relatedDishes : foodItems;
+                  const dishFoodItem = dishesToUseForNav.find(item => 
                     item.title.toLowerCase() === dish.name.toLowerCase() && 
                     item.restaurant === dish.restaurant
-                  ) || foodItems.find(item => item.restaurant === dish.restaurant);
+                  ) || dishesToUseForNav.find(item => item.restaurant === dish.restaurant);
                   
                   if (dishFoodItem) {
                     const restaurantData = createRestaurantData(dishFoodItem);

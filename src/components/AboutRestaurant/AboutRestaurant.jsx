@@ -1,10 +1,17 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import './AboutRestaurant.css';
 import about1 from '../../assets/about1.png';
 import about2 from '../../assets/about2.png';
 import aboutIcon from '../../assets/about-icon.png';
 
 const AboutRestaurant = () => {
+  const navigate = useNavigate();
+
+  const handleContactClick = () => {
+    navigate('/contact');
+  };
+
   return (
     <section className="about-restaurant-section">
       <div className="about-restaurant-sidebar"></div>
@@ -53,7 +60,7 @@ const AboutRestaurant = () => {
             </div>
 
             <div className="about-restaurant-actions">
-              <button className="about-restaurant-cta" type="button">CONTACT WITH US</button>
+              <button className="about-restaurant-cta" type="button" onClick={handleContactClick}>CONTACT WITH US</button>
             </div>
 
             <div className="about-restaurant-image-side">

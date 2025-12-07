@@ -71,7 +71,7 @@ const Navbar = () => {
     const fetchUnreadCount = async () => {
       const signedIn = sessionStorage.getItem('isSignedIn') === '1';
       
-      if (!isSignedIn) {
+      if (!signedIn) {
         setUnreadCount(0);
         return;
       }
@@ -110,7 +110,7 @@ const Navbar = () => {
     const interval = setInterval(fetchUnreadCount, 30000);
     
     return () => clearInterval(interval);
-  }, []);
+  }, [isSignedIn]);
 
   return (
     <nav className="navbar">

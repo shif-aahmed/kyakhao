@@ -1251,6 +1251,39 @@
   cursor: not-allowed;
 }
 
+/* Track Reservation Card Styles */
+.track-reservation-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+
+.track-reservation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.track-reservation-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0 0 1rem 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.track-reservation-description {
+  font-size: 1rem;
+  color: #4b5563;
+  margin: 0 0 1.5rem 0;
+  line-height: 1.5;
+}
+
 /* Notifications Card Styles */
 .notifications-card {
   background: white;
@@ -1416,6 +1449,7 @@
   .payments-card,
   .orders-card,
   .reservations-card,
+  .track-reservation-card,
   .notifications-card {
     padding: 1.5rem;
   }

@@ -103,6 +103,21 @@
   gap: 0.35rem;
 }
 
+.menu-dish-image {
+  width: 100%;
+  height: 120px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  background: #e5e7eb;
+}
+
+.menu-dish-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .menu-dish-title-row {
   display: flex;
   align-items: center;

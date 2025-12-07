@@ -42,8 +42,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .taste-survey-completion-outer {
@@ -72,153 +72,119 @@
   color: #374151;
 }
 
-.taste-survey-completion-icon {
-  margin-bottom: 24px;
-}
-
-.taste-survey-completion-title {
-  font-size: 28px;
-  font-weight: 700;
-  color: #1f2937;
-  margin: 0 0 16px 0;
-  font-family: 'Inter', sans-serif;
-}
-
-.taste-survey-completion-subtitle {
-  font-size: 16px;
-  color: #6b7280;
-  margin: 0 0 24px 0;
-  line-height: 1.5;
-  font-family: 'Inter', sans-serif;
-}
-
-.taste-survey-completion-profile-btn {
-  background: #f59e0b;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: 'Inter', sans-serif;
-  margin-bottom: 32px;
-}
-
-.taste-survey-completion-profile-btn:hover {
-  background: #d97706;
-  transform: translateY(-1px);
-}
-
-.taste-survey-completion-preferences {
-  width: 100%;
-  margin-bottom: 32px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e7eb;
-  overflow: hidden;
-  max-height: 440px;
-  overflow-y: auto;
-}
-
-.taste-survey-completion-preference {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
-  position: relative;
-}
-
-.taste-survey-completion-preference:last-child {
-  border-bottom: none;
-}
-
-.taste-survey-completion-preference-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  text-align: left;
-}
-
-.taste-survey-completion-preference label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #374151;
-  font-family: 'Inter', sans-serif;
-  margin: 0;
-}
-
-.taste-survey-completion-preference-value {
-  font-size: 14px;
-  font-weight: 400;
-  color: #6b7280;
-  font-family: 'Inter', sans-serif;
-  margin: 0;
-}
-
-.taste-survey-completion-dropdown {
+.taste-survey-completion-greeting {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #6b7280;
-  font-size: 14px;
+  margin-bottom: 16px;
   font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: #1f2937;
 }
 
-.taste-survey-completion-edit-icon {
-  font-size: 14px;
-  color: #6b7280;
-  cursor: pointer;
-  transition: color 0.2s ease;
+.taste-survey-completion-wave {
+  font-size: 20px;
 }
 
-.taste-survey-completion-edit-icon:hover {
-  color: #374151;
+.taste-survey-completion-hello {
+  font-weight: 400;
+}
+
+.taste-survey-completion-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  color: #1f2937;
+  margin: 0 0 32px 0;
 }
 
 .taste-survey-completion-actions {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
 }
 
-.taste-survey-completion-suggestions-btn {
-  background: #dc2626;
+.taste-survey-completion-what-should-i-eat-btn {
+  background: #D42814;
   color: white;
   border: none;
   padding: 16px 24px;
   border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
   font-size: 16px;
-  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'Inter', sans-serif;
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
 }
 
-.taste-survey-completion-suggestions-btn:hover {
+.taste-survey-completion-what-should-i-eat-btn:hover {
   background: #b91c1c;
   transform: translateY(-1px);
 }
 
-.taste-survey-completion-edit-btn {
-  background: none;
-  border: none;
-  color: #6b7280;
-  font-size: 14px;
-  cursor: pointer;
-  transition: color 0.2s ease;
+.taste-survey-completion-ai-food-finder-btn {
+  background: white;
+  color: #438FF3;
+  border: 2px solid #438FF3;
+  padding: 16px 24px;
+  border-radius: 12px;
   font-family: 'Inter', sans-serif;
-  text-decoration: underline;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
 }
 
-.taste-survey-completion-edit-btn:hover {
+.taste-survey-completion-ai-food-finder-btn:hover {
+  background: #f0f7ff;
+  transform: translateY(-1px);
+}
+
+.taste-survey-completion-my-food-profile-btn {
+  background: none;
+  border: none;
+  color: #5F6368;
+  padding: 12px 0;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+
+.taste-survey-completion-my-food-profile-btn:hover {
   color: #374151;
+}
+
+.taste-survey-completion-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Responsive Design */
@@ -230,21 +196,20 @@
   }
 
   .taste-survey-completion-title {
-    font-size: 24px;
+    font-size: 20px;
   }
 
-  .taste-survey-completion-subtitle {
+  .taste-survey-completion-greeting {
     font-size: 14px;
   }
 
-  .taste-survey-completion-icon {
-    width: 60px;
-    height: 60px;
-    font-size: 24px;
+  .taste-survey-completion-what-should-i-eat-btn,
+  .taste-survey-completion-ai-food-finder-btn {
+    padding: 14px 20px;
+    font-size: 15px;
   }
 
-  .taste-survey-completion-suggestions-btn {
-    padding: 14px 20px;
+  .taste-survey-completion-my-food-profile-btn {
     font-size: 15px;
   }
 }
@@ -256,17 +221,21 @@
   }
 
   .taste-survey-completion-title {
-    font-size: 20px;
+    font-size: 18px;
+    margin-bottom: 24px;
   }
 
-  .taste-survey-completion-icon {
-    width: 50px;
-    height: 50px;
-    font-size: 20px;
+  .taste-survey-completion-greeting {
+    font-size: 14px;
   }
 
-  .taste-survey-completion-suggestions-btn {
+  .taste-survey-completion-what-should-i-eat-btn,
+  .taste-survey-completion-ai-food-finder-btn {
     padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  .taste-survey-completion-my-food-profile-btn {
     font-size: 14px;
   }
 }

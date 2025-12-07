@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getMenuSummary } from '../../api';
+import { getMenuSummary, getMenuStructure } from '../../api';
 import './MenuSummary.css';
 
 const MenuSummary = () => {
@@ -19,7 +19,14 @@ const MenuSummary = () => {
       setError('');
 
       try {
-        const result = await getMenuSummary();
+        // Try getMenuStructure first, fallback to getMenuSummary
+        let result = null;
+        try {
+          result = await getMenuStructure();
+        } catch (structureError) {
+          // If structure fails, fallback to summary
+          result = await getMenuSummary();
+        }
 
         if (!isActive) return;
 

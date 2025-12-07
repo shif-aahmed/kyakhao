@@ -29,7 +29,7 @@
 }
 
 .cta-button {
-  background: #ff6b35;
+  background: #D42814;
   color: white;
   border: none;
   padding: 15px 40px;
@@ -38,13 +38,13 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+  box-shadow: 0 4px 15px rgba(212, 40, 20, 0.3);
 }
 
 .cta-button:hover {
-  background: #e55a2b;
+  background: #B01E0F;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+  box-shadow: 0 6px 20px rgba(212, 40, 20, 0.4);
 }
 
 @media (max-width: 768px) {

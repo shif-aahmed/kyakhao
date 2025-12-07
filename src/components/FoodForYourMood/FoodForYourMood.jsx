@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { listMoods, getDishesByMood } from "../../api";
+import { listMoods, getMood, getDishesByMood } from "../../api";
 import "../ExploreOurFood/ExploreOurFood.css";
 
 const fallbackMoods = [
@@ -124,6 +124,9 @@ const FoodForYourMood = () => {
   const [recommendedDishes, setRecommendedDishes] = useState([]);
   const [dishesLoading, setDishesLoading] = useState(false);
   const [dishesError, setDishesError] = useState("");
+  const [moodDetails, setMoodDetails] = useState(null);
+  const [moodDetailsLoading, setMoodDetailsLoading] = useState(false);
+  const [moodDetailsError, setMoodDetailsError] = useState("");
 
   const currentMood =
     moodCards.find((mood) => mood.id === selectedMoodId) || moodCards[0];
@@ -196,10 +199,49 @@ const FoodForYourMood = () => {
       setRecommendedDishes([]);
       setDishesError("");
       setDishesLoading(false);
+      setMoodDetails(null);
+      setMoodDetailsError("");
+      setMoodDetailsLoading(false);
       return;
     }
 
     let isCancelled = false;
+
+    const loadMoodDetails = async () => {
+      setMoodDetailsLoading(true);
+      setMoodDetailsError("");
+      try {
+        const data = await getMood(selectedMoodId);
+        if (isCancelled) return;
+
+        // Handle different response formats
+        let moodData = null;
+        if (typeof data === 'string') {
+          try {
+            moodData = JSON.parse(data);
+          } catch (e) {
+            moodData = null;
+          }
+        } else if (data && data.data) {
+          moodData = data.data;
+        } else if (data && data.mood) {
+          moodData = data.mood;
+        } else {
+          moodData = data;
+        }
+
+        setMoodDetails(moodData);
+      } catch (err) {
+        if (isCancelled) return;
+        console.error("Error fetching mood details:", err);
+        setMoodDetailsError("");
+        setMoodDetails(null);
+      } finally {
+        if (!isCancelled) {
+          setMoodDetailsLoading(false);
+        }
+      }
+    };
 
     const loadDishes = async () => {
       setDishesLoading(true);
@@ -226,6 +268,7 @@ const FoodForYourMood = () => {
       }
     };
 
+    loadMoodDetails();
     loadDishes();
 
     return () => {
@@ -292,9 +335,11 @@ const FoodForYourMood = () => {
           <div className="mood-recommendations">
             <div className="mood-recommendations-header">
               <h3>
-                Recommended for {currentMood?.title || "your current mood"}
+                Recommended for {moodDetails?.name || moodDetails?.title || currentMood?.title || "your current mood"}
               </h3>
-              <p>Handpicked dishes curated by KyaKhao AI.</p>
+              <p>
+                {moodDetails?.description || moodDetails?.tagline || moodDetails?.subtitle || "Handpicked dishes curated by KyaKhao AI."}
+              </p>
             </div>
 
             {dishesLoading && (

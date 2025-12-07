@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMapMarkerAlt, faStar, faTimes, faPhone, faClock, faUtensils, faFilter, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { listRestaurants } from '../../api';
 import SidebarReserveTable from '../SidebarReserveTable/SidebarReserveTable';
 import './NewInTown.css';
 
@@ -13,8 +14,62 @@ const NewInTown = () => {
   const [priceRange, setPriceRange] = useState([10, 80]);
   const [spiceLevel, setSpiceLevel] = useState([1, 4]);
   const [rating, setRating] = useState([1, 5]);
+  const [restaurants, setRestaurants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const restaurants = [
+  // Fetch restaurants from API
+  useEffect(() => {
+    const fetchRestaurants = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const data = await listRestaurants({ limit: 50, offset: 0, sort: '-id' });
+        
+        // Handle different response formats
+        let restaurantsData = [];
+        
+        if (Array.isArray(data)) {
+          restaurantsData = data;
+        } else if (data && Array.isArray(data.items)) {
+          restaurantsData = data.items;
+        } else if (data && Array.isArray(data.restaurants)) {
+          restaurantsData = data.restaurants;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          restaurantsData = data.data;
+        }
+        
+        // Map API response to component format
+        const mappedRestaurants = restaurantsData.map((restaurant) => ({
+          id: restaurant.id,
+          name: restaurant.name || 'Unknown Restaurant',
+          cuisine: restaurant.cuisine?.name || restaurant.cuisine_name || restaurant.cuisine || 'Unknown',
+          location: restaurant.city || restaurant.address || restaurant.location || 'Unknown',
+          rating: restaurant.rating || restaurant.average_rating || 0,
+          averagePrice: restaurant.average_price || restaurant.price_range || 15,
+          spiceLevel: restaurant.spice_level || 2,
+          image: restaurant.image || restaurant.image_url || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80',
+          phone: restaurant.phone || restaurant.phone_number || '+1 (555) 123-4567',
+          hours: restaurant.hours || restaurant.opening_hours || 'Mon-Sun: 11:00 AM - 10:00 PM',
+          description: restaurant.description || restaurant.about || 'Experience authentic cuisine at this restaurant.',
+          menu: restaurant.menu || []
+        }));
+        
+        setRestaurants(mappedRestaurants);
+      } catch (err) {
+        console.error('Error fetching restaurants:', err);
+        setError(err.message || 'Failed to load restaurants');
+        setRestaurants([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRestaurants();
+  }, []);
+
+  const staticRestaurants = [
     {
       id: 1,
       name: "Fusion Bistro",
@@ -162,7 +217,7 @@ const NewInTown = () => {
   };
 
   // Filter restaurants based on selected criteria
-  const filteredRestaurants = restaurants.filter((restaurant) => {
+  const filteredRestaurants = (restaurants.length > 0 ? restaurants : staticRestaurants).filter((restaurant) => {
     // Filter by cuisine
     if (selectedCuisine && restaurant.cuisine !== selectedCuisine) {
       return false;
@@ -283,7 +338,17 @@ const NewInTown = () => {
 
         {/* Restaurant Cards */}
         <div className="restaurants-grid">
-          {filteredRestaurants.length > 0 ? (
+          {loading && (
+            <div style={{ textAlign: 'center', padding: '2rem', gridColumn: '1 / -1' }}>
+              <p>Loading restaurants...</p>
+            </div>
+          )}
+          {error && (
+            <div style={{ textAlign: 'center', padding: '2rem', gridColumn: '1 / -1', color: 'red' }}>
+              <p>Error: {error}</p>
+            </div>
+          )}
+          {!loading && !error && filteredRestaurants.length > 0 ? (
             filteredRestaurants.map((restaurant) => (
               <div key={restaurant.id} className="restaurant-card">
                 <div className="restaurant-image">

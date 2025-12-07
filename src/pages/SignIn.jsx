@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import logoImage from '../assets/logo.png'
 import background from '../assets/signup.png'
 import { signIn, googleOAuth } from '../services/authService'
+import { getUserSubscription } from '../api'
 
 import './SignIn.css'
 
@@ -20,9 +21,15 @@ function SignIn() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
 
   // Pre-fill email from location state (e.g., when redirected from OTP verification)
+  // Also store origin path if provided
   useEffect(() => {
     if (location.state?.email) {
       setEmail(location.state.email)
+    }
+    if (location.state?.from) {
+      try {
+        sessionStorage.setItem('tasteOriginPath', location.state.from);
+      } catch {}
     }
   }, [location.state])
 
@@ -99,8 +106,55 @@ function SignIn() {
             }
 
             // Success - user is signed in
-            // Redirect to home page
-            navigate('/', { replace: true })
+            // Check for origin path and subscription
+            const origin = sessionStorage.getItem('tasteOriginPath');
+            if (origin) {
+              // Check subscription
+              try {
+                const subscriptionData = await getUserSubscription();
+                let subscription = null;
+                
+                if (typeof subscriptionData === 'string') {
+                  try {
+                    subscription = JSON.parse(subscriptionData);
+                  } catch (e) {
+                    subscription = null;
+                  }
+                } else if (subscriptionData && subscriptionData.data) {
+                  subscription = subscriptionData.data;
+                } else if (subscriptionData && subscriptionData.subscription) {
+                  subscription = subscriptionData.subscription;
+                } else {
+                  subscription = subscriptionData;
+                }
+                
+                const hasSubscription = subscription && (subscription.status === 'active' || subscription.is_active || subscription.active);
+                
+                if (hasSubscription) {
+                  sessionStorage.setItem('hasSubscription', '1');
+                  localStorage.setItem('hasSubscription', '1');
+                  const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+                  if (nonContentOrigins.includes(origin)) {
+                    navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+                  } else {
+                    navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+                  }
+                } else {
+                  sessionStorage.setItem('tasteOriginPath', origin);
+                  navigate('/pricing', { replace: true });
+                }
+              } catch (err) {
+                // On error, check origin and redirect
+                const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+                if (nonContentOrigins.includes(origin)) {
+                  navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+                } else {
+                  navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+                }
+              }
+            } else {
+              navigate('/', { replace: true });
+            }
           } catch (error) {
             console.error('Google OAuth callback error:', error)
             setError('An error occurred during Google sign in. Please try again.')
@@ -143,8 +197,55 @@ function SignIn() {
       }
 
       // Login successful - tokens and session data stored by authService.js
-      // Redirect to home page - use window.location for guaranteed redirect
-      window.location.replace('/')
+      // Check for origin path and subscription
+      const origin = sessionStorage.getItem('tasteOriginPath');
+      if (origin) {
+        // Check subscription
+        try {
+          const subscriptionData = await getUserSubscription();
+          let subscription = null;
+          
+          if (typeof subscriptionData === 'string') {
+            try {
+              subscription = JSON.parse(subscriptionData);
+            } catch (e) {
+              subscription = null;
+            }
+          } else if (subscriptionData && subscriptionData.data) {
+            subscription = subscriptionData.data;
+          } else if (subscriptionData && subscriptionData.subscription) {
+            subscription = subscriptionData.subscription;
+          } else {
+            subscription = subscriptionData;
+          }
+          
+          const hasSubscription = subscription && (subscription.status === 'active' || subscription.is_active || subscription.active);
+          
+          if (hasSubscription) {
+            sessionStorage.setItem('hasSubscription', '1');
+            localStorage.setItem('hasSubscription', '1');
+            const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+            if (nonContentOrigins.includes(origin)) {
+              navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+            } else {
+              navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+            }
+          } else {
+            sessionStorage.setItem('tasteOriginPath', origin);
+            navigate('/pricing', { replace: true });
+          }
+        } catch (err) {
+          // On error, check origin and redirect
+          const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+          if (nonContentOrigins.includes(origin)) {
+            navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+          } else {
+            navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+          }
+        }
+      } else {
+        navigate('/', { replace: true });
+      }
     } catch (error) {
       console.error('Sign in error:', error)
       setError('An unexpected error occurred. Please try again.')

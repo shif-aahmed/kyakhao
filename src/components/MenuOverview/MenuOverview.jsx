@@ -114,30 +114,40 @@ const MenuOverview = () => {
                   <p className="menu-overview-status">No dishes listed yet.</p>
                 ) : (
                   <div className="menu-category-dishes">
-                    {previewDishes.map((dish) => (
-                      <article key={dish.id || dish.name} className="menu-dish-item">
-                        <div className="menu-dish-title-row">
-                          <h4>{dish.name}</h4>
-                          {formatPrice(dish.price) && (
-                            <span className="menu-dish-price">{formatPrice(dish.price)}</span>
+                    {previewDishes.map((dish) => {
+                      // Map image fields from API (similar to FoodGrid)
+                      const dishImage = dish.image || dish.image_url || dish.photo || null;
+                      
+                      return (
+                        <article key={dish.id || dish.name} className="menu-dish-item">
+                          {dishImage && (
+                            <div className="menu-dish-image">
+                              <img src={dishImage} alt={dish.name || 'Dish'} />
+                            </div>
                           )}
-                        </div>
-                        {dish.description && (
-                          <p className="menu-dish-description">{dish.description}</p>
-                        )}
-                        <div className="menu-dish-meta">
-                          {dish.rating !== undefined && (
-                            <span className="menu-dish-rating">⭐ {dish.rating}</span>
+                          <div className="menu-dish-title-row">
+                            <h4>{dish.name}</h4>
+                            {formatPrice(dish.price) && (
+                              <span className="menu-dish-price">{formatPrice(dish.price)}</span>
+                            )}
+                          </div>
+                          {dish.description && (
+                            <p className="menu-dish-description">{dish.description}</p>
                           )}
-                          {dish.cuisine_id && (
-                            <span className="menu-dish-meta-pill">Cuisine</span>
-                          )}
-                          {dish.restaurant_id && (
-                            <span className="menu-dish-meta-pill">Restaurant</span>
-                          )}
-                        </div>
-                      </article>
-                    ))}
+                          <div className="menu-dish-meta">
+                            {dish.rating !== undefined && (
+                              <span className="menu-dish-rating">⭐ {dish.rating}</span>
+                            )}
+                            {dish.cuisine_id && (
+                              <span className="menu-dish-meta-pill">Cuisine</span>
+                            )}
+                            {dish.restaurant_id && (
+                              <span className="menu-dish-meta-pill">Restaurant</span>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
               </article>

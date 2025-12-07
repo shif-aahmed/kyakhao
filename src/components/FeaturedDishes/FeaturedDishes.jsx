@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getFeaturedDishOfTheWeek } from "../../api";
+import { getFeaturedDishes } from "../../api";
 import "../ExploreOurFood/ExploreOurFood.css";
 
 const FeaturedDishes = () => {
@@ -9,14 +9,14 @@ const FeaturedDishes = () => {
   const [dishesLoading, setDishesLoading] = useState(true);
   const [dishesError, setDishesError] = useState(null);
 
-  // Fetch featured dish of the week from API
+  // Fetch featured dishes from API
   useEffect(() => {
     const fetchFeaturedDishes = async () => {
       try {
         setDishesLoading(true);
         setDishesError(null);
         
-        const data = await getFeaturedDishOfTheWeek(null, 10);
+        const data = await getFeaturedDishes(10);
         
         // Handle different response formats
         let dishesData = [];
@@ -44,7 +44,11 @@ const FeaturedDishes = () => {
           id: dish.id || dish.dish_id,
           title: dish.name || dish.title || dish.dish_name || 'Unknown Dish',
           description: dish.description || dish.details || 'Taste something special',
-          image: dish.image || dish.image_url || dish.photo || null
+          image: dish.image || dish.image_url || dish.photo || 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&q=80',
+          rating: dish.rating || dish.average_rating || 0,
+          reviews: dish.review_count || dish.reviews || 0,
+          price: dish.price || 0,
+          restaurant: dish.restaurant?.name || dish.restaurant_name || null
         }));
         
         setDishes(mappedDishes);
@@ -81,7 +85,7 @@ const FeaturedDishes = () => {
   return (
     <section className="explore-our-food-section">
       <div className="explore-food-container">
-        <h2 className="explore-food-title">Featured Dish of the Week</h2>
+        <h2 className="explore-food-title">Featured Dishes</h2>
 
         {dishesLoading && (
           <div className="featured-dishes-loading">Loading featured dishes...</div>

@@ -17,7 +17,7 @@ import {
   faPen
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
-import { getRestaurant } from '../../api';
+import { getRestaurant, getCompleteMenuWithCategories, getMenuCategoryDetails } from '../../api';
 import Reviews from '../Reviews/Reviews';
 import AISuggestions from '../AISuggestions/AISuggestions';
 import './RestaurantDetail.css';
@@ -31,6 +31,9 @@ const RestaurantDetail = () => {
   const [isSaved, setIsSaved] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [menuData, setMenuData] = useState({ categories: [] });
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [menuError, setMenuError] = useState('');
 
   // Event handlers
   const handleShare = () => {
@@ -743,6 +746,100 @@ const RestaurantDetail = () => {
     fetchRestaurant();
   }, [id, navigate, location.state]);
 
+  // Fetch restaurant menu when restaurant is loaded and Menu tab is active
+  useEffect(() => {
+    const fetchRestaurantMenu = async () => {
+      if (!restaurant || !restaurant.id || activeTab !== 'Menu') {
+        return;
+      }
+
+      try {
+        setMenuLoading(true);
+        setMenuError('');
+
+        // Fetch complete menu filtered by restaurant_id
+        const params = {
+          restaurant_id: restaurant.id,
+          limit: 100 // Get more dishes per category
+        };
+
+        // Try to get complete menu with categories filtered by restaurant
+        // Since getCompleteMenu doesn't support restaurant_id filter directly,
+        // we'll use getMenuCategoryDetails for each category or fetch all and filter
+        
+        // First, get all categories
+        const allCategoriesResponse = await getCompleteMenuWithCategories(true);
+        
+        let allCategories = [];
+        if (Array.isArray(allCategoriesResponse?.categories)) {
+          allCategories = allCategoriesResponse.categories;
+        } else if (Array.isArray(allCategoriesResponse)) {
+          allCategories = allCategoriesResponse;
+        }
+
+        // Fetch dishes for each category filtered by restaurant_id
+        const categoriesWithDishes = await Promise.all(
+          allCategories.map(async (category) => {
+            try {
+              const categoryData = await getMenuCategoryDetails(category.name, {
+                restaurant_id: restaurant.id,
+                limit: 50
+              });
+              
+              let dishes = [];
+              if (Array.isArray(categoryData?.dishes)) {
+                dishes = categoryData.dishes;
+              } else if (Array.isArray(categoryData)) {
+                dishes = categoryData;
+              }
+
+              // Filter dishes to ensure they belong to this restaurant
+              const filteredDishes = dishes.filter(dish => 
+                dish.restaurant_id === restaurant.id || 
+                dish.restaurant_id?.toString() === restaurant.id?.toString()
+              );
+
+              return {
+                ...category,
+                dishes: filteredDishes,
+                dish_count: filteredDishes.length
+              };
+            } catch (err) {
+              console.error(`Error fetching category ${category.name}:`, err);
+              return {
+                ...category,
+                dishes: [],
+                dish_count: 0
+              };
+            }
+          })
+        );
+
+        // Filter out categories with no dishes
+        const categoriesWithDishesFiltered = categoriesWithDishes.filter(
+          cat => cat.dishes && cat.dishes.length > 0
+        );
+
+        setMenuData({
+          categories: categoriesWithDishesFiltered,
+          total_categories: categoriesWithDishesFiltered.length,
+          total_dishes: categoriesWithDishesFiltered.reduce(
+            (sum, cat) => sum + (cat.dishes?.length || 0),
+            0
+          )
+        });
+      } catch (err) {
+        console.error('Error fetching restaurant menu:', err);
+        setMenuError('Unable to load menu right now.');
+        setMenuData({ categories: [] });
+      } finally {
+        setMenuLoading(false);
+      }
+    };
+
+    fetchRestaurantMenu();
+  }, [restaurant, activeTab]);
+
   if (loading) {
     return (
       <div style={{ padding: '2rem', textAlign: 'center' }}>
@@ -769,7 +866,7 @@ const RestaurantDetail = () => {
     );
   }
 
-  const tabs = ['Overview', 'Hours', 'Location', 'Reviews'];
+  const tabs = ['Overview', 'Menu', 'Hours', 'Location', 'Reviews'];
 
   return (
     <div className="restaurant-detail-page">
@@ -1045,6 +1142,114 @@ const RestaurantDetail = () => {
                       <FontAwesomeIcon icon={faArrowRight} className="restaurant-detail-arrow-icon" />
                     </div>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'Menu' && (
+              <div className="restaurant-detail-tab-content">
+                <div className="restaurant-detail-content-section">
+                  <h2 className="restaurant-detail-section-title">Menu</h2>
+                  
+                  {menuLoading && (
+                    <p style={{ padding: '2rem', textAlign: 'center', color: '#4b5563' }}>
+                      Loading menu...
+                    </p>
+                  )}
+                  
+                  {menuError && (
+                    <p style={{ padding: '2rem', textAlign: 'center', color: '#dc2626' }}>
+                      {menuError}
+                    </p>
+                  )}
+                  
+                  {!menuLoading && !menuError && menuData.categories.length === 0 && (
+                    <p style={{ padding: '2rem', textAlign: 'center', color: '#4b5563' }}>
+                      No menu available for this restaurant.
+                    </p>
+                  )}
+                  
+                  {!menuLoading && !menuError && menuData.categories.length > 0 && (
+                    <div className="restaurant-menu-categories">
+                      {menuData.categories.map((category) => {
+                        const dishes = Array.isArray(category.dishes) ? category.dishes : [];
+                        
+                        return (
+                          <div key={category.name} className="restaurant-menu-category">
+                            <div className="restaurant-menu-category-header">
+                              <h3 className="restaurant-menu-category-title">
+                                {category.display_name || category.name}
+                              </h3>
+                              {category.description && (
+                                <p className="restaurant-menu-category-description">
+                                  {category.description}
+                                </p>
+                              )}
+                              <span className="restaurant-menu-category-count">
+                                {category.dish_count ?? dishes.length} dishes
+                              </span>
+                            </div>
+                            
+                            {dishes.length > 0 ? (
+                              <div className="restaurant-menu-dishes">
+                                {dishes.map((dish) => {
+                                  const dishImage = dish.image || dish.image_url || dish.photo || null;
+                                  const formatPrice = (price) => {
+                                    if (price === undefined || price === null || price === '') return '';
+                                    if (typeof price === 'number') {
+                                      return `$${price.toFixed(2)}`;
+                                    }
+                                    return price;
+                                  };
+                                  
+                                  return (
+                                    <div key={dish.id || dish.name} className="restaurant-menu-dish-item">
+                                      {dishImage && (
+                                        <div className="restaurant-menu-dish-image">
+                                          <img src={dishImage} alt={dish.name || 'Dish'} />
+                                        </div>
+                                      )}
+                                      <div className="restaurant-menu-dish-content">
+                                        <div className="restaurant-menu-dish-title-row">
+                                          <h4 className="restaurant-menu-dish-name">{dish.name}</h4>
+                                          {formatPrice(dish.price) && (
+                                            <span className="restaurant-menu-dish-price">
+                                              {formatPrice(dish.price)}
+                                            </span>
+                                          )}
+                                        </div>
+                                        {dish.description && (
+                                          <p className="restaurant-menu-dish-description">
+                                            {dish.description}
+                                          </p>
+                                        )}
+                                        <div className="restaurant-menu-dish-meta">
+                                          {dish.rating !== undefined && dish.rating !== null && (
+                                            <span className="restaurant-menu-dish-rating">
+                                              ⭐ {dish.rating}
+                                            </span>
+                                          )}
+                                          {dish.calories && (
+                                            <span className="restaurant-menu-dish-calories">
+                                              {dish.calories} kcal
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <p style={{ padding: '1rem', color: '#6b7280', fontSize: '0.9rem' }}>
+                                No dishes available in this category.
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

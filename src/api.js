@@ -249,7 +249,14 @@ export const applyPromoCode = async (promoData) => {
 
 // ==================== Allergies ====================
 export const getAllergies = async () => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/allergies`);
+  // Public endpoint - no authentication required
+  const response = await fetch(`${API_BASE_URL}/api/v1/allergies`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  return handleResponse(response);
 };
 
 export const submitUserAllergies = async (allergies) => {
@@ -467,19 +474,11 @@ export const listRestaurants = async (params = {}) => {
   return fetchWithAuth(`${API_BASE_URL}/api/v1/restaurants/?${queryParams.toString()}`);
 };
 
-export const getTopRatedRestaurants = async ({ limit = 10, offset = 0, sort = null } = {}) => {
+export const getTopRatedRestaurants = async ({ limit = 10 } = {}) => {
   const params = new URLSearchParams();
   
   if (limit !== null && limit !== undefined) {
     params.append('limit', limit.toString());
-  }
-
-  if (offset !== null && offset !== undefined) {
-    params.append('offset', offset.toString());
-  }
-
-  if (sort) {
-    params.append('sort', sort);
   }
 
   return fetchWithAuth(`${API_BASE_URL}/api/v1/restaurants/top-rated?${params.toString()}`);
@@ -734,17 +733,17 @@ export const getNotifications = async (limit = 20, offset = 0, sort = null) => {
 };
 
 export const getUnreadCount = async () => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/unread-count`);
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/unread-count`);
 };
 
 export const markAllNotificationsRead = async () => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/mark-all-read`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/mark-all-read`, {
     method: 'PUT'
   });
 };
 
 export const markNotificationRead = async (notificationId) => {
-  return fetchWithAuth(`${API_BASE_URL}/api/v1/notifications/${notificationId}/read`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/v1/${notificationId}/read`, {
     method: 'PUT'
   });
 };

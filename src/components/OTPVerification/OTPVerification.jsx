@@ -169,8 +169,56 @@ const OTPVerification = ({ isOpen, onClose, userEmail = "john.jerry@gmail.com", 
               // User is now authenticated with tokens
               onClose();
               
-              // Navigate to home page
-              navigate('/', { replace: true });
+              // Check for origin path and subscription
+              const origin = sessionStorage.getItem('tasteOriginPath');
+              if (origin) {
+                // Check subscription
+                try {
+                  const { getUserSubscription } = await import('../../api');
+                  const subscriptionData = await getUserSubscription();
+                  let subscription = null;
+                  
+                  if (typeof subscriptionData === 'string') {
+                    try {
+                      subscription = JSON.parse(subscriptionData);
+                    } catch (e) {
+                      subscription = null;
+                    }
+                  } else if (subscriptionData && subscriptionData.data) {
+                    subscription = subscriptionData.data;
+                  } else if (subscriptionData && subscriptionData.subscription) {
+                    subscription = subscriptionData.subscription;
+                  } else {
+                    subscription = subscriptionData;
+                  }
+                  
+                  const hasSubscription = subscription && (subscription.status === 'active' || subscription.is_active || subscription.active);
+                  
+                  if (hasSubscription) {
+                    sessionStorage.setItem('hasSubscription', '1');
+                    localStorage.setItem('hasSubscription', '1');
+                    const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+                    if (nonContentOrigins.includes(origin)) {
+                      navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+                    } else {
+                      navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+                    }
+                  } else {
+                    sessionStorage.setItem('tasteOriginPath', origin);
+                    navigate('/pricing', { replace: true });
+                  }
+                } catch (err) {
+                  // On error, check origin and redirect
+                  const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+                  if (nonContentOrigins.includes(origin)) {
+                    navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+                  } else {
+                    navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+                  }
+                }
+              } else {
+                navigate('/', { replace: true });
+              }
             } else {
               // Login failed, redirect to sign-in page with email pre-filled
               sessionStorage.removeItem('pendingLoginPassword');

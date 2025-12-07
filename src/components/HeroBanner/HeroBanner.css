@@ -99,6 +99,19 @@
   background: #dc2626;
 }
 
+.category-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.category-icon-wrapper svg {
+  width: 24px;
+  height: 24px;
+}
+
 .category-icon {
   font-size: 1.5rem;
 }
@@ -120,6 +133,14 @@
 
 .nav-category .category-icon {
   color: #374151;
+}
+
+.nav-category.active .category-icon-wrapper svg path {
+  fill: #D42814;
+}
+
+.nav-category .category-icon-wrapper svg path {
+  fill: #000000;
 }
 
 /* Search Container */

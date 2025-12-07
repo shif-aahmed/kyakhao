@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { listRestaurants } from '../../api';
+import { listRestaurants, getTopRatedRestaurants } from '../../api';
 import './AllReservation.css';
 import SidebarReserveTable from '../SidebarReserveTable/SidebarReserveTable';
 
@@ -29,27 +29,33 @@ const AllReservation = ({ filters = {}, sortBy = 'Top Rated' }) => {
           params.min_rating = filters.minRating;
         }
         
-        // Apply sort
+        // Use top-rated endpoint if sorting by Top Rated
+        let data;
         if (sortBy === 'Top Rated') {
-          params.sort = '-rating'; // Assuming API supports negative for descending
-        } else if (sortBy === 'Newest') {
-          params.sort = '-id';
+          data = await getTopRatedRestaurants({ limit: 100 });
+        } else {
+          // Apply sort for other options
+          if (sortBy === 'Newest') {
+            params.sort = '-id';
+          }
+          data = await listRestaurants(params);
         }
-        
-        const data = await listRestaurants(params);
         
         // Handle different response formats
         let restaurantsData = [];
         
-        if (Array.isArray(data)) {
-          restaurantsData = data;
-        } else if (data && Array.isArray(data.items)) {
-          restaurantsData = data.items;
-        } else if (data && Array.isArray(data.restaurants)) {
-          restaurantsData = data.restaurants;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          restaurantsData = data.data;
-        }
+        // Helper function to extract restaurants from various response formats
+        const extractRestaurants = (responseData) => {
+          if (!responseData) return [];
+          if (Array.isArray(responseData)) return responseData;
+          if (responseData?.items && Array.isArray(responseData.items)) return responseData.items;
+          if (responseData?.restaurants && Array.isArray(responseData.restaurants)) return responseData.restaurants;
+          if (responseData?.data && Array.isArray(responseData.data)) return responseData.data;
+          if (responseData?.results && Array.isArray(responseData.results)) return responseData.results;
+          return [];
+        };
+        
+        restaurantsData = extractRestaurants(data);
         
         // Map API response to component format
         const mappedRestaurants = restaurantsData.map(restaurant => ({

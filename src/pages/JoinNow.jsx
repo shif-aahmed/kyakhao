@@ -4,6 +4,7 @@ import logoImage from '../assets/logo.png'
 import OTPVerification from '../components/OTPVerification/OTPVerification'
 import background from '../assets/signup.png'
 import { signUp, googleOAuth } from '../services/authService'
+import { getUserSubscription } from '../api'
 
 import './JoinNow.css'
 
@@ -93,8 +94,55 @@ function JoinNow() {
               return
             }
 
-            // Success - redirect to home page
-            navigate('/', { replace: true })
+            // Success - check for origin path and subscription
+            const origin = sessionStorage.getItem('tasteOriginPath');
+            if (origin) {
+              // Check subscription
+              try {
+                const subscriptionData = await getUserSubscription();
+                let subscription = null;
+                
+                if (typeof subscriptionData === 'string') {
+                  try {
+                    subscription = JSON.parse(subscriptionData);
+                  } catch (e) {
+                    subscription = null;
+                  }
+                } else if (subscriptionData && subscriptionData.data) {
+                  subscription = subscriptionData.data;
+                } else if (subscriptionData && subscriptionData.subscription) {
+                  subscription = subscriptionData.subscription;
+                } else {
+                  subscription = subscriptionData;
+                }
+                
+                const hasSubscription = subscription && (subscription.status === 'active' || subscription.is_active || subscription.active);
+                
+                if (hasSubscription) {
+                  sessionStorage.setItem('hasSubscription', '1');
+                  localStorage.setItem('hasSubscription', '1');
+                  const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+                  if (nonContentOrigins.includes(origin)) {
+                    navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+                  } else {
+                    navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+                  }
+                } else {
+                  sessionStorage.setItem('tasteOriginPath', origin);
+                  navigate('/pricing', { replace: true });
+                }
+              } catch (err) {
+                // On error, check origin and redirect
+                const nonContentOrigins = ['/pricing', '/payment-setup', '/'];
+                if (nonContentOrigins.includes(origin)) {
+                  navigate('/ai-picks', { state: { showTasteSurvey: true }, replace: true });
+                } else {
+                  navigate(origin, { state: { showTasteSurvey: true }, replace: true });
+                }
+              }
+            } else {
+              navigate('/', { replace: true });
+            }
           } catch (error) {
             console.error('Google OAuth callback error:', error)
             setSubmitError('An error occurred during Google sign in. Please try again.')

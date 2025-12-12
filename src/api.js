@@ -38,6 +38,33 @@ const normalizeBaseUrl = (url) => {
 
 const API_BASE_URL = normalizeBaseUrl(getApiBaseUrl());
 
+// Helper function to get or generate device ID
+const getDeviceId = () => {
+  let deviceId = sessionStorage.getItem('deviceId') || localStorage.getItem('deviceId');
+  if (!deviceId) {
+    // Generate a unique device ID
+    deviceId = 'web_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    sessionStorage.setItem('deviceId', deviceId);
+  }
+  return deviceId;
+};
+
+// Helper function to get device type
+const getDeviceType = () => {
+  return 'web';
+};
+
+// Helper function to get app version
+const getAppVersion = () => {
+  // Try to get from environment or use default
+  const envVersion = 
+    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_APP_VERSION) ||
+    (typeof process !== 'undefined' && process.env && process.env.REACT_APP_VERSION) ||
+    (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.APP_VERSION);
+  
+  return envVersion || '1.0.0';
+};
+
 // Helper function to get auth token
 const getAuthToken = () => {
   return sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
@@ -52,6 +79,9 @@ const getRefreshToken = () => {
 const getHeaders = (includeAuth = true) => {
   const headers = {
     'Content-Type': 'application/json',
+    'X-Device-Id': getDeviceId(),
+    'X-Device-Type': getDeviceType(),
+    'X-App-Version': getAppVersion(),
   };
   
   if (includeAuth) {
@@ -74,9 +104,7 @@ const refreshToken = async () => {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(false),
       body: JSON.stringify({
         refresh_token: refreshTokenValue,
       }),
@@ -129,6 +157,9 @@ const handleResponse = async (response, originalRequest = null, isRetry = false)
       const retryHeaders = {
         ...originalRequest.headers,
         'Authorization': `Bearer ${newToken}`,
+        'X-Device-Id': getDeviceId(),
+        'X-Device-Type': getDeviceType(),
+        'X-App-Version': getAppVersion(),
       };
       
       const retryResponse = await fetch(originalRequest.url, {
@@ -252,9 +283,7 @@ export const getAllergies = async () => {
   // Public endpoint - no authentication required
   const response = await fetch(`${API_BASE_URL}/api/v1/allergies`, {
     method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: getHeaders(false),
   });
   return handleResponse(response);
 };

@@ -26,6 +26,43 @@ const getApiBaseUrl = () => {
 
 const API_BASE_URL = getApiBaseUrl();
 
+// Helper function to get or generate device ID
+const getDeviceId = () => {
+  let deviceId = sessionStorage.getItem('deviceId') || localStorage.getItem('deviceId');
+  if (!deviceId) {
+    // Generate a unique device ID
+    deviceId = 'web_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    sessionStorage.setItem('deviceId', deviceId);
+  }
+  return deviceId;
+};
+
+// Helper function to get device type
+const getDeviceType = () => {
+  return 'web';
+};
+
+// Helper function to get app version
+const getAppVersion = () => {
+  // Try to get from environment or use default
+  const envVersion = 
+    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_APP_VERSION) ||
+    (typeof process !== 'undefined' && process.env && process.env.REACT_APP_VERSION) ||
+    (typeof window !== 'undefined' && window.__ENV__ && window.__ENV__.APP_VERSION);
+  
+  return envVersion || '1.0.0';
+};
+
+// Helper function to get common headers
+const getCommonHeaders = () => {
+  return {
+    'Content-Type': 'application/json',
+    'X-Device-Id': getDeviceId(),
+    'X-Device-Type': getDeviceType(),
+    'X-App-Version': getAppVersion(),
+  };
+};
+
 /**
  * Sign Up - Register a new user
  * @param {Object} userData - { fullName, email, password, password_confirm }
@@ -35,9 +72,7 @@ export const signUp = async (userData) => {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getCommonHeaders(),
       body: JSON.stringify({
         name: userData.fullName,
         email: userData.email,
@@ -108,9 +143,7 @@ export const signIn = async (credentials) => {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getCommonHeaders(),
       body: JSON.stringify({
         email: credentials.email,
         password: credentials.password,
@@ -285,9 +318,7 @@ export const sendOTP = async (email, type = 'signup') => {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/send-otp`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getCommonHeaders(),
       body: JSON.stringify({
         email,
         type,
@@ -408,9 +439,7 @@ export const forgotPassword = async (email) => {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/password/reset`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getCommonHeaders(),
       body: JSON.stringify({ email }),
     });
 
@@ -545,9 +574,7 @@ export const refreshAccessToken = async (refreshToken) => {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getCommonHeaders(),
       body: JSON.stringify({
         refresh_token: refreshToken,
       }),
@@ -733,9 +760,7 @@ export const googleOAuth = async (accessToken) => {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/social/google`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getCommonHeaders(),
       body: JSON.stringify({
         access_token: accessToken,
       }),
@@ -897,12 +922,11 @@ export const getCurrentUser = async () => {
       };
     }
 
+    const headers = getCommonHeaders();
+    headers['Authorization'] = `Bearer ${token}`;
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: headers,
     });
 
     const contentType = response.headers.get('content-type') || '';
@@ -970,12 +994,11 @@ export const changePassword = async (passwordData) => {
       };
     }
 
+    const headers = getCommonHeaders();
+    headers['Authorization'] = `Bearer ${token}`;
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/change-password`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
+      headers: headers,
       body: JSON.stringify({
         current_password: passwordData.current_password,
         new_password: passwordData.new_password,

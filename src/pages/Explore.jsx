@@ -5,7 +5,6 @@ import BannerNewFilter from '../components/BannerNewFilter/BannerNewFilter'
 import FoodGrid from '../components/FoodGrid/FoodGrid'
 import MenuSummary from '../components/MenuSummary/MenuSummary'
 import MenuOverview from '../components/MenuOverview/MenuOverview'
-import { getMenuCategoryDetails } from '../api'
 import TasteSurveyModal from '../components/TasteSurveyModal/TasteSurveyModal'
 import './Explore.css'
 
@@ -19,11 +18,9 @@ function Explore() {
   const location = useLocation()
   const filterSort = filters?.sort || null
 
-  // Show taste survey modal if requested via navigation state
   useEffect(() => {
     if (location.state && location.state.showTasteSurvey) {
       setShowTasteSurvey(true)
-      // clear state so it doesn't persist on refresh
       window.history.replaceState({}, document.title)
     }
   }, [location.state])
@@ -43,16 +40,25 @@ function Explore() {
       setCategoryPreviewError('')
 
       try {
-        const params = { limit: 5 }
+        // simulate API delay
+        await new Promise((resolve) => setTimeout(resolve, 500))
 
-        if (filterSort) {
-          params.sort = filterSort
+        const dummyCategoryDetails = {
+          name: menuCategory,
+          display_name: menuCategory.charAt(0).toUpperCase() + menuCategory.slice(1),
+          description: `Explore delicious ${menuCategory} dishes!`,
+          dish_count: 5,
+          dishes: [
+            { id: 1, name: `${menuCategory} Dish 1`, description: 'Tasty and fresh', price: 9.99, rating: 4.5 },
+            { id: 2, name: `${menuCategory} Dish 2`, description: 'Delicious flavors', price: 12.5, rating: 4.0 },
+            { id: 3, name: `${menuCategory} Dish 3`, description: 'Chef special', price: 15.0, rating: 5.0 },
+            { id: 4, name: `${menuCategory} Dish 4`, description: 'Healthy choice', price: 8.75, rating: 4.2 },
+            { id: 5, name: `${menuCategory} Dish 5`, description: 'Customer favorite', price: 11.0, rating: 4.8 },
+          ],
         }
 
-        const result = await getMenuCategoryDetails(menuCategory, params)
-
         if (isActive) {
-          setCategoryDetails(result)
+          setCategoryDetails(dummyCategoryDetails)
         }
       } catch (err) {
         if (isActive) {
@@ -122,7 +128,7 @@ function Explore() {
                       const price =
                         typeof dish.price === 'number'
                           ? `$${dish.price.toFixed(2)}`
-                          : dish.price;
+                          : dish.price
 
                       return (
                         <article key={dish.id || dish.name} className="category-preview-dish">

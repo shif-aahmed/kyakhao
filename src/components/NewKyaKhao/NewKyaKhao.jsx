@@ -1,6 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { listDishes } from '../../api';
 import './NewKyaKhao.css';
 
 const NewKyaKhao = () => {
@@ -9,73 +8,60 @@ const NewKyaKhao = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch new dishes from API (sorted by newest first)
+  // Mock new dishes data
   useEffect(() => {
-    const fetchNewDishes = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        // Fetch dishes sorted by creation date (newest first)
-        const data = await listDishes({
-          limit: 10,
-          offset: 0,
-          sort: '-created_at' // Sort by newest first (descending order)
-        });
-        
-        // Handle different response formats
-        let dishesData = [];
-        
-        if (typeof data === 'string') {
-          try {
-            dishesData = JSON.parse(data);
-          } catch (e) {
-            dishesData = [];
-          }
-        } else if (Array.isArray(data)) {
-          dishesData = data;
-        } else if (data && Array.isArray(data.items)) {
-          dishesData = data.items;
-        } else if (data && Array.isArray(data.dishes)) {
-          dishesData = data.dishes;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          dishesData = data.data;
-        } else {
-          dishesData = [];
-        }
-        
-        // Map API response to component format
-        const mappedDishes = dishesData.map((dish) => {
-          const priceValue = dish.price || dish.unit_price || 0;
-          const priceLabel = typeof priceValue === 'number' 
-            ? `₹${priceValue.toFixed(0)}` 
-            : priceValue || '₹0';
-          
-          return {
-            id: dish.id || dish.dish_id,
-            name: dish.name || dish.title || dish.dish_name || 'Unknown Dish',
-            description: dish.description || dish.details || 'Delicious dish',
-            price: priceLabel,
-            image: dish.image || dish.image_url || dish.photo || 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=80'
-          };
-        });
-        
-        setNewItems(mappedDishes);
-      } catch (err) {
-        console.error('Error fetching new dishes:', err);
-        setError(err.message || 'Failed to load new dishes');
-        setNewItems([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+    setLoading(true);
+    setError(null);
 
-    fetchNewDishes();
+    // Dummy data
+    const mockDishes = [
+      {
+        id: 1,
+        name: 'Spicy Paneer Tikka',
+        description: 'Grilled paneer cubes with spicy marinade.',
+        price: '₹250',
+        image: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=1000&q=80'
+      },
+      {
+        id: 2,
+        name: 'Chicken Biryani',
+        description: 'Aromatic basmati rice with tender chicken pieces.',
+        price: '₹350',
+        image: 'https://images.unsplash.com/photo-1604908177520-3ed2f9efc19f?auto=format&fit=crop&w=1000&q=80'
+      },
+      {
+        id: 3,
+        name: 'Veggie Pizza',
+        description: 'Loaded with fresh vegetables and cheese.',
+        price: '₹400',
+        image: 'https://images.unsplash.com/photo-1601924582975-9c8a1df9181b?auto=format&fit=crop&w=1000&q=80'
+      },
+      {
+        id: 4,
+        name: 'Chocolate Cake',
+        description: 'Rich and moist chocolate delight.',
+        price: '₹200',
+        image: 'https://images.unsplash.com/photo-1600891964599-5a6f5f7e8a8f?auto=format&fit=crop&w=1000&q=80'
+      },
+      {
+        id: 5,
+        name: 'Pasta Alfredo',
+        description: 'Creamy alfredo sauce with penne pasta.',
+        price: '₹300',
+        image: 'https://images.unsplash.com/photo-1604908177520-8b3d2f9c3b5f?auto=format&fit=crop&w=1000&q=80'
+      },
+    ];
+
+    // Simulate loading
+    setTimeout(() => {
+      setNewItems(mockDishes);
+      setLoading(false);
+    }, 500);
   }, []);
 
   const sliderRef = useRef(null);
 
-  // optional auto-scroll effect
+  // Optional auto-scroll effect
   useEffect(() => {
     const interval = setInterval(() => {
       if (sliderRef.current) {

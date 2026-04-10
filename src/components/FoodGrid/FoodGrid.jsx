@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import FoodCard from './FoodCard';
 import Pagination from './Pagination';
 import AddToCartModal from '../AddToCartModal/AddToCartModal';
-import { listDishes, listDishesByMenuCategory, getDishesByCuisine, getDishesByMood } from '../../api';
 import './FoodGrid.css';
 
 const FoodGrid = ({ filters = null }) => {
@@ -10,238 +9,52 @@ const FoodGrid = ({ filters = null }) => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [foodItems, setFoodItems] = useState([]);
-  const [dishesLoading, setDishesLoading] = useState(true);
+  const [dishesLoading, setDishesLoading] = useState(false);
   const [dishesError, setDishesError] = useState(null);
-  const itemsPerPage = 9; // Changed to 9 to ensure complete rows of 3 cards
+  const itemsPerPage = 9;
 
-  // Fetch dishes from API
   useEffect(() => {
-    const fetchDishes = async () => {
-      try {
-        setDishesLoading(true);
-        setDishesError(null);
-        
-        // Build query parameters
-        const queryParams = {
-          limit: itemsPerPage,
-          offset: (currentPage - 1) * itemsPerPage,
-        };
-        
-        // Determine API endpoint based on filters
-        const menuCategoryFilter = filters?.menuCategory;
-        const isMenuCategory = !!(menuCategoryFilter && menuCategoryFilter !== 'All');
-        let data;
-        
-        if (isMenuCategory) {
-          // Add filter parameters for menu category endpoint
-          if (filters.sort) {
-            queryParams.sort = filters.sort;
-          }
-          if (filters.restaurant_id) {
-            queryParams.restaurant_id = filters.restaurant_id;
-          }
-          if (filters.price && filters.price.length >= 2) {
-            queryParams.max_price = filters.price[1];
-          } else if (filters.max_price) {
-            queryParams.max_price = filters.max_price;
-          }
-          if (filters.minRating) {
-            queryParams.min_rating = filters.minRating;
-          }
-          if (filters.is_featured !== undefined && filters.is_featured !== null) {
-            queryParams.is_featured = filters.is_featured;
-          }
-          
-          data = await listDishesByMenuCategory(menuCategoryFilter, queryParams);
-        } else if (filters && filters.cuisine_id) {
-          // Add sort parameter if available
-          if (filters.sort) {
-            queryParams.sort = filters.sort;
-          }
-          
-          data = await getDishesByCuisine(filters.cuisine_id, queryParams);
-        } else if (filters && filters.mood_id) {
-          // Add sort parameter if available
-          if (filters.sort) {
-            queryParams.sort = filters.sort;
-          }
-          
-          data = await getDishesByMood(filters.mood_id, queryParams);
-        } else {
-          // Add filter parameters for general dishes endpoint
-          if (filters) {
-            if (filters.restaurant_id) {
-              queryParams.restaurant_id = filters.restaurant_id;
-            }
-            if (filters.price && filters.price.length >= 2) {
-              queryParams.max_price = filters.price[1];
-            }
-            if (filters.minRating) {
-              queryParams.min_rating = filters.minRating;
-            }
-            if (filters.is_featured !== undefined && filters.is_featured !== null) {
-              queryParams.is_featured = filters.is_featured;
-            }
-            if (filters.sort) {
-              queryParams.sort = filters.sort;
-            }
-          }
-          
-          data = await listDishes(queryParams);
-        }
-        
-        // Handle different response formats
-        let dishesData = [];
-        
-        if (typeof data === 'string') {
-          try {
-            dishesData = JSON.parse(data);
-          } catch (e) {
-            dishesData = [];
-          }
-        } else if (Array.isArray(data)) {
-          dishesData = data;
-        } else if (data && Array.isArray(data.items)) {
-          dishesData = data.items;
-        } else if (data && Array.isArray(data.dishes)) {
-          dishesData = data.dishes;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          dishesData = data.data;
-        } else {
-          dishesData = [];
-        }
-        
-        // Map API response to component format
-        const mappedDishes = dishesData.map((dish) => ({
-          id: dish.id || dish.dish_id,
-          image: dish.image || dish.image_url || dish.photo || null,
-          title: dish.name || dish.title || dish.dish_name || 'Unknown Dish',
-          description: dish.description || dish.details || '',
-          restaurant: dish.restaurant?.name || dish.restaurant_name || dish.restaurant || 'Unknown Restaurant',
-          rating: dish.rating || dish.average_rating || dish.avg_rating || 0,
-          reviews: dish.reviews_count || dish.review_count || dish.reviews || 0,
-          calories: dish.calories || 0,
-          price: dish.price || dish.unit_price || 0,
-          tags: dish.tags || dish.categories || []
-        }));
-        
-        setFoodItems(mappedDishes);
-      } catch (err) {
-        console.error('Error fetching dishes:', err);
-        setDishesError(err.message || 'Failed to load dishes');
-        setFoodItems([]);
-      } finally {
-        setDishesLoading(false);
-      }
-    };
+    const localDishes = [
+      { id: 1, image: null, title: 'Margherita Pizza', description: '', restaurant: 'Pizza House', rating: 4.5, reviews: 120, calories: 250, price: 12, tags: [] },
+      { id: 2, image: null, title: 'Butter Chicken', description: '', restaurant: 'Spice Kitchen', rating: 4.7, reviews: 210, calories: 350, price: 15, tags: ['Spicy'] },
+      { id: 3, image: null, title: 'Biryani', description: '', restaurant: 'Desi Grill', rating: 4.6, reviews: 180, calories: 400, price: 14, tags: ['Spicy'] },
+      { id: 4, image: null, title: 'Pad Thai', description: '', restaurant: 'Thai Corner', rating: 4.4, reviews: 90, calories: 300, price: 13, tags: [] },
+      { id: 5, image: null, title: 'Beef Burger', description: '', restaurant: 'Burger Hub', rating: 4.3, reviews: 75, calories: 500, price: 11, tags: [] },
+      { id: 6, image: null, title: 'Sushi Platter', description: '', restaurant: 'Tokyo Sushi', rating: 4.8, reviews: 140, calories: 200, price: 18, tags: [] },
+      { id: 7, image: null, title: 'Chicken Wings', description: '', restaurant: 'Wing Stop', rating: 4.2, reviews: 65, calories: 450, price: 10, tags: ['Spicy'] },
+      { id: 8, image: null, title: 'Ramen Bowl', description: '', restaurant: 'Ramen Bar', rating: 4.6, reviews: 98, calories: 320, price: 13, tags: [] },
+      { id: 9, image: null, title: 'Falafel Wrap', description: '', restaurant: 'Mediterranean Bites', rating: 4.4, reviews: 88, calories: 270, price: 9, tags: [] },
+      { id: 10, image: null, title: 'BBQ Ribs', description: '', restaurant: 'Smoke House', rating: 4.7, reviews: 110, calories: 600, price: 20, tags: [] },
+      { id: 11, image: null, title: 'Chicken Curry', description: '', restaurant: 'Curry Palace', rating: 4.5, reviews: 130, calories: 380, price: 14, tags: ['Spicy'] },
+      { id: 12, image: null, title: 'Pasta Carbonara', description: '', restaurant: 'Italiano', rating: 4.6, reviews: 102, calories: 420, price: 16, tags: [] },
+      { id: 13, image: null, title: 'Miso Soup', description: '', restaurant: 'Tokyo Sushi', rating: 4.2, reviews: 40, calories: 90, price: 6, tags: [] },
+      { id: 14, image: null, title: 'Quinoa Salad', description: '', restaurant: 'Healthy Bowl', rating: 4.3, reviews: 55, calories: 180, price: 10, tags: [] },
+      { id: 15, image: null, title: 'Vegetable Stir Fry', description: '', restaurant: 'Asian Delight', rating: 4.4, reviews: 72, calories: 210, price: 12, tags: [] }
+    ];
 
-    fetchDishes();
-  }, [currentPage, filters, itemsPerPage]);
+    setFoodItems(localDishes);
+  }, []);
 
-  // Filter food items based on applied filters
   const filteredItems = React.useMemo(() => {
     if (!filters) return foodItems;
 
     return foodItems.filter(item => {
-      // Price filter
       if (filters.price && filters.price.length >= 2) {
         if (item.price < filters.price[0] || item.price > filters.price[1]) {
           return false;
         }
       }
 
-      // Spice level filter
       if (filters.spiceLevel > 0) {
         const hasSpicyTag = item.tags.includes('Spicy');
-        if (filters.spiceLevel >= 3 && !hasSpicyTag) {
-          return false;
-        }
-        if (filters.spiceLevel < 3 && hasSpicyTag) {
-          return false;
-        }
-      }
-
-      // Cuisine filter
-      if (filters.cuisine !== 'All Cuisines') {
-        const cuisineMap = {
-          'Italian': ['Margherita Pizza', 'Pasta Carbonara'],
-          'Pakistani': ['Butter Chicken', 'Biryani', 'Chicken Tikka'],
-          'Thai': ['Pad Thai'],
-          'Chinese': ['Vegetable Stir Fry'],
-          'Indian': ['Butter Chicken', 'Biryani', 'Chicken Curry', 'Chicken Tikka'],
-          'Mexican': ['Tacos Al Pastor'],
-          'Japanese': ['Sushi Platter', 'Ramen Bowl', 'Miso Soup'],
-          'American': ['Beef Burger', 'Chicken Wings', 'BBQ Ribs', 'Beef Steak']
-        };
-        if (cuisineMap[filters.cuisine] && !cuisineMap[filters.cuisine].includes(item.title)) {
-          return false;
-        }
-      }
-
-      // Meal type filter
-      if (filters.mealType !== 'All Meal Types') {
-        const mealTypeMap = {
-          'Breakfast': ['Caesar Salad', 'Quinoa Salad'],
-          'Lunch': ['Margherita Pizza', 'Tacos Al Pastor', 'Sushi Platter', 'Vegan Buddha Bowl', 'Biryani', 'Pad Thai', 'Beef Burger', 'Caesar Salad', 'Chicken Wings', 'Fish & Chips', 'Ramen Bowl', 'Greek Gyro', 'BBQ Ribs', 'Falafel Wrap', 'Chicken Curry', 'Pasta Carbonara', 'Miso Soup', 'Chicken Tikka', 'Quinoa Salad', 'Beef Steak', 'Vegetable Stir Fry'],
-          'Dinner': ['Butter Chicken', 'Margherita Pizza', 'Tacos Al Pastor', 'Sushi Platter', 'Vegan Buddha Bowl', 'Biryani', 'Pad Thai', 'Beef Burger', 'Chicken Wings', 'Fish & Chips', 'Ramen Bowl', 'Greek Gyro', 'BBQ Ribs', 'Falafel Wrap', 'Chicken Curry', 'Pasta Carbonara', 'Miso Soup', 'Chicken Tikka', 'Quinoa Salad', 'Beef Steak', 'Vegetable Stir Fry'],
-          'Snacks': ['Chicken Wings', 'Falafel Wrap'],
-          'Desserts': ['Chocolate Lava Cake', 'Chocolate Mousse']
-        };
-        if (mealTypeMap[filters.mealType] && !mealTypeMap[filters.mealType].includes(item.title)) {
-          return false;
-        }
-      }
-
-      // Dietary filter
-      if (filters.dietary !== 'All Dietary') {
-        const dietaryMap = {
-          'Vegetarian': ['Margherita Pizza', 'Vegan Buddha Bowl', 'Caesar Salad', 'Falafel Wrap', 'Miso Soup', 'Quinoa Salad', 'Vegetable Stir Fry'],
-          'Vegan': ['Vegan Buddha Bowl', 'Falafel Wrap', 'Quinoa Salad', 'Vegetable Stir Fry'],
-          'Gluten-Free': ['Sushi Platter', 'Vegan Buddha Bowl', 'Caesar Salad', 'Miso Soup', 'Quinoa Salad'],
-          'Keto': ['BBQ Ribs', 'Beef Steak'],
-          'Halal': ['Butter Chicken', 'Biryani', 'Chicken Curry', 'Chicken Tikka'],
-          'Kosher': ['Caesar Salad', 'Falafel Wrap']
-        };
-        if (dietaryMap[filters.dietary] && !dietaryMap[filters.dietary].includes(item.title)) {
-          return false;
-        }
-      }
-
-      // Portion size filter
-      if (filters.portionSize !== 'All Portions') {
-        const portionMap = {
-          'Small': ['Chocolate Lava Cake', 'Miso Soup', 'Chocolate Mousse'],
-          'Medium': ['Margherita Pizza', 'Tacos Al Pastor', 'Vegan Buddha Bowl', 'Pad Thai', 'Caesar Salad', 'Chicken Wings', 'Ramen Bowl', 'Greek Gyro', 'Falafel Wrap', 'Pasta Carbonara', 'Chicken Tikka', 'Quinoa Salad', 'Vegetable Stir Fry'],
-          'Large': ['Butter Chicken', 'Sushi Platter', 'Biryani', 'Beef Burger', 'Fish & Chips', 'BBQ Ribs', 'Chicken Curry', 'Beef Steak'],
-          'Family Size': ['Sushi Platter', 'BBQ Ribs', 'Beef Steak']
-        };
-        if (portionMap[filters.portionSize] && !portionMap[filters.portionSize].includes(item.title)) {
-          return false;
-        }
-      }
-
-      // Flavor profile filter
-      if (filters.flavorProfile !== 'All Flavors') {
-        const flavorMap = {
-          'Sweet': ['Chocolate Lava Cake', 'Chocolate Mousse'],
-          'Savory': ['Butter Chicken', 'Margherita Pizza', 'Tacos Al Pastor', 'Sushi Platter', 'Biryani', 'Pad Thai', 'Beef Burger', 'Caesar Salad', 'Chicken Wings', 'Fish & Chips', 'Ramen Bowl', 'Greek Gyro', 'BBQ Ribs', 'Falafel Wrap', 'Chicken Curry', 'Pasta Carbonara', 'Miso Soup', 'Chicken Tikka', 'Quinoa Salad', 'Beef Steak', 'Vegetable Stir Fry'],
-          'Spicy': ['Butter Chicken', 'Tacos Al Pastor', 'Biryani', 'Chicken Wings', 'Ramen Bowl', 'BBQ Ribs', 'Chicken Curry', 'Chicken Tikka'],
-          'Umami': ['Sushi Platter', 'Ramen Bowl', 'Miso Soup'],
-          'Sour': ['Caesar Salad'],
-          'Bitter': ['Quinoa Salad'],
-          'Tangy': ['BBQ Ribs'],
-          'Mild': ['Margherita Pizza', 'Sushi Platter', 'Vegan Buddha Bowl', 'Caesar Salad', 'Fish & Chips', 'Falafel Wrap', 'Miso Soup', 'Quinoa Salad', 'Vegetable Stir Fry']
-        };
-        if (flavorMap[filters.flavorProfile] && !flavorMap[filters.flavorProfile].includes(item.title)) {
-          return false;
-        }
+        if (filters.spiceLevel >= 3 && !hasSpicyTag) return false;
+        if (filters.spiceLevel < 3 && hasSpicyTag) return false;
       }
 
       return true;
     });
-  }, [filters]);
+  }, [filters, foodItems]);
 
-  // Calculate pagination
   const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
@@ -261,36 +74,40 @@ const FoodGrid = ({ filters = null }) => {
     setSelectedItem(null);
   };
 
-  // Reset to page 1 when filters change
-  React.useEffect(() => {
+  useEffect(() => {
     setCurrentPage(1);
   }, [filters]);
 
   return (
     <div className="food-grid-container">
+
       {dishesLoading && (
         <div className="dishes-loading">Loading dishes...</div>
       )}
+
       {dishesError && (
         <div className="dishes-error">Error: {dishesError}</div>
       )}
+
       {!dishesLoading && !dishesError && filteredItems.length === 0 && (
         <div className="no-items-found">
           <h2>No items found</h2>
           <p>No items found matching your search criteria.</p>
         </div>
       )}
+
       {!dishesLoading && !dishesError && filteredItems.length > 0 && (
         <>
           <div className="food-grid">
             {currentItems.map((item) => (
-              <FoodCard 
-                key={item.id} 
-                item={item} 
+              <FoodCard
+                key={item.id}
+                item={item}
                 onAddToCart={handleAddToCart}
               />
             ))}
           </div>
+
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -298,13 +115,13 @@ const FoodGrid = ({ filters = null }) => {
           />
         </>
       )}
-      
-      {/* Add to Cart Modal */}
-      <AddToCartModal 
+
+      <AddToCartModal
         isOpen={isModalOpen}
         onClose={closeModal}
         dish={selectedItem}
       />
+
     </div>
   );
 };

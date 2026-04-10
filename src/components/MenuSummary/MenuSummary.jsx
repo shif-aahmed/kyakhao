@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { getMenuSummary, getMenuStructure } from '../../api';
 import './MenuSummary.css';
 
 const MenuSummary = () => {
@@ -19,14 +18,37 @@ const MenuSummary = () => {
       setError('');
 
       try {
-        // Try getMenuStructure first, fallback to getMenuSummary
-        let result = null;
-        try {
-          result = await getMenuStructure();
-        } catch (structureError) {
-          // If structure fails, fallback to summary
-          result = await getMenuSummary();
-        }
+        // Static front-end data (replaces API)
+        const result = {
+          categories: [
+            {
+              name: 'appetizers',
+              display_name: 'Appetizers',
+              dish_count: 8,
+              description: 'Start your meal with our delicious appetizers.',
+            },
+            {
+              name: 'main_course',
+              display_name: 'Main Course',
+              dish_count: 15,
+              description: 'Hearty and flavorful main dishes.',
+            },
+            {
+              name: 'desserts',
+              display_name: 'Desserts',
+              dish_count: 6,
+              description: 'Sweet treats to finish your meal.',
+            },
+            {
+              name: 'beverages',
+              display_name: 'Beverages',
+              dish_count: 10,
+              description: 'Refreshing drinks and specialty beverages.',
+            },
+          ],
+          total_categories: 4,
+          total_dishes: 39,
+        };
 
         if (!isActive) return;
 
@@ -34,16 +56,18 @@ const MenuSummary = () => {
           Array.isArray(result?.categories) && result.categories.length > 0
             ? result.categories
             : Array.isArray(result)
-              ? result
-              : [];
+            ? result
+            : [];
 
         setSummary({
           categories,
           total_categories: result?.total_categories ?? categories.length,
-          total_dishes: result?.total_dishes ?? categories.reduce(
-            (sum, category) => sum + (category.dish_count ?? 0),
-            0
-          ),
+          total_dishes:
+            result?.total_dishes ??
+            categories.reduce(
+              (sum, category) => sum + (category.dish_count ?? 0),
+              0
+            ),
         });
       } catch (fetchError) {
         if (!isActive) return;
@@ -94,7 +118,9 @@ const MenuSummary = () => {
                 </span>
               </div>
               {category.description && (
-                <p className="menu-summary-description">{category.description}</p>
+                <p className="menu-summary-description">
+                  {category.description}
+                </p>
               )}
             </article>
           ))}
@@ -108,5 +134,3 @@ const MenuSummary = () => {
 };
 
 export default MenuSummary;
-
-

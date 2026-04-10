@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { getCart, applyPromoCode } from '../../api';
 import './ReservationSidebar.css';
 
 const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
@@ -36,74 +35,28 @@ const ReservationSidebar = ({ isOpen, onClose, restaurant }) => {
     onClose();
   };
 
-  const handleApplyPromo = async () => {
+  const handleApplyPromo = () => {
     if (!coupon.trim()) {
       setPromoMessage({ message: 'Please enter a promo code', type: 'error' });
       setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
       return;
     }
 
-    try {
-      setIsApplyingPromo(true);
-      setPromoMessage({ message: '', type: '' });
+    // Frontend-only dummy behavior
+    setIsApplyingPromo(true);
+    setPromoMessage({ message: '', type: '' });
 
-      // Fetch cart to get order amount and dish IDs
-      let orderAmount = 0;
-      let dishIds = [];
-
-      try {
-        const cartData = await getCart();
-        if (cartData) {
-          let cartItems = [];
-          
-          if (typeof cartData === 'string') {
-            try {
-              const parsed = JSON.parse(cartData);
-              cartItems = parsed.items || parsed.cart_items || [];
-            } catch (e) {
-              cartItems = [];
-            }
-          } else if (cartData && Array.isArray(cartData.items)) {
-            cartItems = cartData.items;
-          } else if (cartData && Array.isArray(cartData)) {
-            cartItems = cartData;
-          } else if (cartData && cartData.data && Array.isArray(cartData.data.items)) {
-            cartItems = cartData.data.items;
-          } else if (cartData && cartData.cart && Array.isArray(cartData.cart.items)) {
-            cartItems = cartData.cart.items;
-          }
-
-          if (cartItems.length > 0) {
-            orderAmount = cartItems.reduce((sum, item) => {
-              const price = item.price || item.dish?.price || item.unit_price || 0;
-              const quantity = item.quantity || 1;
-              return sum + (price * quantity);
-            }, 0);
-            
-            dishIds = cartItems
-              .map(item => item.dish_id || item.dish?.id || item.id)
-              .filter(id => id);
-          }
-        }
-      } catch (cartErr) {
-        // If cart fetch fails, continue with default values
-        console.log('Could not fetch cart, using default values');
+    setTimeout(() => {
+      // Simulate success or failure randomly
+      const success = Math.random() > 0.2;
+      if (success) {
+        setPromoMessage({ message: 'Promo code applied successfully!', type: 'success' });
+      } else {
+        setPromoMessage({ message: 'Invalid promo code', type: 'error' });
       }
-
-      const data = await applyPromoCode({
-        promo_code: coupon.trim(),
-        order_amount: orderAmount,
-        dish_ids: dishIds
-      });
-      setPromoMessage({ message: 'Promo code applied successfully!', type: 'success' });
-      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
-    } catch (err) {
-      console.error('Error applying promo code:', err);
-      setPromoMessage({ message: err.message || 'Failed to apply promo code', type: 'error' });
-      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
-    } finally {
       setIsApplyingPromo(false);
-    }
+      setTimeout(() => setPromoMessage({ message: '', type: '' }), 3000);
+    }, 1000);
   };
 
   if (!isOpen) return null;

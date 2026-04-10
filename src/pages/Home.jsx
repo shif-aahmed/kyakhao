@@ -28,7 +28,6 @@ import RecipeCards from '../components/RecipeCards/RecipeCards'
 import RecipeCardsHorizontal from '../components/RecipeCardsHorizontal/RecipeCardsHorizontal'
 import AIPickFilter from '../components/AIPickFilter/AIPickFilter'
 import FoodGrid from '../components/FoodGrid/FoodGrid'
-import { getActivePromotions } from '../api'
 
 function Home() {
   const [activeTab, setActiveTab] = useState('Search All')
@@ -39,7 +38,7 @@ function Home() {
   const [showTasteSurvey, setShowTasteSurvey] = useState(false)
   const [recipeSuggestion, setRecipeSuggestion] = useState(null)
   const [filteredRecipes, setFilteredRecipes] = useState(null)
-  const [promotions, setPromotions] = useState([])
+  const [promotions, setPromotions] = useState([]) // Keep for front-end
   const [promotionsLoading, setPromotionsLoading] = useState(false)
   const [promotionsError, setPromotionsError] = useState(null)
   const location = useLocation()
@@ -62,23 +61,18 @@ function Home() {
 
   // Show taste survey modal if requested via navigation state or URL query parameter
   useEffect(() => {
-    // Check URL query parameter
     const tasteSurveyParam = searchParams.get('tasteSurvey')
     if (tasteSurveyParam === 'true' || tasteSurveyParam === '1') {
       setShowTasteSurvey(true)
-      // Remove query parameter from URL without page reload
       searchParams.delete('tasteSurvey')
       setSearchParams(searchParams, { replace: true })
-    }
-    // Check navigation state
-    else if (location.state && location.state.showTasteSurvey) {
+    } else if (location.state && location.state.showTasteSurvey) {
       setShowTasteSurvey(true)
-      // clear state so it doesn't persist on refresh
       window.history.replaceState({}, document.title)
     }
   }, [location.state, searchParams, setSearchParams])
 
-  // Switch to a requested tab (e.g., Restaurants) via navigation state
+  // Switch to a requested tab via navigation state
   useEffect(() => {
     if (location.state && location.state.goToTab) {
       setActiveTab(location.state.goToTab)
@@ -86,48 +80,10 @@ function Home() {
     }
   }, [location.state, setActiveTab])
 
-  // Fetch active promotions when Deals tab is active
+  // **Removed API call for promotions** – keep empty array for front-end testing
   useEffect(() => {
     if (activeTab === 'Deals') {
-      const fetchPromotions = async () => {
-        try {
-          setPromotionsLoading(true)
-          setPromotionsError(null)
-          
-          const data = await getActivePromotions()
-          
-          // Handle different response formats
-          let promotionsData = []
-          
-          if (typeof data === 'string') {
-            try {
-              promotionsData = JSON.parse(data)
-            } catch (e) {
-              promotionsData = []
-            }
-          } else if (Array.isArray(data)) {
-            promotionsData = data
-          } else if (data && Array.isArray(data.items)) {
-            promotionsData = data.items
-          } else if (data && Array.isArray(data.promotions)) {
-            promotionsData = data.promotions
-          } else if (data && data.data && Array.isArray(data.data)) {
-            promotionsData = data.data
-          } else {
-            promotionsData = []
-          }
-          
-          setPromotions(promotionsData)
-        } catch (err) {
-          console.error('Error fetching promotions:', err)
-          setPromotionsError(err.message || 'Failed to load promotions')
-          setPromotions([])
-        } finally {
-          setPromotionsLoading(false)
-        }
-      }
-
-      fetchPromotions()
+      setPromotions([]) // just an empty array for front-end
     }
   }, [activeTab])
 
@@ -145,17 +101,8 @@ function Home() {
       )
     }
     
-    if (activeTab === 'Dishes') {
-      return (
-        <div>
-          <FoodGrid filters={null} />
-        </div>
-      )
-    }
-    
-    if (activeTab === 'Restaurants') {
-      return <RestaurantsSection />
-    }
+    if (activeTab === 'Dishes') return <FoodGrid filters={null} />
+    if (activeTab === 'Restaurants') return <RestaurantsSection />
     
     if (activeTab === 'Taste Fusion') {
       return (
@@ -172,71 +119,9 @@ function Home() {
       return (
         <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
           <h2 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '2rem', textAlign: 'center' }}>Active Promotions</h2>
-          {promotionsLoading && (
-            <div style={{ textAlign: 'center', padding: '2rem' }}>
-              <p>Loading promotions...</p>
-            </div>
-          )}
-          {promotionsError && (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#dc2626' }}>
-              <p>Error: {promotionsError}</p>
-            </div>
-          )}
-          {!promotionsLoading && !promotionsError && promotions.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
-              <p style={{ fontSize: '1.1rem', color: '#6b7280' }}>No active promotions at the moment.</p>
-            </div>
-          )}
-          {!promotionsLoading && !promotionsError && promotions.length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
-              {promotions.map((promotion, index) => (
-                <div 
-                  key={promotion.id || promotion.promotion_id || index}
-                  style={{
-                    background: 'white',
-                    borderRadius: '12px',
-                    padding: '1.5rem',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid #e5e7eb'
-                  }}
-                >
-                  {promotion.title && (
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: '#1f2937', marginBottom: '0.75rem' }}>
-                      {promotion.title}
-                    </h3>
-                  )}
-                  {promotion.description && (
-                    <p style={{ fontSize: '0.95rem', color: '#6b7280', marginBottom: '0.75rem', lineHeight: '1.5' }}>
-                      {promotion.description}
-                    </p>
-                  )}
-                  {promotion.discount_percentage && (
-                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#dc2626', marginBottom: '0.5rem' }}>
-                      {promotion.discount_percentage}% OFF
-                    </div>
-                  )}
-                  {promotion.discount_amount && (
-                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#dc2626', marginBottom: '0.5rem' }}>
-                      {promotion.currency || 'PKR'} {promotion.discount_amount} OFF
-                    </div>
-                  )}
-                  {promotion.promo_code && (
-                    <div style={{ marginTop: '1rem', padding: '0.75rem', background: '#f3f4f6', borderRadius: '8px' }}>
-                      <span style={{ fontSize: '0.875rem', color: '#6b7280' }}>Promo Code: </span>
-                      <span style={{ fontSize: '1rem', fontWeight: 600, color: '#1f2937', fontFamily: 'monospace' }}>
-                        {promotion.promo_code}
-                      </span>
-                    </div>
-                  )}
-                  {promotion.valid_until && (
-                    <div style={{ marginTop: '0.75rem', fontSize: '0.875rem', color: '#9ca3af' }}>
-                      Valid until: {new Date(promotion.valid_until).toLocaleDateString()}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
+            <p style={{ fontSize: '1.1rem', color: '#6b7280' }}>No active promotions at the moment.</p>
+          </div>
         </div>
       )
     }
@@ -269,13 +154,7 @@ function Home() {
       )
     }
     
-    if (activeTab === 'Trending') {
-      return (
-        <div>
-          <NewInTown />
-        </div>
-      )
-    }
+    if (activeTab === 'Trending') return <NewInTown />
     
     return (
       <div>
@@ -293,14 +172,8 @@ function Home() {
 
   return (
     <div className="home-page">
-      <HeroBanner 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab}
-      />
-      
-      <div className="container">
-        {renderContent()}
-      </div>
+      <HeroBanner activeTab={activeTab} setActiveTab={setActiveTab} />
+      <div className="container">{renderContent()}</div>
       <TasteSurveyModal
         isOpen={showTasteSurvey}
         onClose={() => setShowTasteSurvey(false)}

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { listMenuCategories } from '../../api';
 import './DishesCategoryFilter.css';
 
 const DishesCategoryFilter = ({
@@ -8,9 +7,16 @@ const DishesCategoryFilter = ({
   activeCategory = 'All',
 }) => {
   const [selectedCategory, setSelectedCategory] = useState(activeCategory || 'All');
+
   const [categories, setCategories] = useState([
     { name: 'All', display_name: 'All', dish_count: 0 },
+    { name: 'Pizza', display_name: 'Pizza', dish_count: 12 },
+    { name: 'Burgers', display_name: 'Burgers', dish_count: 8 },
+    { name: 'Pasta', display_name: 'Pasta', dish_count: 6 },
+    { name: 'Desserts', display_name: 'Desserts', dish_count: 5 },
+    { name: 'Drinks', display_name: 'Drinks', dish_count: 7 }
   ]);
+
   const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [categoriesError, setCategoriesError] = useState(null);
 
@@ -19,54 +25,6 @@ const DishesCategoryFilter = ({
       setSelectedCategory(activeCategory);
     }
   }, [activeCategory, selectedCategory]);
-
-  // Fetch menu categories from API
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        setCategoriesLoading(true);
-        setCategoriesError(null);
-        
-        const data = await listMenuCategories();
-        
-        // Handle different response formats
-        let categoriesData = [];
-        
-        if (typeof data === 'string') {
-          try {
-            categoriesData = JSON.parse(data);
-          } catch (e) {
-            categoriesData = [];
-          }
-        } else if (Array.isArray(data)) {
-          categoriesData = data;
-        } else if (data && Array.isArray(data.items)) {
-          categoriesData = data.items;
-        } else if (data && Array.isArray(data.categories)) {
-          categoriesData = data.categories;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          categoriesData = data.data;
-        } else {
-          categoriesData = [];
-        }
-        
-        // Add "All" category at the beginning
-        const allCategory = { name: 'All', display_name: 'All', dish_count: 0 };
-        setCategories([allCategory, ...categoriesData]);
-      } catch (err) {
-        console.error('Error fetching menu categories:', err);
-        setCategoriesError(err.message || 'Failed to load categories');
-        // Keep default categories on error
-        setCategories([
-          { name: 'All', display_name: 'All', dish_count: 0 },
-        ]);
-      } finally {
-        setCategoriesLoading(false);
-      }
-    };
-
-    fetchCategories();
-  }, []);
 
   const handleCategoryClick = (category) => {
     setSelectedCategory(category);
@@ -83,11 +41,13 @@ const DishesCategoryFilter = ({
         {categoriesLoading && (
           <div style={{ padding: '10px', textAlign: 'center' }}>Loading categories...</div>
         )}
+
         {categoriesError && (
           <div style={{ padding: '10px', textAlign: 'center', color: 'red' }}>
             {categoriesError}
           </div>
         )}
+
         {!categoriesLoading && !categoriesError && categories.map((category) => (
           <button
             key={category.name}
@@ -95,6 +55,7 @@ const DishesCategoryFilter = ({
             onClick={() => handleCategoryClick(category.name)}
           >
             {category.display_name || category.name}
+
             {category.dish_count !== undefined && category.dish_count > 0 && (
               <span style={{ marginLeft: '8px', fontSize: '0.85em', opacity: 0.7 }}>
                 ({category.dish_count})
@@ -103,6 +64,7 @@ const DishesCategoryFilter = ({
           </button>
         ))}
       </div>
+
       <button className="upload-video-button" onClick={handleUploadClick}>
         Upload Video
       </button>

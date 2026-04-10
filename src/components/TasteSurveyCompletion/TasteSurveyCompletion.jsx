@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './TasteSurveyCompletion.css';
-import { getCurrentUser } from '../../services/authService';
 
 // SVG Icons
 const ForkKnifeIcon = () => (
@@ -26,49 +25,25 @@ const TasteSurveyCompletion = ({ isOpen, onClose, onViewSuggestions, onEditPrefe
   const navigate = useNavigate();
   const [userName, setUserName] = useState('');
 
-  // Fetch user name
+  // Frontend-only user name
   useEffect(() => {
-    const fetchUserName = async () => {
+    if (isOpen) {
       try {
-        const result = await getCurrentUser();
-        if (result.success && result.data) {
-          const name = result.data.name || result.data.fullName || result.data.full_name || '';
+        const storedUserData = sessionStorage.getItem('userData');
+        if (storedUserData) {
+          const userData = JSON.parse(storedUserData);
+          const name = userData.name || userData.fullName || userData.full_name || '';
           setUserName(name);
         } else {
-          // Fallback to sessionStorage
-          try {
-            const storedUserData = sessionStorage.getItem('userData');
-            if (storedUserData) {
-              const userData = JSON.parse(storedUserData);
-              const name = userData.name || userData.fullName || userData.full_name || '';
-              setUserName(name);
-            }
-          } catch (e) {
-            console.error('Error parsing stored user data:', e);
-          }
+          setUserName('Food Lover');
         }
-      } catch (err) {
-        console.error('Error fetching user name:', err);
-        // Fallback to sessionStorage
-        try {
-          const storedUserData = sessionStorage.getItem('userData');
-          if (storedUserData) {
-            const userData = JSON.parse(storedUserData);
-            const name = userData.name || userData.fullName || userData.full_name || '';
-            setUserName(name);
-          }
-        } catch (e) {
-          console.error('Error parsing stored user data:', e);
-        }
+      } catch (e) {
+        console.error('Error parsing stored user data:', e);
+        setUserName('Food Lover');
       }
-    };
-
-    if (isOpen) {
-      fetchUserName();
     }
   }, [isOpen]);
 
-  // Prevent background scrolling when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -114,54 +89,37 @@ const TasteSurveyCompletion = ({ isOpen, onClose, onViewSuggestions, onEditPrefe
     <div className="taste-survey-completion-overlay" onClick={onClose}>
       <div className="taste-survey-modal-container-outer taste-survey-completion-outer">
         <div className="taste-survey-completion-container" onClick={(e) => e.stopPropagation()}>
-          {/* Close Button */}
+
           <button className="taste-survey-completion-close-btn" onClick={onClose}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <svg width="24" height="24">
+              <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2"/>
             </svg>
           </button>
 
-          {/* Greeting with Name */}
           <div className="taste-survey-completion-greeting">
             <span className="taste-survey-completion-wave">👋</span>
             <span className="taste-survey-completion-hello">Hello {userName || 'there'}</span>
           </div>
 
-          {/* Main Message */}
           <h2 className="taste-survey-completion-title">Your taste profile is ready!</h2>
 
-          {/* Action Buttons */}
           <div className="taste-survey-completion-actions">
-            <button 
-              className="taste-survey-completion-what-should-i-eat-btn"
-              onClick={handleWhatShouldIEat}
-            >
-              <span className="taste-survey-completion-btn-icon">
-                <ForkKnifeIcon />
-              </span>
+            <button className="taste-survey-completion-what-should-i-eat-btn" onClick={handleWhatShouldIEat}>
+              <span className="taste-survey-completion-btn-icon"><ForkKnifeIcon /></span>
               <span>What Should I Eat Today?</span>
             </button>
 
-            <button 
-              className="taste-survey-completion-ai-food-finder-btn"
-              onClick={handleAIFoodFinder}
-            >
-              <span className="taste-survey-completion-btn-icon">
-                <TargetIcon />
-              </span>
+            <button className="taste-survey-completion-ai-food-finder-btn" onClick={handleAIFoodFinder}>
+              <span className="taste-survey-completion-btn-icon"><TargetIcon /></span>
               <span>AI Food Finder</span>
             </button>
 
-            <button 
-              className="taste-survey-completion-my-food-profile-btn"
-              onClick={handleMyFoodProfile}
-            >
-              <span className="taste-survey-completion-btn-icon">
-                <BrainIcon />
-              </span>
+            <button className="taste-survey-completion-my-food-profile-btn" onClick={handleMyFoodProfile}>
+              <span className="taste-survey-completion-btn-icon"><BrainIcon /></span>
               <span>My Food Profile</span>
             </button>
           </div>
+
         </div>
       </div>
     </div>

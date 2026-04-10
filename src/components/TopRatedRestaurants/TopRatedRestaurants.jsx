@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
-import { getTopRatedRestaurants, getNearbyRestaurants } from '../../api';
 import SidebarReserveTable from '../SidebarReserveTable/SidebarReserveTable';
 import './TopRatedRestaurants.css';
 
@@ -14,73 +13,67 @@ const TopRatedRestaurants = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
 
-  // Fetch nearby restaurants from API (or top-rated as fallback)
+  // Mock data instead of API
   useEffect(() => {
-    const fetchRestaurants = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        // Try to get user's location for nearby restaurants
-        let data;
-        try {
-          const position = await new Promise((resolve, reject) => {
-            if (!navigator.geolocation) {
-              reject(new Error('Geolocation not supported'));
-              return;
-            }
-            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
-          });
-          
-          const latitude = position.coords.latitude;
-          const longitude = position.coords.longitude;
-          
-          // Fetch nearby restaurants
-          data = await getNearbyRestaurants(latitude, longitude, { limit: 12, radius_km: 10 });
-        } catch (geoError) {
-          // Fallback to top-rated if geolocation fails
-          console.log('Geolocation not available, using top-rated restaurants:', geoError);
-        data = await getTopRatedRestaurants({ limit: 12 });
-        }
-        
-        // Handle different response formats
-        let restaurantsData = [];
-        
-        if (Array.isArray(data)) {
-          restaurantsData = data;
-        } else if (data && Array.isArray(data.items)) {
-          restaurantsData = data.items;
-        } else if (data && Array.isArray(data.restaurants)) {
-          restaurantsData = data.restaurants;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          restaurantsData = data.data;
-        }
-        
-        // Map API response to component format
-        const mappedRestaurants = restaurantsData.map(restaurant => ({
-          id: restaurant.id,
-          name: restaurant.name || 'Unknown Restaurant',
-          cuisine: restaurant.cuisine?.name || restaurant.cuisine_name || restaurant.cuisine || 'Unknown',
-          location: restaurant.city || restaurant.address || restaurant.location || 'Unknown',
-          rating: restaurant.rating || restaurant.average_rating || 0,
-          reviews: restaurant.review_count || restaurant.reviews || 0,
-          price: restaurant.price_range || restaurant.price || '$15-25',
-          image: restaurant.image || restaurant.image_url || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop',
-          badges: restaurant.badges || (restaurant.is_premium ? ['Premium'] : []),
-          tags: restaurant.tags || []
-        }));
-        
-        setRestaurants(mappedRestaurants);
-      } catch (err) {
-        console.error('Error fetching restaurants:', err);
-        setError(err.message || 'Failed to load restaurants');
-        setRestaurants([]);
-      } finally {
-        setLoading(false);
+    const mockRestaurants = [
+      {
+        id: 1,
+        name: "Italian Delight",
+        cuisine: "Italian",
+        location: "New York",
+        rating: 4.7,
+        reviews: 240,
+        price: "$20-30",
+        image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop",
+        badges: ["Premium"],
+        tags: ["Pasta", "Wine"]
+      },
+      {
+        id: 2,
+        name: "Sushi Master",
+        cuisine: "Japanese",
+        location: "Tokyo Street",
+        rating: 4.8,
+        reviews: 310,
+        price: "$25-40",
+        image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=400&h=300&fit=crop",
+        badges: [],
+        tags: ["Sushi", "Seafood"]
+      },
+      {
+        id: 3,
+        name: "Burger House",
+        cuisine: "American",
+        location: "Los Angeles",
+        rating: 4.5,
+        reviews: 180,
+        price: "$10-20",
+        image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&h=300&fit=crop",
+        badges: [],
+        tags: ["Burgers", "Fast Food"]
+      },
+      {
+        id: 4,
+        name: "Spice Garden",
+        cuisine: "Indian",
+        location: "Delhi",
+        rating: 4.6,
+        reviews: 210,
+        price: "$15-25",
+        image: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=400&h=300&fit=crop",
+        badges: ["Popular"],
+        tags: ["Curry", "Spicy"]
       }
-    };
+    ];
 
-    fetchRestaurants();
+    try {
+      setLoading(true);
+      setRestaurants(mockRestaurants);
+    } catch (err) {
+      setError("Failed to load restaurants");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -206,6 +199,7 @@ const TopRatedRestaurants = () => {
           </div>
         )}
       </div>
+
       <SidebarReserveTable
         isOpen={sidebarOpen}
         onClose={handleCloseSidebar}

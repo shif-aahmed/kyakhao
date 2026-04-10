@@ -1,49 +1,57 @@
-import React from 'react'
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
-import Navbar from './components/Navbar/Navbar'
-import Footer from './components/Footer/Footer'
-import ScrollToTop from './components/ScrollToTop'
-import Home from './pages/Home'
-import Explore from './pages/Explore'
-import Dishes from './pages/Dishes'
-import AIPicks from './pages/AIPicks'
-import Reservation from './pages/Reservation'
-import Contact from './pages/Contact'
-import RestaurantDetail from './pages/RestaurantDetail'
-import DishDetail from './pages/DishDetail'
-import FAQs from './pages/FAQs'
-import Checkout from './pages/Checkout'
-import NewCheckout from './pages/NewCheckout'
-import SignIn from './pages/SignIn'
-import Login from './pages/Login'
-import JoinNow from './pages/JoinNow'
-import ForgotPassword from './pages/ForgotPassword'
-import ResetPassword from './pages/ResetPassword'
-import ChangePassword from './pages/ChangePassword'
-import Pricing from './pages/Pricing'
-import AboutUs from './pages/AboutUs'
-import PrivacyPolicy from './pages/PrivacyPolicy'
-import PaymentSetup from './pages/PaymentSetup'
-import RecipeDetails from './pages/RecipeDetails'
-import NotFound from './pages/NotFound'
-import UserProfile from './components/UserProfile/UserProfile'
-import SurveyCompletion from './pages/SurveyCompletion'
-import './App.css'
+import React from "react";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import Navbar from "./components/Navbar/Navbar";
+import Footer from "./components/Footer/Footer";
+import ScrollToTop from "./components/ScrollToTop";
+
+import Home from "./pages/Home";
+import Explore from "./pages/Explore";
+import Dishes from "./pages/Dishes";
+import AIPicks from "./pages/AIPicks";
+import Reservation from "./pages/Reservation";
+import Contact from "./pages/Contact";
+import RestaurantDetail from "./pages/RestaurantDetail";
+import DishDetail from "./pages/DishDetail";
+import FAQs from "./pages/FAQs";
+import Checkout from "./pages/Checkout";
+import NewCheckout from "./pages/NewCheckout";
+import SignIn from "./pages/SignIn";
+import Login from "./pages/Login";
+import JoinNow from "./pages/JoinNow";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import ChangePassword from "./pages/ChangePassword";
+import Pricing from "./pages/Pricing";
+import AboutUs from "./pages/AboutUs";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import PaymentSetup from "./pages/PaymentSetup";
+import RecipeDetails from "./pages/RecipeDetails";
+import NotFound from "./pages/NotFound";
+import UserProfile from "./components/UserProfile/UserProfile";
+import SurveyCompletion from "./pages/SurveyCompletion";
+
+import "./App.css";
 
 function AppContent() {
   const location = useLocation();
-  const isSignInPage = location.pathname === '/signin';
-  const isLoginPage = location.pathname === '/login';
-  const isJoinNowPage = location.pathname === '/join-now';
-  const isPaymentSetupPage = location.pathname === '/payment-setup';
-  const isForgotPasswordPage = location.pathname === '/forgot-password';
-  const isResetPasswordPage = location.pathname === '/reset-password';
-  const isChangePasswordPage = location.pathname === '/change-password';
-  const isSurveyCompletionPage = location.pathname === '/survey-completion';
-  
+
+  const hideLayoutPages = [
+    "/signin",
+    "/login",
+    "/join-now",
+    "/payment-setup",
+    "/forgot-password",
+    "/reset-password",
+    "/change-password",
+    "/survey-completion"
+  ];
+
+  const hideLayout = hideLayoutPages.includes(location.pathname);
+
   return (
     <div className="App">
-      {!isSignInPage && !isLoginPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && !isResetPasswordPage && !isChangePasswordPage && !isSurveyCompletionPage && <Navbar />}
+      {!hideLayout && <Navbar />}
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
@@ -71,31 +79,19 @@ function AppContent() {
         <Route path="/survey-completion" element={<SurveyCompletion />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      {!isSignInPage && !isLoginPage && !isJoinNowPage && !isPaymentSetupPage && !isForgotPasswordPage && !isResetPasswordPage && !isChangePasswordPage && !isSurveyCompletionPage && <Footer />}
+
+      {!hideLayout && <Footer />}
     </div>
   );
 }
 
 function App() {
-  console.log('App component rendered');
-  
-  try {
-    return (
-      <Router>
-        <ScrollToTop />
-        <AppContent />
-      </Router>
-    )
-  } catch (error) {
-    console.error('App error:', error);
-    return (
-      <div style={{padding: '2rem', textAlign: 'center', backgroundColor: '#f0f0f0', minHeight: '100vh'}}>
-        <h1 style={{color: '#dc2626'}}>Error Loading App</h1>
-        <p style={{color: '#666'}}>There was an error loading the application.</p>
-        <p style={{color: '#999', fontSize: '0.9rem'}}>Error: {error.message}</p>
-      </div>
-    )
-  }
+  return (
+    <Router>
+      <ScrollToTop />
+      <AppContent />
+    </Router>
+  );
 }
 
-export default App
+export default App;

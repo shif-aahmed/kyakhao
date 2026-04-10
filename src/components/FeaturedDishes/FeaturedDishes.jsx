@@ -1,6 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getFeaturedDishes } from "../../api";
 import "../ExploreOurFood/ExploreOurFood.css";
 
 const FeaturedDishes = () => {
@@ -9,59 +8,102 @@ const FeaturedDishes = () => {
   const [dishesLoading, setDishesLoading] = useState(true);
   const [dishesError, setDishesError] = useState(null);
 
-  // Fetch featured dishes from API
   useEffect(() => {
-    const fetchFeaturedDishes = async () => {
-      try {
-        setDishesLoading(true);
-        setDishesError(null);
-        
-        const data = await getFeaturedDishes(10);
-        
-        // Handle different response formats
-        let dishesData = [];
-        
-        if (typeof data === 'string') {
-          try {
-            dishesData = JSON.parse(data);
-          } catch (e) {
-            dishesData = [];
-          }
-        } else if (Array.isArray(data)) {
-          dishesData = data;
-        } else if (data && Array.isArray(data.items)) {
-          dishesData = data.items;
-        } else if (data && Array.isArray(data.dishes)) {
-          dishesData = data.dishes;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          dishesData = data.data;
-        } else {
-          dishesData = [];
-        }
-        
-        // Map API response to component format
-        const mappedDishes = dishesData.map((dish) => ({
-          id: dish.id || dish.dish_id,
-          title: dish.name || dish.title || dish.dish_name || 'Unknown Dish',
-          description: dish.description || dish.details || 'Taste something special',
-          image: dish.image || dish.image_url || dish.photo || 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&q=80',
-          rating: dish.rating || dish.average_rating || 0,
-          reviews: dish.review_count || dish.reviews || 0,
-          price: dish.price || 0,
-          restaurant: dish.restaurant?.name || dish.restaurant_name || null
-        }));
-        
-        setDishes(mappedDishes);
-      } catch (err) {
-        console.error('Error fetching featured dishes:', err);
-        setDishesError(err.message || 'Failed to load featured dishes');
-        setDishes([]);
-      } finally {
-        setDishesLoading(false);
-      }
-    };
+    try {
+      setDishesLoading(true);
+      setDishesError(null);
 
-    fetchFeaturedDishes();
+      const localDishes = [
+        {
+          id: 1,
+          title: "Margherita Pizza",
+          description: "Classic pizza with fresh mozzarella and basil.",
+          image: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=500&q=80",
+          rating: 4.5,
+          reviews: 120,
+          price: 12,
+          restaurant: "Pizza House"
+        },
+        {
+          id: 2,
+          title: "Butter Chicken",
+          description: "Creamy tomato-based curry with tender chicken.",
+          image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500&q=80",
+          rating: 4.7,
+          reviews: 200,
+          price: 14,
+          restaurant: "Spice Kitchen"
+        },
+        {
+          id: 3,
+          title: "Sushi Platter",
+          description: "Fresh sushi selection with salmon and tuna.",
+          image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500&q=80",
+          rating: 4.8,
+          reviews: 150,
+          price: 18,
+          restaurant: "Tokyo Sushi"
+        },
+        {
+          id: 4,
+          title: "Ramen Bowl",
+          description: "Rich broth ramen with noodles and soft egg.",
+          image: "https://images.unsplash.com/photo-1557872943-16a5ac26437e?w=500&q=80",
+          rating: 4.6,
+          reviews: 95,
+          price: 13,
+          restaurant: "Ramen Bar"
+        },
+        {
+          id: 5,
+          title: "Beef Burger",
+          description: "Juicy grilled beef burger with cheddar cheese.",
+          image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80",
+          rating: 4.4,
+          reviews: 80,
+          price: 11,
+          restaurant: "Burger Hub"
+        },
+        {
+          id: 6,
+          title: "Pad Thai",
+          description: "Thai stir-fried noodles with shrimp and peanuts.",
+          image: "https://images.unsplash.com/photo-1559314809-0f31657def5e?w=500&q=80",
+          rating: 4.5,
+          reviews: 70,
+          price: 12,
+          restaurant: "Thai Corner"
+        },
+        {
+          id: 7,
+          title: "Chicken Biryani",
+          description: "Fragrant basmati rice with spiced chicken.",
+          image: "https://images.unsplash.com/photo-1600628422019-0b51d1c54d1c?w=500&q=80",
+          rating: 4.7,
+          reviews: 180,
+          price: 15,
+          restaurant: "Desi Grill"
+        },
+        {
+          id: 8,
+          title: "Falafel Wrap",
+          description: "Crispy falafel with tahini in soft pita bread.",
+          image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&q=80",
+          rating: 4.3,
+          reviews: 60,
+          price: 9,
+          restaurant: "Mediterranean Bites"
+        }
+      ];
+
+      setDishes(localDishes);
+    } catch (err) {
+      console.error("Error loading featured dishes:", err);
+      setDishesError("Failed to load featured dishes");
+      setDishes([]);
+    } finally {
+      setDishesLoading(false);
+    }
   }, []);
 
   const sliderRef = useRef(null);
@@ -88,22 +130,31 @@ const FeaturedDishes = () => {
         <h2 className="explore-food-title">Featured Dishes</h2>
 
         {dishesLoading && (
-          <div className="featured-dishes-loading">Loading featured dishes...</div>
+          <div className="featured-dishes-loading">
+            Loading featured dishes...
+          </div>
         )}
+
         {dishesError && (
-          <div className="featured-dishes-error">Error: {dishesError}</div>
+          <div className="featured-dishes-error">
+            Error: {dishesError}
+          </div>
         )}
+
         {!dishesLoading && !dishesError && dishes.length === 0 && (
-          <div className="featured-dishes-empty">No featured dishes available</div>
+          <div className="featured-dishes-empty">
+            No featured dishes available
+          </div>
         )}
+
         {!dishesLoading && !dishesError && dishes.length > 0 && (
           <div className="explore-food-slider" ref={sliderRef}>
             {dishes.map((dish) => (
-              <div 
-                key={dish.id} 
+              <div
+                key={dish.id}
                 className="explore-food-card"
                 onClick={() => navigate(`/dish/${dish.id}`)}
-                style={{ cursor: 'pointer' }}
+                style={{ cursor: "pointer" }}
               >
                 <div className="explore-food-image-container">
                   <img
@@ -112,8 +163,12 @@ const FeaturedDishes = () => {
                     className="explore-food-image"
                   />
                 </div>
+
                 <div className="explore-food-content">
-                  <h3 className="explore-food-card-title">{dish.title}</h3>
+                  <h3 className="explore-food-card-title">
+                    {dish.title}
+                  </h3>
+
                   <p className="explore-food-description">
                     {dish.description}
                   </p>
@@ -128,4 +183,3 @@ const FeaturedDishes = () => {
 };
 
 export default FeaturedDishes;
-

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { addItemToCart, updateCartItem } from '../../api';
 import './AddToCartModal.css';
 
 const AddToCartModal = ({ isOpen, onClose, dish }) => {
@@ -20,7 +19,7 @@ const AddToCartModal = ({ isOpen, onClose, dish }) => {
   const totalPrice = (parseFloat(dish?.price || '0') * quantity).toFixed(0);
 
   const handleAddToCart = async () => {
-    if (!dish || !dish.id) {
+    if (!dish) {
       setAddToCartError('Dish information is missing');
       return;
     }
@@ -28,43 +27,23 @@ const AddToCartModal = ({ isOpen, onClose, dish }) => {
     try {
       setIsAddingToCart(true);
       setAddToCartError('');
-      
-      const data = await addItemToCart({
-        dish_id: dish.id,
-        quantity: quantity,
-        special_instructions: specialInstructions.trim() || undefined
-      });
-      
-      // Handle different response formats
-      let cartItem = null;
-      
-      if (typeof data === 'string') {
-        try {
-          cartItem = JSON.parse(data);
-        } catch (e) {
-          cartItem = null;
-        }
-      } else if (data && data.data) {
-        cartItem = data.data;
-      } else if (data && data.item) {
-        cartItem = data.item;
-      } else {
-        cartItem = data;
-      }
 
-      // Close modal and show success
-      onClose();
-      alert('Item added to cart successfully!');
+      // Frontend-only simulation
+      setTimeout(() => {
+        onClose();
+        alert('Item added to cart successfully!');
+        setIsAddingToCart(false);
+      }, 500);
+
     } catch (err) {
       console.error('Error adding item to cart:', err);
-      setAddToCartError(err.message || 'Failed to add item to cart. Please try again.');
-    } finally {
+      setAddToCartError('Failed to add item to cart.');
       setIsAddingToCart(false);
     }
   };
 
   const handleBuyNow = async () => {
-    if (!dish || !dish.id) {
+    if (!dish) {
       setAddToCartError('Dish information is missing');
       return;
     }
@@ -72,20 +51,17 @@ const AddToCartModal = ({ isOpen, onClose, dish }) => {
     try {
       setIsAddingToCart(true);
       setAddToCartError('');
-      
-      const data = await addItemToCart({
-        dish_id: dish.id,
-        quantity: quantity,
-        special_instructions: specialInstructions.trim() || undefined
-      });
-      
-      // Close modal and navigate to checkout
-      onClose();
-      navigate('/checkout');
+
+      // Frontend-only simulation
+      setTimeout(() => {
+        onClose();
+        navigate('/checkout');
+        setIsAddingToCart(false);
+      }, 500);
+
     } catch (err) {
       console.error('Error adding item to cart:', err);
-      setAddToCartError(err.message || 'Failed to add item to cart. Please try again.');
-    } finally {
+      setAddToCartError('Failed to add item to cart.');
       setIsAddingToCart(false);
     }
   };
@@ -140,7 +116,7 @@ const AddToCartModal = ({ isOpen, onClose, dish }) => {
                 {relatedItems.map((item, index) => (
                   <div key={index} className="related-card">
                     <div className="related-card-image">
-                      {/* Image placeholder - can be replaced with actual images */}
+                      {/* Image placeholder */}
                     </div>
                     <div className="related-card-content">
                       <div className="related-item-name">{item.name}</div>

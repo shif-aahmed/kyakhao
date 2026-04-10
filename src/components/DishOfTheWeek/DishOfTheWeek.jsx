@@ -1,67 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getFeaturedDishOfTheWeek } from '../../api';
 import './DishOfTheWeek.css';
 
 const DishOfTheWeek = () => {
   const navigate = useNavigate();
-  const [dishes, setDishes] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+  const [dishes, setDishes] = useState([
+    {
+      id: 1,
+      title: "Margherita Pizza",
+      description: "Classic Italian pizza with fresh tomatoes, mozzarella and basil.",
+      image: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=500&q=80",
+      rating: 4.7,
+      reviews: 120,
+      price: 12.99,
+      restaurant: "Italian Kitchen",
+      featured_week: new Date().toISOString()
+    },
+    {
+      id: 2,
+      title: "Chicken Biryani",
+      description: "Aromatic basmati rice cooked with tender chicken and spices.",
+      image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=500&q=80",
+      rating: 4.8,
+      reviews: 210,
+      price: 9.99,
+      restaurant: "Spice House",
+      featured_week: new Date().toISOString()
+    }
+  ]);
+
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchFeaturedDishOfTheWeek = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const data = await getFeaturedDishOfTheWeek(null, 10);
-        
-        // Handle different response formats
-        let dishesData = [];
-        
-        if (typeof data === 'string') {
-          try {
-            dishesData = JSON.parse(data);
-          } catch (e) {
-            dishesData = [];
-          }
-        } else if (Array.isArray(data)) {
-          dishesData = data;
-        } else if (data && Array.isArray(data.items)) {
-          dishesData = data.items;
-        } else if (data && Array.isArray(data.dishes)) {
-          dishesData = data.dishes;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          dishesData = data.data;
-        } else {
-          dishesData = [];
-        }
-        
-        // Map API response to component format
-        const mappedDishes = dishesData.map((dish) => ({
-          id: dish.id || dish.dish_id,
-          title: dish.name || dish.title || dish.dish_name || 'Unknown Dish',
-          description: dish.description || dish.details || 'Taste something special',
-          image: dish.image || dish.image_url || dish.photo || 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&q=80',
-          rating: dish.rating || dish.average_rating || 0,
-          reviews: dish.review_count || dish.reviews || 0,
-          price: dish.price || 0,
-          restaurant: dish.restaurant?.name || dish.restaurant_name || null,
-          featured_week: dish.featured_week || null
-        }));
-        
-        setDishes(mappedDishes);
-      } catch (err) {
-        console.error('Error fetching featured dish of the week:', err);
-        setError(err.message || 'Failed to load featured dish of the week');
-        setDishes([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchFeaturedDishOfTheWeek();
+    // No API calls required — data is already available for frontend use
+    setLoading(false);
   }, []);
 
   if (loading) {
@@ -99,17 +73,18 @@ const DishOfTheWeek = () => {
           <h2 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '0.5rem', textAlign: 'center' }}>
             Featured Dish of the Week
           </h2>
+
           {dishes[0]?.featured_week && (
             <p style={{ textAlign: 'center', color: '#6b7280', fontSize: '0.95rem' }}>
               Week of {new Date(dishes[0].featured_week).toLocaleDateString()}
             </p>
           )}
         </div>
-        
+
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
           {dishes.map((dish) => (
-            <div 
-              key={dish.id} 
+            <div
+              key={dish.id}
               style={{
                 background: 'white',
                 borderRadius: '12px',
@@ -130,34 +105,39 @@ const DishOfTheWeek = () => {
             >
               {dish.image && (
                 <div style={{ width: '100%', height: '200px', overflow: 'hidden' }}>
-                  <img 
-                    src={dish.image} 
+                  <img
+                    src={dish.image}
                     alt={dish.title}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
               )}
+
               <div style={{ padding: '1.5rem' }}>
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: '#1f2937', marginBottom: '0.5rem' }}>
                   {dish.title}
                 </h3>
+
                 {dish.description && (
                   <p style={{ fontSize: '0.95rem', color: '#6b7280', marginBottom: '0.75rem', lineHeight: '1.5' }}>
                     {dish.description}
                   </p>
                 )}
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
                   {dish.rating > 0 && (
                     <span style={{ fontSize: '0.9rem', color: '#6b7280' }}>
                       ⭐ {dish.rating} {dish.reviews > 0 && `(${dish.reviews})`}
                     </span>
                   )}
+
                   {dish.price > 0 && (
                     <span style={{ fontSize: '1.1rem', fontWeight: 600, color: '#dc2626' }}>
                       ${typeof dish.price === 'number' ? dish.price.toFixed(2) : dish.price}
                     </span>
                   )}
                 </div>
+
                 {dish.restaurant && (
                   <p style={{ fontSize: '0.875rem', color: '#9ca3af', marginTop: '0.5rem' }}>
                     {dish.restaurant}
@@ -167,6 +147,7 @@ const DishOfTheWeek = () => {
             </div>
           ))}
         </div>
+
       </div>
     </section>
   );

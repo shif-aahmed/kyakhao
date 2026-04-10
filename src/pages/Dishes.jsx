@@ -20,11 +20,21 @@ function Dishes() {
     }
   }, [location.state])
 
+  // Dummy dishes data for frontend-only mode
+  const dummyDishes = [
+    { id: 1, name: 'Spaghetti Bolognese', description: 'Classic Italian pasta', price: 12.99, rating: 4.5 },
+    { id: 2, name: 'Margherita Pizza', description: 'Cheesy delight', price: 10.5, rating: 4.0 },
+    { id: 3, name: 'Caesar Salad', description: 'Fresh and healthy', price: 8.75, rating: 4.2 },
+    { id: 4, name: 'Grilled Chicken', description: 'Served with veggies', price: 14.0, rating: 4.7 },
+    { id: 5, name: 'Chocolate Lava Cake', description: 'Rich and gooey', price: 6.5, rating: 5.0 },
+  ]
+
   return (
     <div className="dishes-page">
       <DishesHeroBanner />
       <BannerNewFilter onFiltersChange={setFilters} />
-      <FoodGrid filters={filters} />
+      {/* Pass dummy dishes to FoodGrid */}
+      <FoodGrid filters={filters} dummyDishes={dummyDishes} />
       <TasteSurveyModal
         isOpen={showTasteSurvey}
         onClose={() => setShowTasteSurvey(false)}
@@ -35,4 +45,3 @@ function Dishes() {
 }
 
 export default Dishes
-

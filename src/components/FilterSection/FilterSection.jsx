@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
-import { getCuisine, listCuisines } from '../../api';
 import './FilterSection.css';
 
 const FilterSection = () => {
@@ -10,60 +9,22 @@ const FilterSection = () => {
   const [selectedDietary, setSelectedDietary] = useState('All Dietary');
   const [priceRange, setPriceRange] = useState([5, 100]);
   const [spiceLevel, setSpiceLevel] = useState(0);
-  const [cuisines, setCuisines] = useState(['All Cuisines']);
-  const [cuisinesMap, setCuisinesMap] = useState(new Map());
 
-  // Fetch cuisines from API
-  useEffect(() => {
-    const fetchCuisines = async () => {
-      try {
-        const data = await listCuisines(100, 0);
-        
-        // Handle different response formats
-        let cuisinesData = [];
-        
-        if (typeof data === 'string') {
-          try {
-            cuisinesData = JSON.parse(data);
-          } catch (e) {
-            cuisinesData = [];
-          }
-        } else if (Array.isArray(data)) {
-          cuisinesData = data;
-        } else if (data && Array.isArray(data.items)) {
-          cuisinesData = data.items;
-        } else if (data && Array.isArray(data.cuisines)) {
-          cuisinesData = data.cuisines;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          cuisinesData = data.data;
-        } else {
-          cuisinesData = [];
-        }
-        
-        // Map API response to cuisine names and store IDs
-        const cuisineMap = new Map();
-        const cuisineNames = cuisinesData.map((cuisine) => {
-          const cuisineId = cuisine.id || cuisine.cuisine_id;
-          const cuisineName = cuisine.name || cuisine.cuisine_name || cuisine.title || '';
-          if (cuisineId && cuisineName) {
-            cuisineMap.set(cuisineName, cuisineId);
-          }
-          return cuisineName;
-        }).filter(Boolean);
-        
-        // Add "All Cuisines" at the beginning
-        setCuisines(['All Cuisines', ...cuisineNames]);
-        setCuisinesMap(cuisineMap);
-      } catch (err) {
-        console.error('Error fetching cuisines:', err);
-        // Keep default cuisines on error
-        setCuisines(['All Cuisines', 'Italian', 'Mexican', 'Indian', 'Chinese', 'Japanese', 
-          'Korean', 'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern']);
-      }
-    };
-
-    fetchCuisines();
-  }, []);
+  const cuisines = [
+    'All Cuisines',
+    'Italian',
+    'Mexican',
+    'Indian',
+    'Chinese',
+    'Japanese',
+    'Korean',
+    'Thai',
+    'French',
+    'Spanish',
+    'Mediterranean',
+    'American',
+    'Middle Eastern'
+  ];
 
   const mealTypes = [
     'All Meal Types', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts', 'Beverages'
@@ -73,40 +34,8 @@ const FilterSection = () => {
     'All Dietary', 'Vegetarian', 'Vegan', 'Gluten-Free', 'Dairy-Free', 'Keto', 'Paleo'
   ];
 
-  const handleCuisineChange = async (cuisine) => {
+  const handleCuisineChange = (cuisine) => {
     setSelectedCuisine(cuisine);
-    
-    // Fetch cuisine details if a specific cuisine is selected (not "All Cuisines")
-    if (cuisine !== 'All Cuisines') {
-      const cuisineId = cuisinesMap.get(cuisine);
-      if (cuisineId) {
-        try {
-          const data = await getCuisine(cuisineId);
-          
-          // Handle different response formats
-          let cuisineData = null;
-          
-          if (typeof data === 'string') {
-            try {
-              cuisineData = JSON.parse(data);
-            } catch (e) {
-              cuisineData = null;
-            }
-          } else if (data && data.data) {
-            cuisineData = data.data;
-          } else if (data && data.cuisine) {
-            cuisineData = data.cuisine;
-          } else {
-            cuisineData = data;
-          }
-          
-          // Cuisine details fetched - can be used for additional functionality if needed
-          console.log('Cuisine details:', cuisineData);
-        } catch (err) {
-          console.error('Error fetching cuisine details:', err);
-        }
-      }
-    }
   };
 
   const handleMealTypeChange = (mealType) => {
@@ -134,7 +63,6 @@ const FilterSection = () => {
   };
 
   const applyFilters = () => {
-    // Handle filter application logic here
     console.log('Filters applied:', {
       cuisine: selectedCuisine,
       mealType: selectedMealType,
@@ -147,7 +75,8 @@ const FilterSection = () => {
   return (
     <div className="filter-section-container">
       <div className="filter-card">
-        {/* First Row - Two Dropdowns */}
+
+        {/* First Row */}
         <div className="filter-row">
           <div className="filter-group">
             <label className="filter-label">All Cuisines</label>
@@ -156,6 +85,7 @@ const FilterSection = () => {
                 <span>{selectedCuisine}</span>
                 <FontAwesomeIcon icon={faChevronDown} className="dropdown-icon" />
               </button>
+
               <div className="dropdown-menu">
                 {cuisines.map((cuisine) => (
                   <button
@@ -177,6 +107,7 @@ const FilterSection = () => {
                 <span>{selectedMealType}</span>
                 <FontAwesomeIcon icon={faChevronDown} className="dropdown-icon" />
               </button>
+
               <div className="dropdown-menu">
                 {mealTypes.map((mealType) => (
                   <button
@@ -192,7 +123,7 @@ const FilterSection = () => {
           </div>
         </div>
 
-        {/* Second Row - One Dropdown and Price Range */}
+        {/* Second Row */}
         <div className="filter-row">
           <div className="filter-group">
             <label className="filter-label">All Dietary</label>
@@ -201,6 +132,7 @@ const FilterSection = () => {
                 <span>{selectedDietary}</span>
                 <FontAwesomeIcon icon={faChevronDown} className="dropdown-icon" />
               </button>
+
               <div className="dropdown-menu">
                 {dietaryOptions.map((dietary) => (
                   <button
@@ -216,7 +148,10 @@ const FilterSection = () => {
           </div>
 
           <div className="filter-group price-range-group">
-            <label className="filter-label">Price Range: ${priceRange[0]} - ${priceRange[1]}</label>
+            <label className="filter-label">
+              Price Range: ${priceRange[0]} - ${priceRange[1]}
+            </label>
+
             <div className="slider-container">
               <input
                 type="range"
@@ -230,10 +165,13 @@ const FilterSection = () => {
           </div>
         </div>
 
-        {/* Third Row - Spice Level Slider */}
+        {/* Third Row */}
         <div className="filter-row">
           <div className="filter-group spice-level-group">
-            <label className="filter-label">Spice Level: {spiceLevel} / 5</label>
+            <label className="filter-label">
+              Spice Level: {spiceLevel} / 5
+            </label>
+
             <div className="slider-container">
               <input
                 type="range"
@@ -247,28 +185,20 @@ const FilterSection = () => {
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Buttons */}
         <div className="filter-actions">
           <button className="apply-filters-btn" onClick={applyFilters}>
             Apply Filters
           </button>
+
           <button className="clear-filters-btn" onClick={clearFilters}>
             Clear Filters
           </button>
         </div>
+
       </div>
     </div>
   );
 };
 
 export default FilterSection;
-
-
-
-
-
-
-
-
-
-

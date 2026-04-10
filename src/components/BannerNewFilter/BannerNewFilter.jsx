@@ -1,73 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
-import { listCuisines, getCuisine } from '../../api';
 import './BannerNewFilter.css';
 
 const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
   const [selectedCuisine, setSelectedCuisine] = useState('All Cuisines');
   const [selectedMealType, setSelectedMealType] = useState('All Meal Types');
-  // Filters per layout: Cuisine, Meal Type, Dietary, Price + Spice Level
   const [minPrice, setMinPrice] = useState(5);
   const [maxPrice, setMaxPrice] = useState(100);
   const [spiceLevel, setSpiceLevel] = useState(0);
   const [selectedDietary, setSelectedDietary] = useState('All Dietary');
 
-  // ✅ New: Track which dropdown is open
   const [openDropdown, setOpenDropdown] = useState(null);
   const [cuisines, setCuisines] = useState(['All Cuisines']);
   const [cuisinesMap, setCuisinesMap] = useState(new Map());
 
-  // Fetch cuisines from API
+  // Frontend-only cuisines setup
   useEffect(() => {
-    const fetchCuisines = async () => {
-      try {
-        const data = await listCuisines(100, 0);
-        
-        // Handle different response formats
-        let cuisinesData = [];
-        
-        if (typeof data === 'string') {
-          try {
-            cuisinesData = JSON.parse(data);
-          } catch (e) {
-            cuisinesData = [];
-          }
-        } else if (Array.isArray(data)) {
-          cuisinesData = data;
-        } else if (data && Array.isArray(data.items)) {
-          cuisinesData = data.items;
-        } else if (data && Array.isArray(data.cuisines)) {
-          cuisinesData = data.cuisines;
-        } else if (data && data.data && Array.isArray(data.data)) {
-          cuisinesData = data.data;
-        } else {
-          cuisinesData = [];
-        }
-        
-        // Map API response to cuisine names and store IDs
-        const cuisineMap = new Map();
-        const cuisineNames = cuisinesData.map((cuisine) => {
-          const cuisineId = cuisine.id || cuisine.cuisine_id;
-          const cuisineName = cuisine.name || cuisine.cuisine_name || cuisine.title || '';
-          if (cuisineId && cuisineName) {
-            cuisineMap.set(cuisineName, cuisineId);
-          }
-          return cuisineName;
-        }).filter(Boolean);
-        
-        // Add "All Cuisines" at the beginning
-        setCuisines(['All Cuisines', ...cuisineNames]);
-        setCuisinesMap(cuisineMap);
-      } catch (err) {
-        console.error('Error fetching cuisines:', err);
-        // Keep default cuisines on error
-        setCuisines(['All Cuisines', 'Italian', 'Mexican', 'Indian', 'Chinese', 'Japanese',
-          'Korean', 'Thai', 'French', 'Spanish', 'Mediterranean', 'American', 'Middle Eastern']);
-      }
-    };
+    const cuisineList = [
+      'All Cuisines',
+      'Italian',
+      'Mexican',
+      'Indian',
+      'Chinese',
+      'Japanese',
+      'Korean',
+      'Thai',
+      'French',
+      'Spanish',
+      'Mediterranean',
+      'American',
+      'Middle Eastern'
+    ];
 
-    fetchCuisines();
+    const cuisineMap = new Map();
+    cuisineList.forEach((cuisine, index) => {
+      if (cuisine !== 'All Cuisines') {
+        cuisineMap.set(cuisine, index);
+      }
+    });
+
+    setCuisines(cuisineList);
+    setCuisinesMap(cuisineMap);
   }, []);
 
   const dietaryOptions = [
@@ -78,50 +52,13 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
     'All Meal Types', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts', 'Beverages'
   ];
 
-  // Only the needed dropdown option lists per design
-
   const toggleDropdown = (type) => {
     setOpenDropdown(openDropdown === type ? null : type);
   };
 
-  const handleCuisineChange = async (cuisine) => {
+  const handleCuisineChange = (cuisine) => {
     setSelectedCuisine(cuisine);
     setOpenDropdown(null);
-    
-    // Fetch cuisine details if a specific cuisine is selected (not "All Cuisines")
-    if (cuisine !== 'All Cuisines') {
-      const cuisineId = cuisinesMap.get(cuisine);
-      if (cuisineId) {
-        try {
-          const data = await getCuisine(cuisineId);
-          
-          if (data) {
-            
-            // Handle different response formats
-            let cuisineData = null;
-            
-            if (typeof data === 'string') {
-              try {
-                cuisineData = JSON.parse(data);
-              } catch (e) {
-                cuisineData = null;
-              }
-            } else if (data && data.data) {
-              cuisineData = data.data;
-            } else if (data && data.cuisine) {
-              cuisineData = data.cuisine;
-            } else {
-              cuisineData = data;
-            }
-            
-            // Cuisine details fetched - can be used for additional functionality if needed
-            console.log('Cuisine details:', cuisineData);
-          }
-        } catch (err) {
-          console.error('Error fetching cuisine details:', err);
-        }
-      }
-    }
   };
 
   const handleMealTypeChange = (mealType) => {
@@ -136,7 +73,7 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
       setMaxPrice(min);
     }
   };
-  
+
   const handleMaxPriceChange = (value) => {
     const max = parseInt(value);
     setMaxPrice(max);
@@ -144,8 +81,9 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
       setMinPrice(max);
     }
   };
-  
+
   const handleSpiceLevelChange = (value) => setSpiceLevel(parseInt(value));
+
   const handleDietaryChange = (dietary) => {
     setSelectedDietary(dietary);
     setOpenDropdown(null);
@@ -169,7 +107,7 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
       price: [minPrice, maxPrice],
       spiceLevel,
     };
-    
+
     console.log('Filters applied:', filterData);
     onFiltersChange(filterData);
   };
@@ -179,9 +117,7 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
       <div className="banner-new-filter-container">
         <div className="banner-new-filter-card">
 
-          {/* Row 1: Cuisine Type | Meal Type */}
           <div className="banner-new-filter-row">
-            {/* Cuisine */}
             <div className="banner-new-filter-group">
               <label className="banner-new-filter-label">Cuisine Type</label>
               <div className="banner-new-filter-dropdown-container">
@@ -211,7 +147,6 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
               </div>
             </div>
 
-            {/* Meal Type */}
             <div className="banner-new-filter-group">
               <label className="banner-new-filter-label">Meal Type</label>
               <div className="banner-new-filter-dropdown-container">
@@ -242,9 +177,7 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
             </div>
           </div>
 
-          {/* Row 2: Dietary Needs | Price Range */}
           <div className="banner-new-filter-row">
-            {/* Dietary */}
             <div className="banner-new-filter-group">
               <label className="banner-new-filter-label">Dietary Needs</label>
               <div className="banner-new-filter-dropdown-container">
@@ -274,7 +207,6 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
               </div>
             </div>
 
-            {/* Price Range */}
             <div className="banner-new-filter-group banner-new-filter-price-range-group">
               <label className="banner-new-filter-label">Price Range</label>
               <div className="banner-new-filter-price-inputs">
@@ -304,7 +236,6 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
             </div>
           </div>
 
-          {/* Row 3: Spice Level (below Dietary Needs) */}
           <div className="banner-new-filter-row">
             <div className="banner-new-filter-group banner-new-filter-spice-level-group">
               <label className="banner-new-filter-label">Spice Level: {spiceLevel} / 5</label>
@@ -319,7 +250,6 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
             </div>
           </div>
 
-          {/* Row 4: Action Buttons */}
           <div className="banner-new-filter-row">
             <div className="banner-new-filter-actions">
               <button className="banner-new-filter-apply-btn" onClick={applyFilters}>Apply Filters</button>
@@ -334,9 +264,3 @@ const BannerNewFilter = ({ onFiltersChange = () => {} }) => {
 };
 
 export default BannerNewFilter;
-
-
-
-
-
-

@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import logoImage from '../assets/logo.png'
 import background from '../assets/signup.png'
 import OTPVerification from '../components/OTPVerification/OTPVerification'
-import { forgotPassword } from '../services/authService'
 import './SignIn.css'
 
 function ForgotPassword() {
@@ -34,10 +33,12 @@ function ForgotPassword() {
     setIsSubmitting(true)
 
     try {
-      const result = await forgotPassword(email.trim())
+      // **Frontend simulation instead of API call**
+      await new Promise((resolve) => setTimeout(resolve, 1000)) // simulate network delay
+      const result = { success: true } // dummy success response
 
       if (!result.success) {
-        setError(result.message || 'Failed to send password reset email. Please try again.')
+        setError('Failed to send password reset email. Please try again.')
         setIsSubmitting(false)
         return
       }
@@ -45,6 +46,7 @@ function ForgotPassword() {
       // Show OTP verification modal
       setSuccess(true)
       setShowOTPVerification(true)
+      setIsSubmitting(false)
     } catch (error) {
       console.error('Forgot password error:', error)
       setError('An unexpected error occurred. Please try again.')
@@ -153,4 +155,3 @@ function ForgotPassword() {
 }
 
 export default ForgotPassword
-

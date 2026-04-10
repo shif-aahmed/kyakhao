@@ -17,7 +17,6 @@ import {
   faPen
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
-import { getRestaurant, getCompleteMenuWithCategories, getMenuCategoryDetails } from '../../api';
 import Reviews from '../Reviews/Reviews';
 import AISuggestions from '../AISuggestions/AISuggestions';
 import './RestaurantDetail.css';
@@ -634,211 +633,93 @@ const RestaurantDetail = () => {
   };
 
   useEffect(() => {
-    const fetchRestaurant = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        // Prefer data passed via navigation state
-        const fromState = location.state && location.state.restaurant;
-        if (fromState) {
-          // Map reservation card data to restaurant detail format
-          const mappedRestaurant = {
-            id: fromState.id,
-            name: fromState.name,
-            cuisine: fromState.cuisine,
-            location: fromState.location,
-            rating: fromState.rating,
-            reviews: fromState.reviews,
-            price: "$15-25", // Default price range
-            image: fromState.image,
-            heroImage: fromState.image,
-            badges: fromState.premium ? ["Premium"] : [],
-            tags: [`${Math.random().toFixed(1)} km`, "family-friendly"],
-            address: `${fromState.location}, City`,
-            phone: "+1 (555) 123-4567",
-            website: `www.${fromState.name.toLowerCase().replace(/\s+/g, '')}.com`,
-            hours: {
-              "Sunday": "11:00 AM - 10:00 PM",
-              "Monday": "11:00 AM - 10:00 PM",
-              "Tuesday": "11:00 AM - 10:00 PM",
-              "Wednesday": "11:00 AM - 10:00 PM",
-              "Thursday": "11:00 AM - 10:00 PM",
-              "Friday": "11:00 AM - 11:00 PM",
-              "Saturday": "11:00 AM - 11:00 PM"
-            },
-            features: ["Vegetarian friendly", "Accepts Credit Cards", "Lunch, Dinner"],
-            about: `Experience authentic ${fromState.cuisine} cuisine at ${fromState.name}.`,
-            ranking: `#${Math.floor(Math.random() * 10) + 1} of 83 Restaurants in ${fromState.location}`
-          };
-          setRestaurant(mappedRestaurant);
-          setLoading(false);
-          return;
-        }
+  setLoading(true);
+  setError(null);
 
-        // Fetch restaurant from API using ID from URL
-        if (id) {
-          const data = await getRestaurant(id);
-          
-          // Handle different response formats
-          let restaurantData = data;
-          if (data && data.data) {
-            restaurantData = data.data;
-          } else if (data && data.restaurant) {
-            restaurantData = data.restaurant;
-          }
-          
-          // Map API response to component format
-          const mappedRestaurant = {
-            id: restaurantData.id,
-            name: restaurantData.name || 'Unknown Restaurant',
-            cuisine: restaurantData.cuisine?.name || restaurantData.cuisine_name || restaurantData.cuisine || 'Unknown',
-            location: restaurantData.city || restaurantData.location || 'Unknown',
-            rating: restaurantData.rating || restaurantData.average_rating || 0,
-            reviews: restaurantData.review_count || restaurantData.reviews || 0,
-            price: restaurantData.price_range || restaurantData.price || '$15-25',
-            image: restaurantData.image || restaurantData.image_url || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=400&fit=crop',
-            heroImage: restaurantData.hero_image || restaurantData.hero_image_url || restaurantData.image || restaurantData.image_url || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=600&fit=crop',
-            badges: restaurantData.badges || (restaurantData.is_premium ? ['Premium'] : []),
-            tags: restaurantData.tags || [],
-            address: restaurantData.address || `${restaurantData.city || restaurantData.location || 'Unknown'}, City`,
-            phone: restaurantData.phone || restaurantData.phone_number || '+1 (555) 123-4567',
-            website: restaurantData.website || restaurantData.website_url || '',
-            hours: restaurantData.hours || restaurantData.opening_hours || {
-              "Sunday": "11:00 AM - 10:00 PM",
-              "Monday": "11:00 AM - 10:00 PM",
-              "Tuesday": "11:00 AM - 10:00 PM",
-              "Wednesday": "11:00 AM - 10:00 PM",
-              "Thursday": "11:00 AM - 10:00 PM",
-              "Friday": "11:00 AM - 11:00 PM",
-              "Saturday": "11:00 AM - 11:00 PM"
-            },
-            features: restaurantData.features || restaurantData.amenities || ["Vegetarian friendly", "Accepts Credit Cards", "Lunch, Dinner"],
-            about: restaurantData.about || restaurantData.description || `Experience authentic cuisine at ${restaurantData.name || 'this restaurant'}.`,
-            ranking: restaurantData.ranking || `#${Math.floor(Math.random() * 10) + 1} of 83 Restaurants`
-          };
-          
-          setRestaurant(mappedRestaurant);
-        } else {
-          // Fallback to hardcoded data if no ID
-          const restaurantInfo = restaurantData[id];
-          if (restaurantInfo) {
-            setRestaurant(restaurantInfo);
-          } else {
-            navigate('/');
-          }
-        }
-      } catch (err) {
-        console.error('Error fetching restaurant:', err);
-        setError(err.message || 'Failed to load restaurant');
-        // Fallback to hardcoded data on error
-        const restaurantInfo = restaurantData[id];
-        if (restaurantInfo) {
-          setRestaurant(restaurantInfo);
-        } else {
-          navigate('/');
-        }
-      } finally {
-        setLoading(false);
-      }
+  const fromState = location.state && location.state.restaurant;
+
+  if (fromState) {
+    const mappedRestaurant = {
+      id: fromState.id,
+      name: fromState.name,
+      cuisine: fromState.cuisine,
+      location: fromState.location,
+      rating: fromState.rating,
+      reviews: fromState.reviews,
+      price: "$15-25",
+      image: fromState.image,
+      heroImage: fromState.image,
+      badges: fromState.premium ? ["Premium"] : [],
+      tags: [`${Math.random().toFixed(1)} km`, "family-friendly"],
+      address: `${fromState.location}, City`,
+      phone: "+1 (555) 123-4567",
+      website: `www.${fromState.name.toLowerCase().replace(/\s+/g, '')}.com`,
+      hours: {
+        Sunday: "11:00 AM - 10:00 PM",
+        Monday: "11:00 AM - 10:00 PM",
+        Tuesday: "11:00 AM - 10:00 PM",
+        Wednesday: "11:00 AM - 10:00 PM",
+        Thursday: "11:00 AM - 10:00 PM",
+        Friday: "11:00 AM - 11:00 PM",
+        Saturday: "11:00 AM - 11:00 PM"
+      },
+      features: ["Vegetarian friendly", "Accepts Credit Cards", "Lunch, Dinner"],
+      about: `Experience authentic ${fromState.cuisine} cuisine at ${fromState.name}.`,
+      ranking: `#${Math.floor(Math.random() * 10) + 1} of 83 Restaurants in ${fromState.location}`
     };
 
-    fetchRestaurant();
-  }, [id, navigate, location.state]);
+    setRestaurant(mappedRestaurant);
+    setLoading(false);
+    return;
+  }
+
+  const restaurantInfo = restaurantData[id];
+
+  if (restaurantInfo) {
+    setRestaurant(restaurantInfo);
+  } else {
+    navigate('/');
+  }
+
+  setLoading(false);
+
+}, [id, navigate, location.state]);
 
   // Fetch restaurant menu when restaurant is loaded and Menu tab is active
   useEffect(() => {
-    const fetchRestaurantMenu = async () => {
-      if (!restaurant || !restaurant.id || activeTab !== 'Menu') {
-        return;
+  if (!restaurant || activeTab !== 'Menu') return;
+
+  setMenuLoading(true);
+
+  const mockMenu = {
+    categories: [
+      {
+        name: "Starters",
+        dishes: [
+          { id: 1, name: "Garlic Bread", price: "$5", description: "Crispy garlic bread" },
+          { id: 2, name: "Bruschetta", price: "$6", description: "Tomato basil bruschetta" }
+        ]
+      },
+      {
+        name: "Main Course",
+        dishes: [
+          { id: 3, name: "Margherita Pizza", price: "$12", description: "Classic Italian pizza" },
+          { id: 4, name: "Pasta Alfredo", price: "$14", description: "Creamy Alfredo pasta" }
+        ]
+      },
+      {
+        name: "Desserts",
+        dishes: [
+          { id: 5, name: "Tiramisu", price: "$7", description: "Italian coffee dessert" }
+        ]
       }
+    ]
+  };
 
-      try {
-        setMenuLoading(true);
-        setMenuError('');
+  setMenuData(mockMenu);
+  setMenuLoading(false);
 
-        // Fetch complete menu filtered by restaurant_id
-        const params = {
-          restaurant_id: restaurant.id,
-          limit: 100 // Get more dishes per category
-        };
-
-        // Try to get complete menu with categories filtered by restaurant
-        // Since getCompleteMenu doesn't support restaurant_id filter directly,
-        // we'll use getMenuCategoryDetails for each category or fetch all and filter
-        
-        // First, get all categories
-        const allCategoriesResponse = await getCompleteMenuWithCategories(true);
-        
-        let allCategories = [];
-        if (Array.isArray(allCategoriesResponse?.categories)) {
-          allCategories = allCategoriesResponse.categories;
-        } else if (Array.isArray(allCategoriesResponse)) {
-          allCategories = allCategoriesResponse;
-        }
-
-        // Fetch dishes for each category filtered by restaurant_id
-        const categoriesWithDishes = await Promise.all(
-          allCategories.map(async (category) => {
-            try {
-              const categoryData = await getMenuCategoryDetails(category.name, {
-                restaurant_id: restaurant.id,
-                limit: 50
-              });
-              
-              let dishes = [];
-              if (Array.isArray(categoryData?.dishes)) {
-                dishes = categoryData.dishes;
-              } else if (Array.isArray(categoryData)) {
-                dishes = categoryData;
-              }
-
-              // Filter dishes to ensure they belong to this restaurant
-              const filteredDishes = dishes.filter(dish => 
-                dish.restaurant_id === restaurant.id || 
-                dish.restaurant_id?.toString() === restaurant.id?.toString()
-              );
-
-              return {
-                ...category,
-                dishes: filteredDishes,
-                dish_count: filteredDishes.length
-              };
-            } catch (err) {
-              console.error(`Error fetching category ${category.name}:`, err);
-              return {
-                ...category,
-                dishes: [],
-                dish_count: 0
-              };
-            }
-          })
-        );
-
-        // Filter out categories with no dishes
-        const categoriesWithDishesFiltered = categoriesWithDishes.filter(
-          cat => cat.dishes && cat.dishes.length > 0
-        );
-
-        setMenuData({
-          categories: categoriesWithDishesFiltered,
-          total_categories: categoriesWithDishesFiltered.length,
-          total_dishes: categoriesWithDishesFiltered.reduce(
-            (sum, cat) => sum + (cat.dishes?.length || 0),
-            0
-          )
-        });
-      } catch (err) {
-        console.error('Error fetching restaurant menu:', err);
-        setMenuError('Unable to load menu right now.');
-        setMenuData({ categories: [] });
-      } finally {
-        setMenuLoading(false);
-      }
-    };
-
-    fetchRestaurantMenu();
-  }, [restaurant, activeTab]);
+}, [restaurant, activeTab]);
 
   if (loading) {
     return (

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { getCompleteMenuWithCategories } from '../../api';
 import './MenuOverview.css';
 
 const MenuOverview = () => {
@@ -15,22 +14,132 @@ const MenuOverview = () => {
       setError('');
 
       try {
-        const result = await getCompleteMenuWithCategories(true);
+        // Static front-end data replacing API
+        const result = {
+          categories: [
+            {
+              name: 'appetizers',
+              display_name: 'Appetizers',
+              description: 'Start your meal with delicious starters.',
+              dishes: [
+                {
+                  id: 1,
+                  name: 'Garlic Bread',
+                  price: 6,
+                  description: 'Toasted bread with garlic butter.',
+                  rating: 4.5,
+                  image: 'https://images.unsplash.com/photo-1604908176997-4317c4b2d08c?w=500',
+                },
+                {
+                  id: 2,
+                  name: 'Bruschetta',
+                  price: 7,
+                  description: 'Grilled bread with tomatoes and basil.',
+                  rating: 4.6,
+                  image: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=500',
+                },
+                {
+                  id: 3,
+                  name: 'Stuffed Mushrooms',
+                  price: 8,
+                  description: 'Mushrooms stuffed with cheese and herbs.',
+                  rating: 4.4,
+                },
+                {
+                  id: 4,
+                  name: 'Mozzarella Sticks',
+                  price: 9,
+                  description: 'Crispy fried mozzarella with marinara.',
+                  rating: 4.7,
+                },
+              ],
+            },
+            {
+              name: 'main_course',
+              display_name: 'Main Course',
+              description: 'Hearty and satisfying dishes.',
+              dishes: [
+                {
+                  id: 5,
+                  name: 'Grilled Salmon',
+                  price: 22,
+                  description: 'Fresh salmon with lemon butter sauce.',
+                  rating: 4.8,
+                  image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500',
+                },
+                {
+                  id: 6,
+                  name: 'Chicken Alfredo',
+                  price: 18,
+                  description: 'Creamy Alfredo pasta with grilled chicken.',
+                  rating: 4.6,
+                },
+                {
+                  id: 7,
+                  name: 'Steak Frites',
+                  price: 25,
+                  description: 'Grilled steak served with crispy fries.',
+                  rating: 4.7,
+                },
+                {
+                  id: 8,
+                  name: 'Vegetable Stir Fry',
+                  price: 15,
+                  description: 'Seasonal vegetables with soy ginger sauce.',
+                  rating: 4.3,
+                },
+              ],
+            },
+            {
+              name: 'desserts',
+              display_name: 'Desserts',
+              description: 'Sweet treats to finish your meal.',
+              dishes: [
+                {
+                  id: 9,
+                  name: 'Chocolate Lava Cake',
+                  price: 10,
+                  description: 'Warm chocolate cake with molten center.',
+                  rating: 4.9,
+                  image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500',
+                },
+                {
+                  id: 10,
+                  name: 'Cheesecake',
+                  price: 9,
+                  description: 'Classic cheesecake with berry topping.',
+                  rating: 4.7,
+                },
+                {
+                  id: 11,
+                  name: 'Tiramisu',
+                  price: 9,
+                  description: 'Italian coffee-flavored dessert.',
+                  rating: 4.8,
+                },
+              ],
+            },
+          ],
+        };
+
         if (!isActive) return;
 
         const categories = Array.isArray(result?.categories)
           ? result.categories
           : Array.isArray(result)
-            ? result
-            : [];
+          ? result
+          : [];
 
         setMenuData({
           categories,
           total_categories: result?.total_categories ?? categories.length,
-          total_dishes: result?.total_dishes ?? categories.reduce(
-            (sum, category) => sum + (Array.isArray(category.dishes) ? category.dishes.length : 0),
-            0
-          ),
+          total_dishes:
+            result?.total_dishes ??
+            categories.reduce(
+              (sum, category) =>
+                sum + (Array.isArray(category.dishes) ? category.dishes.length : 0),
+              0
+            ),
         });
       } catch (fetchError) {
         if (!isActive) return;
@@ -55,10 +164,13 @@ const MenuOverview = () => {
   const summary = useMemo(() => {
     return {
       categories: menuData.total_categories ?? categories.length,
-      dishes: menuData.total_dishes ?? categories.reduce(
-        (sum, category) => sum + (Array.isArray(category.dishes) ? category.dishes.length : 0),
-        0
-      ),
+      dishes:
+        menuData.total_dishes ??
+        categories.reduce(
+          (sum, category) =>
+            sum + (Array.isArray(category.dishes) ? category.dishes.length : 0),
+          0
+        ),
     };
   }, [menuData, categories]);
 
@@ -115,9 +227,8 @@ const MenuOverview = () => {
                 ) : (
                   <div className="menu-category-dishes">
                     {previewDishes.map((dish) => {
-                      // Map image fields from API (similar to FoodGrid)
                       const dishImage = dish.image || dish.image_url || dish.photo || null;
-                      
+
                       return (
                         <article key={dish.id || dish.name} className="menu-dish-item">
                           {dishImage && (
@@ -128,7 +239,9 @@ const MenuOverview = () => {
                           <div className="menu-dish-title-row">
                             <h4>{dish.name}</h4>
                             {formatPrice(dish.price) && (
-                              <span className="menu-dish-price">{formatPrice(dish.price)}</span>
+                              <span className="menu-dish-price">
+                                {formatPrice(dish.price)}
+                              </span>
                             )}
                           </div>
                           {dish.description && (
@@ -160,5 +273,3 @@ const MenuOverview = () => {
 };
 
 export default MenuOverview;
-
-
